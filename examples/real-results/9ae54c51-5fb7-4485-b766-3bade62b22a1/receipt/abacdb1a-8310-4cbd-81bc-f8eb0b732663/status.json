@@ -1,0 +1,10 @@
+{
+  "id": "abacdb1a-8310-4cbd-81bc-f8eb0b732663",
+  "title": "refactor tab management in LumiTerm",
+  "state": "done",
+  "needsYou": false,
+  "updatedAt": "2026-12-26T00:42:40.106Z",
+  "cwd": "/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-ySjifx/worktree",
+  "repo": "~/Developer/GitHub/Lumi-Term",
+  "summary": "Task lumiterm-refactor pass on github-copilot/gpt-5.4-nano"
+}

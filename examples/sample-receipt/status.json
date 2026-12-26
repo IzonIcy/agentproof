@@ -1,0 +1,10 @@
+{
+  "id": "a3258d55-4297-4f38-ab76-7f46530fc095",
+  "title": "say hello",
+  "state": "done",
+  "needsYou": false,
+  "updatedAt": "2026-12-25T23:01:23.699Z",
+  "cwd": "/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/tmp.bvAx5dcyiT",
+  "repo": "examples/demo-repo",
+  "summary": "hello world"
+}

@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="dark light" />
+<title>Agentproof leaderboard</title>
+<style>
+:root {
+  color-scheme: dark light;
+  --bg: #08090b;
+  --panel: #101216;
+  --panel-2: #15181d;
+  --text: #f2f4f7;
+  --muted: #8b93a1;
+  --faint: #5b6270;
+  --rule: #1e222a;
+  --rule-strong: #2a2f39;
+  --accent: #7aa7ff;
+  --accent-bar: #5b8def;
+  --green: #4ade80;
+  --green-soft: #10261a;
+  --amber: #fbbf24;
+  --amber-soft: #2a210c;
+  --red: #f87171;
+  --red-soft: #2a1212;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 24px 60px -24px rgba(0, 0, 0, 0.7);
+  --display: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f6f5f0;
+    --panel: #ffffff;
+    --panel-2: #f1f0ea;
+    --text: #14161a;
+    --muted: #5f6672;
+    --faint: #8b919c;
+    --rule: #e2e0d8;
+    --rule-strong: #cfccc2;
+    --accent: #1f4fa3;
+    --accent-bar: #3b6fd4;
+    --green: #15803d;
+    --green-soft: #dcfce7;
+    --amber: #b45309;
+    --amber-soft: #fef3c7;
+    --red: #b91c1c;
+    --red-soft: #fee2e2;
+    --shadow: 0 1px 2px rgba(20, 22, 26, 0.06), 0 24px 60px -24px rgba(20, 22, 26, 0.22);
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  line-height: 1.5;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 4px 4px;
+}
+@media (prefers-color-scheme: light) {
+  body { background-image: radial-gradient(rgba(20, 22, 26, 0.035) 1px, transparent 1px); }
+}
+.page { max-width: 1120px; margin: 0 auto; padding: 40px 24px 64px; }
+.masthead { padding-bottom: 28px; border-bottom: 1px solid var(--rule-strong); }
+.brand { font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+.brand strong { color: var(--text); font-weight: 700; }
+.title { font-family: var(--display); font-size: clamp(64px, 11vw, 112px); line-height: 0.86; letter-spacing: -0.06em; font-weight: 800; margin: 20px 0 12px; }
+.subhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; }
+.leaderboard-label { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
+.tagline { font-size: 15px; color: var(--muted); }
+.meta-row { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 18px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.04em; color: var(--faint); }
+.summary { display: grid; grid-template-columns: repeat(6, 1fr); margin-top: 28px; border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule-strong); }
+.stat { padding: 16px 18px 16px 0; border-right: 1px dashed var(--rule); }
+.stat:last-child { border-right: none; }
+.stat-label { font-family: var(--mono); font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.stat-value { font-family: var(--mono); font-size: 30px; font-weight: 700; letter-spacing: -0.04em; margin-top: 6px; }
+.block { margin-top: 36px; }
+.block-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+h2 { font-family: var(--display); font-size: 22px; letter-spacing: -0.03em; margin: 0; font-weight: 700; }
+.block-note { font-family: var(--mono); font-size: 10px; letter-spacing: 0.04em; color: var(--faint); }
+.table-scroll { overflow-x: auto; border: 1px solid var(--rule); border-radius: 10px; background: var(--panel); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--rule-strong); white-space: nowrap; }
+td { padding: 12px 14px; border-bottom: 1px solid var(--rule); vertical-align: middle; white-space: nowrap; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: color-mix(in srgb, var(--text) 3%, transparent); }
+.rank { font-family: var(--mono); font-weight: 700; color: var(--muted); }
+.rank-1 { color: var(--accent); }
+.model { font-weight: 600; }
+.harness { display: inline-block; padding: 2px 7px; border-radius: 4px; background: var(--panel-2); border: 1px solid var(--rule); font-family: var(--mono); font-size: 10px; color: var(--muted); }
+.rate { display: flex; align-items: center; gap: 8px; min-width: 130px; }
+.bar { flex: 1; height: 6px; border-radius: 999px; background: var(--rule); overflow: hidden; }
+.bar span { display: block; height: 100%; border-radius: 999px; background: var(--accent-bar); }
+.rate-partial .bar span { background: var(--amber); }
+.rate-0 .bar span { background: var(--red); }
+.pct { font-family: var(--mono); font-size: 11px; font-weight: 700; min-width: 38px; text-align: right; }
+.receipts a { display: inline-block; min-width: 20px; padding: 2px 6px; border-radius: 4px; background: var(--panel-2); border: 1px solid var(--rule); color: var(--text); font-family: var(--mono); font-size: 10px; text-decoration: none; text-align: center; }
+.receipts a:hover { border-color: var(--accent); color: var(--accent); }
+.matrix th { vertical-align: bottom; }
+.matrix-model { display: block; font-family: var(--sans); font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--text); }
+.matrix-harness { display: block; margin-top: 2px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.04em; color: var(--faint); }
+.matrix-task { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.matrix td { padding: 8px; }
+.cell { min-width: 110px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--rule); background: var(--panel-2); }
+.cell-100 { background: var(--green-soft); border-color: color-mix(in srgb, var(--green) 30%, transparent); }
+.cell-partial { background: var(--amber-soft); border-color: color-mix(in srgb, var(--amber) 30%, transparent); }
+.cell-0 { background: var(--red-soft); border-color: color-mix(in srgb, var(--red) 30%, transparent); }
+.cell-none { opacity: 0.55; }
+.cell-pct { display: block; font-family: var(--mono); font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+.cell-runs { display: block; margin-top: 2px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.task-cell { font-family: var(--mono); font-size: 11px; }
+.empty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 64px 24px 48px; }
+.empty-mark { display: flex; align-items: flex-end; gap: 5px; height: 44px; margin-bottom: 18px; }
+.empty-mark span { display: block; width: 8px; border-radius: 3px; background: var(--accent); }
+.empty-mark span:nth-child(1) { height: 18px; opacity: 0.45; }
+.empty-mark span:nth-child(2) { height: 34px; }
+.empty-mark span:nth-child(3) { height: 26px; opacity: 0.7; }
+.empty h2 { font-size: 28px; }
+.empty p { max-width: 420px; margin: 8px 0 20px; color: var(--muted); }
+.code-card { width: 100%; max-width: 720px; text-align: left; border: 1px solid var(--rule); border-radius: 10px; background: var(--panel); overflow: hidden; }
+.code-label { padding: 9px 14px; border-bottom: 1px solid var(--rule); font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.code-card pre { margin: 0; padding: 14px; overflow-x: auto; font-family: var(--mono); font-size: 11px; line-height: 1.6; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.callout { margin-top: 40px; padding: 20px; border: 1px solid var(--rule); border-radius: 12px; background: var(--panel); }
+.callout-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+.callout h2 { font-size: 18px; }
+.callout-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.callout .code-card { max-width: none; background: var(--panel-2); }
+.footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--rule-strong); font-family: var(--mono); font-size: 10px; color: var(--muted); }
+.footer code { color: var(--text); }
+@media (max-width: 820px) {
+  .page { padding: 28px 16px 48px; }
+  .summary { grid-template-columns: repeat(3, 1fr); }
+  .stat:nth-child(3) { border-right: none; }
+  .stat:nth-child(n + 4) { border-top: 1px dashed var(--rule); }
+  .callout-grid { grid-template-columns: 1fr; }
+}
+@media print {
+  body { background: #fff; background-image: none; }
+  .page { max-width: none; padding: 0; }
+  .table-scroll { border: none; }
+  .callout { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="masthead">
+    <div class="brand"><strong>Agentproof</strong> / Taskrun</div>
+    <h1 class="title">TASKRUN</h1>
+    <div class="subhead">
+      <span class="leaderboard-label">Leaderboard</span>
+      <span class="tagline">Reproducible benchmarks for coding agents.</span>
+    </div>
+    <div class="meta-row">
+      <span>Generated 2026-12-26T00:26:56.651Z</span>
+      <span>1 run</span>
+      <span>1 task</span>
+      <span>1 model</span>
+    </div>
+  </header>
+
+  <section class="summary" aria-label="Summary">
+  <div class="stat"><div class="stat-label">Runs</div><div class="stat-value">1</div></div>
+  <div class="stat"><div class="stat-label">Tasks</div><div class="stat-value">1</div></div>
+  <div class="stat"><div class="stat-label">Models</div><div class="stat-value">1</div></div>
+  <div class="stat"><div class="stat-label">Harnesses</div><div class="stat-value">1</div></div>
+  <div class="stat"><div class="stat-label">Pass rate</div><div class="stat-value">100%</div></div>
+  <div class="stat"><div class="stat-label">Total cost</div><div class="stat-value">n/a</div></div>
+</section>
+
+<section class="block">
+  <div class="block-head"><h2>Standings</h2><span class="block-note">Ranked by pass rate, then median time</span></div>
+  <div class="table-scroll">
+    <table class="standings">
+      <thead><tr><th>#</th><th>Model</th><th>Harness</th><th>Tasks</th><th>Runs</th><th>Pass rate</th><th>Median time</th><th>Median tokens</th><th>Median cost</th><th>Receipts</th></tr></thead>
+      <tbody>
+<tr>
+<td class="rank rank-1">1</td>
+<td class="model">demo-model</td>
+<td><span class="harness">other</span></td>
+<td>1</td>
+<td>1</td>
+<td><div class="rate rate-100"><div class="bar"><span style="width:100%"></span></div><span class="pct">100%</span></div></td>
+<td>0s</td>
+<td>n/a</td>
+<td>n/a</td>
+<td class="receipts"><a href="62ac1e33-ec2d-44b4-a63d-c12866d8a2cd/receipt/e6e76bf8-1611-4386-9510-af806b022631/receipt.json">1</a></td>
+</tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="block">
+  <div class="block-head"><h2>Task matrix</h2><span class="block-note">Pass rate by task and model</span></div>
+  <div class="table-scroll">
+    <table class="matrix">
+      <thead><tr><th>Task</th><th><span class="matrix-model">demo-model</span><span class="matrix-harness">other</span></th></tr></thead>
+      <tbody>
+<tr><td class="matrix-task">demo-task</td><td><div class="cell cell-100"><span class="cell-pct">100%</span><span class="cell-runs">1 run</span></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="block">
+  <div class="block-head"><h2>Runs</h2><span class="block-note">Every row links to a receipt</span></div>
+  <div class="table-scroll">
+    <table class="runs">
+      <thead><tr><th>Task</th><th>Model</th><th>Harness</th><th>Runs</th><th>Pass rate</th><th>Median time</th><th>Median tokens</th><th>Median cost</th><th>Receipts</th></tr></thead>
+      <tbody>
+<tr>
+<td class="task-cell">demo-task</td>
+<td class="model">demo-model</td>
+<td><span class="harness">other</span></td>
+<td>1</td>
+<td>100%</td>
+<td>0s</td>
+<td>n/a</td>
+<td>n/a</td>
+<td class="receipts"><a href="62ac1e33-ec2d-44b4-a63d-c12866d8a2cd/receipt/e6e76bf8-1611-4386-9510-af806b022631/receipt.json">1</a></td>
+</tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+  <section class="callout">
+    <div class="callout-head">
+      <h2>Run your own</h2>
+      <span class="block-note">Every run writes a receipt you can verify</span>
+    </div>
+    <div class="callout-grid">
+      <div class="code-card">
+        <div class="code-label">Run a task</div>
+        <pre><code>taskrun run --task tasks/lumiterm-add-feature.yaml --harness codex --model gpt-6-luna --repeat 3</code></pre>
+      </div>
+      <div class="code-card">
+        <div class="code-label">Build the leaderboard</div>
+        <pre><code>taskrun report results --format html --out results/leaderboard.html</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>Every row links to a receipt. Verify one with <code>receipt verify &lt;path&gt;</code>.</span>
+    <span>Agentproof · Taskrun</span>
+  </footer>
+</main>
+</body>
+</html>

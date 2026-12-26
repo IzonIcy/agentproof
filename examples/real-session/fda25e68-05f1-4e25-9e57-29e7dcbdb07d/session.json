@@ -1,0 +1,15 @@
+{
+  "id": "fda25e68-05f1-4e25-9e57-29e7dcbdb07d",
+  "createdAt": "2026-12-26T00:39:35.474Z",
+  "cwd": "/private/tmp/receipt-wrap-demo",
+  "title": "fix add() to return the sum",
+  "task": {
+    "prompt": "fix add() to return the sum",
+    "repo": ".",
+    "baseCommit": "2ff8bd216dedffceb580f17bcc143582b7f9e7e8"
+  },
+  "agent": {
+    "harness": "other",
+    "model": "manual"
+  }
+}

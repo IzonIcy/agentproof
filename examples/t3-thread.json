@@ -1,0 +1,59 @@
+{
+  "thread": {
+    "threadId": "thread-123",
+    "title": "Fix the flaky retry test",
+    "status": "completed",
+    "providerInstanceId": "codex",
+    "model": "gpt-6-luna",
+    "worktreePath": "/tmp/demo-repo",
+    "branch": "fix-retry",
+    "pendingRequestCount": 0,
+    "itemCount": 4,
+    "latestRunId": "run-1",
+    "createdAt": "2026-12-25T18:00:00.000Z",
+    "updatedAt": "2026-12-25T18:04:12.000Z",
+    "usage": {
+      "input": 1200,
+      "output": 340,
+      "cacheRead": 200,
+      "cacheWrite": 0,
+      "reasoning": 80,
+      "costUsd": 0.12
+    }
+  },
+  "messages": [
+    {
+      "role": "user",
+      "runId": "run-1",
+      "createdBy": "user",
+      "creationSource": "web",
+      "senderThreadId": null,
+      "text": "Fix the flaky retry test in src/retry.ts"
+    },
+    {
+      "role": "assistant",
+      "runId": "run-1",
+      "createdBy": "agent",
+      "creationSource": "provider",
+      "senderThreadId": null,
+      "text": "I found the race in the retry timer and fixed it."
+    },
+    {
+      "role": "user",
+      "runId": "run-1",
+      "createdBy": "user",
+      "creationSource": "web",
+      "senderThreadId": null,
+      "text": "Run the tests again."
+    },
+    {
+      "role": "assistant",
+      "runId": "run-1",
+      "createdBy": "agent",
+      "creationSource": "provider",
+      "senderThreadId": null,
+      "text": "The retry test passes 20/20."
+    }
+  ],
+  "error": null
+}

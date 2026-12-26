@@ -1,0 +1,14 @@
+id: lumiterm-optimize
+title: speed up scrollback search in LumiTerm
+repo: ~/Developer/GitHub/Lumi-Term
+baseCommit: f6b4ba01e86770cb473a63d7ec3fa44ead85b85c
+prompt: >-
+  Optimize the scrollback search so a 10,000-line search does not scan the
+  entire buffer on every keystroke. Keep the search results identical and add a
+  test that covers the large-buffer case.
+pass:
+  kind: command
+  argv: ["cargo", "test"]
+  expectedExitCode: 0
+timeoutSeconds: 900
+tags: ["performance", "lumiterm"]

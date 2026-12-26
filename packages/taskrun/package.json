@@ -1,0 +1,14 @@
+{
+  "name": "@agentproof/taskrun",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "taskrun": "./src/cli.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@agentproof/receipt": "workspace:*"
+  }
+}

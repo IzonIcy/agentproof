@@ -1,0 +1,28 @@
+{
+  "id": "26ad9321-895c-4d87-8514-7a6c66325ca0",
+  "taskId": "lumicomp-fix-bug",
+  "startedAt": "2026-12-26T00:40:32.863Z",
+  "finishedAt": "2026-12-26T00:40:48.336Z",
+  "agent": {
+    "harness": "opencode",
+    "model": "github-copilot/gpt-5.4-nano"
+  },
+  "result": "pass",
+  "receiptId": "0b59e0de-39e4-4367-9901-2f3f4abc6f8e",
+  "receiptPath": "examples/real-results/26ad9321-895c-4d87-8514-7a6c66325ca0/receipt/0b59e0de-39e4-4367-9901-2f3f4abc6f8e/receipt.json",
+  "receiptHash": "60e8988859b6c1acc5db1ef4017645ea7122b57c4de1a131a0126fc993cc006a",
+  "durationMs": 15471,
+  "tokens": null,
+  "costUsd": null,
+  "grade": {
+    "passed": true,
+    "exitCode": 0,
+    "output": {
+      "path": "artifacts/ef934e9543b45a12363914373663455bff90ba94d77978afcd8e1a7e92b1245d-test-output.txt",
+      "sha256": "ef934e9543b45a12363914373663455bff90ba94d77978afcd8e1a7e92b1245d",
+      "bytes": 2296,
+      "mediaType": "text/plain"
+    },
+    "reason": "exit 0 matched expected 0"
+  }
+}

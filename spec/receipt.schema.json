@@ -1,0 +1,305 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentproof.dev/spec/receipt.schema.json",
+  "title": "Agentproof Receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "createdAt",
+    "task",
+    "agent",
+    "events",
+    "summary",
+    "artifacts",
+    "hash"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "minLength": 1 },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "task": { "$ref": "#/$defs/taskRef" },
+    "agent": { "$ref": "#/$defs/agentInfo" },
+    "events": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/receiptEvent" }
+    },
+    "summary": { "$ref": "#/$defs/receiptSummary" },
+    "artifacts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/artifactRef" }
+    },
+    "hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  },
+  "$defs": {
+    "taskRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prompt", "repo", "baseCommit"],
+      "properties": {
+        "prompt": { "type": "string" },
+        "repo": { "type": "string" },
+        "baseCommit": { "type": "string" }
+      }
+    },
+    "agentInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["harness", "model"],
+      "properties": {
+        "harness": {
+          "type": "string",
+          "enum": ["capy", "codex", "opencode", "t3code", "claude", "other"]
+        },
+        "model": { "type": "string" },
+        "reasoningEffort": { "type": "string" },
+        "sessionId": { "type": "string" }
+      }
+    },
+    "artifactRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256", "bytes", "mediaType"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "bytes": { "type": "integer", "minimum": 0 },
+        "mediaType": { "type": "string" }
+      }
+    },
+    "tokenUsage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["input", "output", "cacheRead", "cacheWrite", "reasoning"],
+      "properties": {
+        "input": { "type": "integer", "minimum": 0 },
+        "output": { "type": "integer", "minimum": 0 },
+        "cacheRead": { "type": "integer", "minimum": 0 },
+        "cacheWrite": { "type": "integer", "minimum": 0 },
+        "reasoning": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "receiptSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "durationMs",
+        "commands",
+        "tests",
+        "diff",
+        "tokens",
+        "costUsd",
+        "screenshots",
+        "finalSummary"
+      ],
+      "properties": {
+        "status": { "type": "string", "enum": ["completed", "failed", "aborted"] },
+        "durationMs": { "type": "number", "minimum": 0 },
+        "commands": { "type": "integer", "minimum": 0 },
+        "tests": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["passed", "failed", "skipped"],
+          "properties": {
+            "passed": { "type": "integer", "minimum": 0 },
+            "failed": { "type": "integer", "minimum": 0 },
+            "skipped": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "diff": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["filesChanged", "insertions", "deletions"],
+          "properties": {
+            "filesChanged": { "type": "integer", "minimum": 0 },
+            "insertions": { "type": "integer", "minimum": 0 },
+            "deletions": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "tokens": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/tokenUsage" }]
+        },
+        "costUsd": {
+          "oneOf": [{ "type": "null" }, { "type": "number", "minimum": 0 }]
+        },
+        "screenshots": { "type": "integer", "minimum": 0 },
+        "finalSummary": { "type": "string" }
+      }
+    },
+    "receiptEvent": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "at", "cwd", "task", "agent"],
+          "properties": {
+            "kind": { "const": "session_start" },
+            "at": { "type": "string", "format": "date-time" },
+            "cwd": { "type": "string" },
+            "task": { "$ref": "#/$defs/taskRef" },
+            "agent": { "$ref": "#/$defs/agentInfo" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "at", "text"],
+          "properties": {
+            "kind": { "const": "prompt" },
+            "at": { "type": "string", "format": "date-time" },
+            "text": { "type": "string" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "at", "argv", "cwd", "exitCode", "durationMs", "stdout", "stderr"],
+          "properties": {
+            "kind": { "const": "command" },
+            "at": { "type": "string", "format": "date-time" },
+            "argv": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+            "cwd": { "type": "string" },
+            "exitCode": { "type": "integer" },
+            "durationMs": { "type": "number", "minimum": 0 },
+            "stdout": { "$ref": "#/$defs/artifactRef" },
+            "stderr": { "$ref": "#/$defs/artifactRef" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "at",
+            "argv",
+            "cwd",
+            "exitCode",
+            "passed",
+            "failed",
+            "skipped",
+            "durationMs",
+            "output"
+          ],
+          "properties": {
+            "kind": { "const": "test" },
+            "at": { "type": "string", "format": "date-time" },
+            "argv": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+            "cwd": { "type": "string" },
+            "exitCode": { "type": "integer" },
+            "passed": { "type": "integer", "minimum": 0 },
+            "failed": { "type": "integer", "minimum": 0 },
+            "skipped": { "type": "integer", "minimum": 0 },
+            "durationMs": { "type": "number", "minimum": 0 },
+            "output": { "$ref": "#/$defs/artifactRef" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "at",
+            "baseCommit",
+            "headCommit",
+            "filesChanged",
+            "insertions",
+            "deletions",
+            "patch"
+          ],
+          "properties": {
+            "kind": { "const": "diff" },
+            "at": { "type": "string", "format": "date-time" },
+            "baseCommit": { "type": "string" },
+            "headCommit": { "type": "string" },
+            "filesChanged": { "type": "integer", "minimum": 0 },
+            "insertions": { "type": "integer", "minimum": 0 },
+            "deletions": { "type": "integer", "minimum": 0 },
+            "patch": { "$ref": "#/$defs/artifactRef" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "at", "file", "width", "height", "media"],
+          "properties": {
+            "kind": { "const": "screenshot" },
+            "at": { "type": "string", "format": "date-time" },
+            "file": { "$ref": "#/$defs/artifactRef" },
+            "width": { "type": "integer", "minimum": 0 },
+            "height": { "type": "integer", "minimum": 0 },
+            "media": { "type": "string", "enum": ["image", "video"] }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "at", "role", "text"],
+          "properties": {
+            "kind": { "const": "note" },
+            "at": { "type": "string", "format": "date-time" },
+            "role": { "type": "string", "enum": ["agent", "user"] },
+            "text": { "type": "string" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "at",
+            "input",
+            "output",
+            "cacheRead",
+            "cacheWrite",
+            "reasoning",
+            "costUsd"
+          ],
+          "properties": {
+            "kind": { "const": "token_usage" },
+            "at": { "type": "string", "format": "date-time" },
+            "input": { "type": "integer", "minimum": 0 },
+            "output": { "type": "integer", "minimum": 0 },
+            "cacheRead": { "type": "integer", "minimum": 0 },
+            "cacheWrite": { "type": "integer", "minimum": 0 },
+            "reasoning": { "type": "integer", "minimum": 0 },
+            "costUsd": {
+              "oneOf": [{ "type": "null" }, { "type": "number", "minimum": 0 }]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "at", "reason"],
+          "properties": {
+            "kind": { "const": "wait" },
+            "at": { "type": "string", "format": "date-time" },
+            "reason": { "type": "string" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "at"],
+          "properties": {
+            "kind": { "const": "resume" },
+            "at": { "type": "string", "format": "date-time" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "at", "status", "summary"],
+          "properties": {
+            "kind": { "const": "session_end" },
+            "at": { "type": "string", "format": "date-time" },
+            "status": { "type": "string", "enum": ["completed", "failed", "aborted"] },
+            "summary": { "type": "string" }
+          }
+        }
+      ]
+    }
+  }
+}

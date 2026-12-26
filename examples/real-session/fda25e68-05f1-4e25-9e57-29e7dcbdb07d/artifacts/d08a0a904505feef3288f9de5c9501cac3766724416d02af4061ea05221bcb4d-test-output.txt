@@ -1,0 +1,11 @@
+bun test v1.3.13 (bf2e2cec)
+
+--- stderr ---
+
+src/add.test.ts:
+(pass) add returns the sum [0.59ms]
+
+ 1 pass
+ 0 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [14.00ms]

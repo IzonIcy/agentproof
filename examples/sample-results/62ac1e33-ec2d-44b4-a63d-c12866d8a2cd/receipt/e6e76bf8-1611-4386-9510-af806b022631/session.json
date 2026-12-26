@@ -1,0 +1,15 @@
+{
+  "id": "e6e76bf8-1611-4386-9510-af806b022631",
+  "createdAt": "2026-12-25T23:01:23.984Z",
+  "cwd": "/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-flNAQS/worktree",
+  "title": "demo task",
+  "task": {
+    "prompt": "write fixed to hello.txt",
+    "repo": "/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/tmp.bvAx5dcyiT",
+    "baseCommit": "115de809f59ccb1b658e6371469cba6ec4d6c93c"
+  },
+  "agent": {
+    "harness": "other",
+    "model": "demo-model"
+  }
+}

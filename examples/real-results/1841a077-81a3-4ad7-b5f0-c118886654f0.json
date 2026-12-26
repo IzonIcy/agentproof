@@ -1,0 +1,28 @@
+{
+  "id": "1841a077-81a3-4ad7-b5f0-c118886654f0",
+  "taskId": "lumiterm-optimize",
+  "startedAt": "2026-12-26T00:41:28.012Z",
+  "finishedAt": "2026-12-26T00:42:01.532Z",
+  "agent": {
+    "harness": "opencode",
+    "model": "github-copilot/gpt-5.4-nano"
+  },
+  "result": "pass",
+  "receiptId": "4c325c7a-a44c-4502-8f97-398bb6a454b1",
+  "receiptPath": "examples/real-results/1841a077-81a3-4ad7-b5f0-c118886654f0/receipt/4c325c7a-a44c-4502-8f97-398bb6a454b1/receipt.json",
+  "receiptHash": "df4f3c560e3c2e0c8b7f601f22e633395c9044c8fb9f14b4dcaf88fcb058d2b0",
+  "durationMs": 33518,
+  "tokens": null,
+  "costUsd": null,
+  "grade": {
+    "passed": true,
+    "exitCode": 0,
+    "output": {
+      "path": "artifacts/da5aac786889a58f3d7a1d62dc2f9e537b21c72a4b4d9668cf775ac41b408892-test-output.txt",
+      "sha256": "da5aac786889a58f3d7a1d62dc2f9e537b21c72a4b4d9668cf775ac41b408892",
+      "bytes": 12370,
+      "mediaType": "text/plain"
+    },
+    "reason": "exit 0 matched expected 0"
+  }
+}

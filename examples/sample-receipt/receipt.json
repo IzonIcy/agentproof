@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "id": "a3258d55-4297-4f38-ab76-7f46530fc095",
+  "createdAt": "2026-12-25T23:01:23.377Z",
+  "task": {
+    "prompt": "say hello",
+    "repo": "examples/demo-repo",
+    "baseCommit": "115de809f59ccb1b658e6371469cba6ec4d6c93c"
+  },
+  "agent": {
+    "harness": "codex",
+    "model": "gpt-6-luna"
+  },
+  "events": [
+    {
+      "kind": "session_start",
+      "at": "2026-12-25T23:01:23.377Z",
+      "cwd": "/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/tmp.bvAx5dcyiT",
+      "task": {
+        "prompt": "say hello",
+        "repo": "examples/demo-repo",
+        "baseCommit": "115de809f59ccb1b658e6371469cba6ec4d6c93c"
+      },
+      "agent": {
+        "harness": "codex",
+        "model": "gpt-6-luna"
+      }
+    },
+    {
+      "kind": "prompt",
+      "at": "2026-12-25T23:01:23.377Z",
+      "text": "say hello"
+    },
+    {
+      "kind": "diff",
+      "at": "2026-12-25T23:01:23.458Z",
+      "baseCommit": "115de809f59ccb1b658e6371469cba6ec4d6c93c",
+      "headCommit": "115de809f59ccb1b658e6371469cba6ec4d6c93c",
+      "filesChanged": 1,
+      "insertions": 1,
+      "deletions": 1,
+      "patch": {
+        "path": "artifacts/a82845a2891e5ddc4f774b7d331a28cee297b8822146b3d031ea9e79edff55bf-changes.patch",
+        "sha256": "a82845a2891e5ddc4f774b7d331a28cee297b8822146b3d031ea9e79edff55bf",
+        "bytes": 129,
+        "mediaType": "text/x-diff"
+      }
+    },
+    {
+      "kind": "command",
+      "at": "2026-12-25T23:01:23.508Z",
+      "argv": [
+        "sh",
+        "-c",
+        "cat hello.txt"
+      ],
+      "cwd": "/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/tmp.bvAx5dcyiT",
+      "exitCode": 0,
+      "durationMs": 6,
+      "stdout": {
+        "path": "artifacts/a948904f2f0f479b8f8197694b30184b0d2ed1c1cd2a1ec0fb85d299a192a447-stdout.txt",
+        "sha256": "a948904f2f0f479b8f8197694b30184b0d2ed1c1cd2a1ec0fb85d299a192a447",
+        "bytes": 12,
+        "mediaType": "text/plain"
+      },
+      "stderr": {
+        "path": "artifacts/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855-stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "mediaType": "text/plain"
+      }
+    },
+    {
+      "kind": "test",
+      "at": "2026-12-25T23:01:23.563Z",
+      "argv": [
+        "sh",
+        "-c",
+        "grep -q \"hello world\" hello.txt"
+      ],
+      "cwd": "/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/tmp.bvAx5dcyiT",
+      "exitCode": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 7,
+      "output": {
+        "path": "artifacts/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855-test-output.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "mediaType": "text/plain"
+      }
+    },
+    {
+      "kind": "note",
+      "at": "2026-12-25T23:01:23.607Z",
+      "role": "agent",
+      "text": "changed hello"
+    },
+    {
+      "kind": "token_usage",
+      "at": "2026-12-25T23:01:23.655Z",
+      "input": 1200,
+      "output": 340,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "reasoning": 0,
+      "costUsd": 0.12
+    },
+    {
+      "kind": "session_end",
+      "at": "2026-12-25T23:01:23.699Z",
+      "status": "completed",
+      "summary": "hello world"
+    }
+  ],
+  "summary": {
+    "status": "completed",
+    "durationMs": 322,
+    "commands": 1,
+    "tests": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "diff": {
+      "filesChanged": 1,
+      "insertions": 1,
+      "deletions": 1
+    },
+    "tokens": {
+      "input": 1200,
+      "output": 340,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "reasoning": 0
+    },
+    "costUsd": 0.12,
+    "screenshots": 0,
+    "finalSummary": "hello world"
+  },
+  "artifacts": [
+    {
+      "path": "artifacts/a82845a2891e5ddc4f774b7d331a28cee297b8822146b3d031ea9e79edff55bf-changes.patch",
+      "sha256": "a82845a2891e5ddc4f774b7d331a28cee297b8822146b3d031ea9e79edff55bf",
+      "bytes": 129,
+      "mediaType": "text/x-diff"
+    },
+    {
+      "path": "artifacts/a948904f2f0f479b8f8197694b30184b0d2ed1c1cd2a1ec0fb85d299a192a447-stdout.txt",
+      "sha256": "a948904f2f0f479b8f8197694b30184b0d2ed1c1cd2a1ec0fb85d299a192a447",
+      "bytes": 12,
+      "mediaType": "text/plain"
+    },
+    {
+      "path": "artifacts/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mediaType": "text/plain"
+    },
+    {
+      "path": "artifacts/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855-test-output.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mediaType": "text/plain"
+    }
+  ],
+  "hash": "c9e3011173e31eb0a53c79994b1df556a31b441115edf4e6f71cbcd9101eeb90"
+}

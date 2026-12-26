@@ -1,0 +1,37 @@
+{
+  "ok": true,
+  "receiptId": "a3258d55-4297-4f38-ab76-7f46530fc095",
+  "worktree": "/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/receipt-replay-lEuXk8/worktree",
+  "steps": [
+    {
+      "kind": "command",
+      "argv": [
+        "sh",
+        "-c",
+        "cat hello.txt"
+      ],
+      "expectedExitCode": 0,
+      "actualExitCode": 0,
+      "exitCodeMatch": true,
+      "expectedOutputSha": "a948904f2f0f479b8f8197694b30184b0d2ed1c1cd2a1ec0fb85d299a192a447",
+      "actualOutputSha": "a948904f2f0f479b8f8197694b30184b0d2ed1c1cd2a1ec0fb85d299a192a447",
+      "outputMatch": true,
+      "durationMs": 5
+    },
+    {
+      "kind": "test",
+      "argv": [
+        "sh",
+        "-c",
+        "grep -q \"hello world\" hello.txt"
+      ],
+      "expectedExitCode": 0,
+      "actualExitCode": 0,
+      "exitCodeMatch": true,
+      "expectedOutputSha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "actualOutputSha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "outputMatch": true,
+      "durationMs": 5
+    }
+  ]
+}

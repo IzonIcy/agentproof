@@ -1,0 +1,8 @@
+node_modules/
+.DS_Store
+*.log
+.receipt/
+results/
+.build/
+.swiftpm/
+*.app

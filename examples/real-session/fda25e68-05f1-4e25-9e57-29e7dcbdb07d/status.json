@@ -1,0 +1,10 @@
+{
+  "id": "fda25e68-05f1-4e25-9e57-29e7dcbdb07d",
+  "title": "fix add() to return the sum",
+  "state": "done",
+  "needsYou": false,
+  "updatedAt": "2026-12-26T00:39:35.544Z",
+  "cwd": "/private/tmp/receipt-wrap-demo",
+  "repo": ".",
+  "summary": "Wrapped command exited 0. Tests exited 0 (1 passed, 0 failed, 0 skipped). Diff: 1 files, +1 -1."
+}

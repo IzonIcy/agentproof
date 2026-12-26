@@ -1,0 +1,15 @@
+id: lumicomp-fix-bug
+title: fix a lexer bug in LumiComp
+repo: ~/Developer/GitHub/LumiComp
+baseCommit: ef98859a8febe4f7346c88cd0b39b3e1a3566f01
+prompt: >-
+  Fix the lexer's handling of character literals with escape sequences so '\n'
+  and '\0' produce the correct token values. Add a regression test under tests/
+  that fails before the fix and passes after it. Keep the existing test suite
+  green.
+pass:
+  kind: command
+  argv: ["make", "test"]
+  expectedExitCode: 0
+timeoutSeconds: 900
+tags: ["bug", "lumicomp"]

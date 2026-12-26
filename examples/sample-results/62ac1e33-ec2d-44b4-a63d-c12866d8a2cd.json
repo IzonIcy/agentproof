@@ -1,0 +1,28 @@
+{
+  "id": "62ac1e33-ec2d-44b4-a63d-c12866d8a2cd",
+  "taskId": "demo-task",
+  "startedAt": "2026-12-25T23:01:23.984Z",
+  "finishedAt": "2026-12-25T23:01:24.000Z",
+  "agent": {
+    "harness": "other",
+    "model": "demo-model"
+  },
+  "result": "pass",
+  "receiptId": "e6e76bf8-1611-4386-9510-af806b022631",
+  "receiptPath": "examples/sample-results/62ac1e33-ec2d-44b4-a63d-c12866d8a2cd/receipt/e6e76bf8-1611-4386-9510-af806b022631/receipt.json",
+  "receiptHash": "e5f7b0cf596f4153aa520e1e13876ba7afd3e6c4f1fbccfe5f900eb2dbd9f60d",
+  "durationMs": 15,
+  "tokens": null,
+  "costUsd": null,
+  "grade": {
+    "passed": true,
+    "exitCode": 0,
+    "output": {
+      "path": "artifacts/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855-test-output.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mediaType": "text/plain"
+    },
+    "reason": "exit 0 matched expected 0"
+  }
+}
