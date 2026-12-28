@@ -1,0 +1,38 @@
+{
+  "id": "965c3f7f-d0c6-4ae5-961d-1924c4580df7",
+  "taskId": "lumicomp-fix-bug",
+  "startedAt": "2026-12-28T21:35:21.286Z",
+  "finishedAt": "2026-12-28T21:38:43.361Z",
+  "agent": {
+    "harness": "codex",
+    "model": "gpt-5.6-luna"
+  },
+  "result": "pass",
+  "receiptId": "adc1f85a-62b4-44b0-917c-a1f940302a72",
+  "receiptPath": "examples/real-results/965c3f7f-d0c6-4ae5-961d-1924c4580df7/receipt/adc1f85a-62b4-44b0-917c-a1f940302a72/receipt.json",
+  "receiptHash": "1e094958182615e9f60139e8d21012120b2d918458f21f006d0146dd17f29364",
+  "durationMs": 202024,
+  "tokens": null,
+  "costUsd": null,
+  "grade": {
+    "passed": true,
+    "exitCode": 0,
+    "output": {
+      "path": "artifacts/674d19082767920a788d39f8176f5ce91205441d875280acc37b094a3736ee8d-test-output.txt",
+      "sha256": "674d19082767920a788d39f8176f5ce91205441d875280acc37b094a3736ee8d",
+      "bytes": 95,
+      "mediaType": "text/plain"
+    },
+    "reason": "exit 0 matched expected 0"
+  },
+  "manifest": {
+    "taskHash": "a828011b24102be6b27801f9ac6ac96bbf1cb1af775799b32ca7b60da1562c8c",
+    "baseCommit": "ef98859a8febe4f7346c88cd0b39b3e1a3566f01",
+    "model": "gpt-5.6-luna",
+    "harness": "codex",
+    "harnessVersion": "codex-cli 0.177.4",
+    "os": "darwin 27.3.0",
+    "node": "v24.3.0",
+    "createdAt": "2026-12-28T21:35:21.286Z"
+  }
+}

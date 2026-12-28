@@ -1,0 +1,13 @@
+Implemented Cmd+Shift+T to reopen the most recently closed tab.
+
+- Added LIFO closed-tab tracking and fresh session recreation in [src/app.rs](/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-PeJ4Z6/worktree/src/app.rs:172).
+- Preserved Cmd+T creation by checking Cmd+Shift+T first.
+- Added an event-ingestion regression test.
+
+Verification passed:
+
+- `cargo test`: 79 passed.
+- `cargo clippy --all-targets --all-features -- -D warnings`
+- `git diff --check`
+
+The implementation follows model-the-domain and test-behavior principles by using a dedicated closed-tab stack and testing the observable shortcut behavior.

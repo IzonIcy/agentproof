@@ -1,0 +1,55 @@
+diff --git a/src/ccompiler/sema_const.c b/src/ccompiler/sema_const.c
+index b858ea5..b15e313 100644
+--- a/src/ccompiler/sema_const.c
++++ b/src/ccompiler/sema_const.c
+@@ -112,6 +112,22 @@ static bool cc_parse_char_literal(const char *text, long long *value) {
+             *value = '\t';
+             return true;
+         }
++        if (*quote == 'a') {
++            *value = '\a';
++            return true;
++        }
++        if (*quote == 'b') {
++            *value = '\b';
++            return true;
++        }
++        if (*quote == 'f') {
++            *value = '\f';
++            return true;
++        }
++        if (*quote == 'v') {
++            *value = '\v';
++            return true;
++        }
+         if (*quote == '\\') {
+             *value = '\\';
+             return true;
+diff --git a/tests/regressions/char_escape_values.c b/tests/regressions/char_escape_values.c
+new file mode 100644
+index 0000000..0d759ee
+--- /dev/null
++++ b/tests/regressions/char_escape_values.c
+@@ -0,0 +1,22 @@
++int printf(const char *format, ...);
++
++int main(void) {
++    int failures;
++
++    failures = 0;
++    if ('\a' != 7) {
++        failures++;
++    }
++    if ('\b' != 8) {
++        failures++;
++    }
++    if ('\f' != 12) {
++        failures++;
++    }
++    if ('\v' != 11) {
++        failures++;
++    }
++
++    printf("failures=%d\n", failures);
++    return failures;
++}

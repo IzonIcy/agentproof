@@ -1,0 +1,16 @@
+I added a test `agent_enters_idle_state_after_threshold_silence` in `src/agent_status.rs` to verify that an agent transitions from `Running` to `Idle` exactly at the `IDLE_AFTER` duration threshold (10 seconds), and remains `Idle` thereafter. All tests passed.
+
+```rust
+    #[test]
+    fn agent_enters_idle_state_after_threshold_silence() {
+        let started = Instant::now();
+        let mut status = AgentStatus::default();
+
+        status.record(Some(AGENT), started);
+        assert_eq!(status.state(Duration::from_secs(9)), AgentState::Running);
+        assert_eq!(status.state(IDLE_AFTER), AgentState::Idle);
+        assert_eq!(status.state(Duration::from_secs(11)), AgentState::Idle);
+    }
+```
+
+🫡

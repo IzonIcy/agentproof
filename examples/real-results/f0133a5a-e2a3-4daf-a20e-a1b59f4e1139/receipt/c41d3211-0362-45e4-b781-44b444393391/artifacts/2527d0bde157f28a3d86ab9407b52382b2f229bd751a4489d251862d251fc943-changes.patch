@@ -1,0 +1,46 @@
+diff --git a/src/ccompiler/sema_const.c b/src/ccompiler/sema_const.c
+index b858ea5..b15e313 100644
+--- a/src/ccompiler/sema_const.c
++++ b/src/ccompiler/sema_const.c
+@@ -112,6 +112,22 @@ static bool cc_parse_char_literal(const char *text, long long *value) {
+             *value = '\t';
+             return true;
+         }
++        if (*quote == 'a') {
++            *value = '\a';
++            return true;
++        }
++        if (*quote == 'b') {
++            *value = '\b';
++            return true;
++        }
++        if (*quote == 'f') {
++            *value = '\f';
++            return true;
++        }
++        if (*quote == 'v') {
++            *value = '\v';
++            return true;
++        }
+         if (*quote == '\\') {
+             *value = '\\';
+             return true;
+diff --git a/tests/regressions/char_escape.c b/tests/regressions/char_escape.c
+new file mode 100644
+index 0000000..826c1b3
+--- /dev/null
++++ b/tests/regressions/char_escape.c
+@@ -0,0 +1,13 @@
++int main() {
++    int a = '\a';
++    int b = '\b';
++    int f = '\f';
++    int v = '\v';
++
++    if (a != 7) return 1;
++    if (b != 8) return 1;
++    if (f != 12) return 1;
++    if (v != 11) return 1;
++
++    return 0;
++}

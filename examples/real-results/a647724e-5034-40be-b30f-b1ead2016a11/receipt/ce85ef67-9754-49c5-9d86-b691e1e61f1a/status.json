@@ -1,0 +1,10 @@
+{
+  "id": "ce85ef67-9754-49c5-9d86-b691e1e61f1a",
+  "title": "speed up scrollback search in LumiTerm",
+  "state": "done",
+  "needsYou": false,
+  "updatedAt": "2026-12-28T22:56:33.031Z",
+  "cwd": "/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-SyYdeA/worktree",
+  "repo": "~/Developer/GitHub/Lumi-Term",
+  "summary": "Task lumiterm-optimize fail on google/gemini-3.1-flash-lite"
+}

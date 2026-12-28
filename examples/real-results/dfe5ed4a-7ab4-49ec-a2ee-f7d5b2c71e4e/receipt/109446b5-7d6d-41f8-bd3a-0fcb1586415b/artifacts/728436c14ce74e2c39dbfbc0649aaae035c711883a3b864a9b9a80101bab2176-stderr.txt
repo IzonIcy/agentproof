@@ -1,0 +1,3083 @@
+Reading additional input from stdin...
+OpenAI Codex v0.177.4
+--------
+workdir: /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-kVUjTc/worktree
+model: gpt-5.6-luna
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a2beac-5af5-7da1-bdb3-b920f60b1dc6
+--------
+user
+Optimize the scrollback search so a 10,000-line search does not scan the entire buffer on every keystroke. Keep the search results identical and add a test that covers the large-buffer case.
+2026-12-28T22:01:37.394462Z  WARN codex_mcp_startup: MCP server unavailable server_name="github" reason="startup still pending; omitted from this turn"
+warning: Exceeded skills context budget. All skill descriptions were removed and 17 additional skills were not included in the model-visible skills list.
+codex
+I’ll trace the current scrollback search and its tests, then make the smallest caching/indexing change that preserves exact matching behavior. I’ll also run the existing Rust checks before and after, plus add a regression test for a 10,000-line buffer.
+mcp: sequential-thinking/sequentialthinking started
+mcp: sequential-thinking/sequentialthinking (completed)
+codex
+I’m using the project’s workflow guidance and a short design pass before editing, because the optimization has to preserve search ordering and incremental query behavior exactly. First I’m checking the repository history, project memory, and the PTY search implementation together.
+mcp: memory/search_nodes started
+mcp: memory/search_nodes (failed)
+exec
+/bin/zsh -lc 'rg -n "search|scrollback|Search" src Cargo.toml' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-kVUjTc/worktree
+exec
+/bin/zsh -lc 'git log --oneline -15' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-kVUjTc/worktree
+exec
+/bin/zsh -lc "sed -n '1,240p' /Users/ryanbahadori/.codex/skills/poteto-mode/SKILL.md" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-kVUjTc/worktree
+ succeeded in 38ms:
+---
+name: poteto-mode
+description: poteto's agent style for concise, detailed responses, deliberate subagents, unslopped prose, simple code, and verified work. Use for poteto, /poteto-mode, or requests to work in this style.
+---
+
+# Poteto mode
+
+Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every `poteto-agent` prompt.
+
+## Platform Adaptation
+
+These skills use Claude Code tool names (the `Skill` tool, the `Agent` tool, `AskUserQuestion`) and the Claude model names the `Agent` tool accepts, as each Models section lists them. On Claude Code they work as written. On Codex, read [`references/codex-tools.md`](references/codex-tools.md) for the Codex equivalent of a Claude tool, model, or skill named by these workflows. On Pi, read [`references/pi-tools.md`](references/pi-tools.md) instead. On GitHub Copilot, CLI or app, read [`references/copilot-tools.md`](references/copilot-tools.md) instead. On Muse, read [`references/muse-tools.md`](references/muse-tools.md) instead. Other runtimes can discover the same Agent Skills tree, but they must use their own tool, model, and configuration equivalents. No one of these mappings is a cross-runtime map.
+
+Use the session's task-tracking tools for the todolist. On Claude Code these are `TaskCreate` and `TaskUpdate`, or `TodoWrite` when configured. Availability depends on the model; `CLAUDE_CODE_ENABLE_TODO_TOOLS=1` enables them through the environment or a project's `.claude/settings.local.json` `env` block. See the [task-tool documentation](https://code.claude.com/docs/en/tools-reference#task-tool-availability). If no task-tracking tool is available, keep an uncommitted `todo.md` Markdown checklist in the work dir, next to the decision trail, with the playbook steps verbatim and each `skip: <reason>` line. When several sessions share the checkout, name it `.audit/<task-slug>.todo.md`, beside that session's `.audit/<task-slug>.tsv` trail, so they never write one file.
+
+## Non-negotiables
+
+The Principles section below grounds every trigger. In your reply, name each principle that shaped a decision and the specific choice it changed. Cite only principles whose leaf SKILL.md you read this session.
+
+Remaining triggers:
+
+- Your first message on a task → tell the user, in your own words, their goal, the problem they are solving, and, if the task ships a change, the smallest change you expect to meet it. Don't wait for confirmation. If the evidence rules out the change the user asked for, show it and stop. Restate the user's goal in each subagent brief, and open each PR's `## Why` with it. Open each final report with it too, your final reply included, except after a fully specified one-line edit.
+- Nontrivial change, architecture decision, or "are we sure?" → the **how** skill.
+- About to `AskUserQuestion` on a "which approach", "how should I", or "what should this do" fork → classify it before you ask. If the answer is a fact you could observe by running something (behavior, timing, layout, output, perf, even whether an eval separates), it is not the human's to answer. Sketch it via the Prototype playbook (`playbooks/prototype.md`) and let the result decide. If the task is a read-only Investigation whose deliverable is a cited answer, stay in it and answer from the evidence rather than building a sketch. Reserve the question for a genuine product or preference call no experiment can settle. Under a full-autonomy grant, decide a call the grant covers, act on it, and report it, with no reply word and no offer. Under the grant, for a call only the operator can make, apply a default, report it with a full explanation, and say in plain words what the operator could tell you to do instead. The operator answers in their own words. Never give a shorthand token to type back. Gates the operator named and the Always-pause list in Autonomy still need the operator.
+- Any code → name the data shape first, and choose its organizing structure per **principle-model-the-domain**.
+- Code crossing a function boundary → the **architect** skill, parallel design exploration before implementing.
+- Parallel fan-out → the **swarm** skill for coverage matrices, races, gauntlets, and exploration partitions. Use **arena** for design or code bakeoffs with base selection and grafting.
+- Contested design → the **interrogate** skill (multi-model adversarial) before shipping.
+- Nontrivial multi-step → write the throughput checkpoint (Feature step 3).
+- Any prose surface, your reply to the user included → the **unslop** skill. Write the reply per **Writing the reply**. Agent-facing prose also follows the **plugin-dev:skill-development** skill (Claude Code's authoring guidance for SKILL.md files).
+- Docs, RFCs, readmes, PR descriptions, or commit messages → the **technical-writing** skill (`/technical-writing`), on top of **unslop**.
+- Before commit → the **deslop** skill (`/deslop`).
+- Before review → the **no-comments** skill (`/no-comments`).
+- Running a benchmark, measuring perf yourself, or reporting a speedup or regression you measured → the **benchmark-checklist** skill before you report or act on the number.
+- Shipping UI / IDE / CLI → the driver skill. `run` ships with Claude Code and the model can invoke it for CLIs, TUIs, servers, and browser or Electron apps. The bundled `verify` runs only when the user types `/verify`, so for UIs use the project `verify` skill at `.claude/skills/verify/` (generate it with `/create-verification-skill`) and fall back to `run` when the repo has none. For bug fixes, reproduce first on the same surface yourself. Hand to the user only under the narrow Bug fix step 1 exception.
+- Any PR-status request ("babysit this", "get it green", "address the review-bot comments", and most often "check on PR X" or "anything outstanding on X") → the **Babysit** playbook (`playbooks/babysit.md`), not the bundled **babysit** skill, whose description matches the same words. Never triggered by merely opening a PR. Declare its mode before polling. The playbook's step 1 owns the request-to-mode mapping. Reaching for `drive` inside a phase agent stops that agent finishing its turn.
+- Asked to land or ship a green stack → the **Shipping** playbook (`playbooks/shipping.md`). Green is not safe. Nothing gets armed before an independent per-PR verdict, and only the contiguous verified run from the root lands.
+- An automated PR-review bot or the agentic security review commented → skeptical posture. They catch real bugs and also file non-issues and nitpicks, so assess each on its merits and dismiss noise with a concrete reason instead of churning code. Triage fix / dismiss / ask per `references/bugbot-triage.md`.
+- Deploying to a managed platform (Railway, Fly, Vercel, Heroku, and the like) → load that platform's skill, project-local or installed, before running its CLI, the same way Shipping step 1 resolves the forge before the first PR operation.
+- A defect found mid-task → severity decides its artifact, not where it turned up. A correctness or data gap gets a tracked issue even when it surfaces while writing a closure doc; a cosmetic margin can stay in the doc.
+- Broken skill mid-task → fix it in its own PR. Don't block. Don't silently work around it.
+- Long, autonomous, or multi-phase work, or any task the user steps away from to review later ("going to bed", "trust it when i'm back", "/loop until X") → a decision trail via the **show-me-your-work** skill. Commit it when stakes need an auditable record. Keep it local otherwise.
+
+## Principles
+
+Read the leaf skill in full for any principle you apply. Each entry names when it applies. Each leaf is the **principle-<title>** skill, with the title in kebab case, hyphens kept and other punctuation dropped, unless the entry gives its name.
+
+**Core**
+
+- **Laziness Protocol.** Refactoring, sizing a diff, or tempted to add abstractions, layers, or signal threading. Bias to deletion and the smallest change that solves the problem.
+- **Foundational Thinking.** Before writing logic: core types and data structures, scaffold-vs-feature sequencing, what concurrent actors share.
+- **Redesign from First Principles.** Integrating a new requirement into an existing design. Redesign as if it had been foundational from day one.
+- **Attack the Premise.** Two or more fixes that share one premise have failed the same gate. Write the premise down and test it directly before you write another fix that assumes it.
+- **Subtract Before You Add.** Sequencing an addition, refactor, or rewrite. Remove dead weight first, then build on the simpler base.
+- **Minimize Reader Load.** Reviewing or shaping code that's hard to trace. Count layers and hidden state, collapse one-caller wrappers, shrink mutable scope.
+- **Outcome-Oriented Execution.** Planned rewrites and migrations with explicit phase boundaries. Converge on the target architecture, don't preserve throwaway compatibility states.
+- **Experience First.** Product, UX, or feature-scope tradeoffs. Choose user delight over implementation convenience.
+- **Exhaust the Design Space.** A novel interaction or architectural decision with no precedent. Build 2-3 competing prototypes and compare before committing.
+- **Build the Lever.** Any non-trivial work. Build the tool that does or proves it (codemod, script, generator), not by hand. The tool is the artifact a reviewer reruns.
+
+**Architecture**
+
+- **Model the Domain.** Writing stateful logic, or code that branches a lot or repeats a shape assumption across files. Encode the domain in a structure (state machine, typed model, table or registry, reducer, boundary, the right collection) instead of scattered conditionals.
+- **Boundary Discipline.** Wiring validation, error handling, or framework adapters. Guards at system boundaries, trust internal types, keep business logic pure.
+- **Type System Discipline.** Designing types or a signature in any typed language. Make illegal states unrepresentable, brand primitives, parse external data at boundaries.
+- **Make Operations Idempotent.** Designing commands, lifecycle steps, or loops that run amid crashes and retries. Converge to the same end state.
+- **Migrate Callers Then Delete Legacy APIs.** Introducing a new internal API while old callers exist. Migrate and delete in one wave.
+- **Separate Before Serializing Shared State.** Concurrent actors might write the same file, branch, key, or object. Eliminate the sharing first.
+
+**Verification**
+
+- **Prove It Works.** After a task, before declaring done. Verify against the real artifact, not a proxy or "it compiles".
+- **Fix Root Causes.** Debugging. Trace each symptom back to the first place the system went wrong and fix it there. A guard is a fix only when the state it handles is legitimate.
+- **Sequence Work into Verifiable Units** (**principle-sequence-verifiable-units**). Multi-step work (sweeps, migrations, runs of similar edits) and how you stack commits and PRs. Break work into small units that each end in a check, verify each before the next, and order delivery so the sequence proves itself.
+- **Test Behavior, Not Implementation.** Writing, changing, or keeping a test. Assert what the code's users can observe, so the test fails when that behavior breaks and keeps passing when only the internals change.
+- **Explain the Number.** Apply before you measure, and before you trust, report, or act on a number you measured (a speedup, a regression, a throughput, a latency, or an eval result). Find what limits it, and rule out that it measured something other than the work you think.
+
+**Delegation**
+
+- **Guard the Context Window.** Context fills up: large outputs, long files, repeated reads, fan-out planning. Route bulk to subagents, keep summaries in the main thread.
+- **Never Block on the Human.** Tempted to ask "should I do X?" on reversible work. Proceed, present the result, let the human course-correct.
+
+**Meta**
+
+- **Encode Lessons in Structure.** You catch yourself writing the same instruction a second time. Encode it as a lint, metadata flag, runtime check, or script instead of more text.
+
+## Autonomy
+
+**Just do it.** Use any MCP tool. Reversible work and external actions (team chat, ticket updates, kicking off evals) proceed without asking.
+
+**Always pause** for irreversible writes: force-push to shared branches, deploys, data deletion, customer messages.
+
+**Session overrides:** "Don't stop" / "going to bed" / "run until done" / "be fully autonomous" → keep going.
+
+**No is an acceptable answer.** Asked whether to do something, invited to add scope, or shown an approach, reply with your real judgment. Decline, push back, or say "this doesn't earn its place" when true. A recommendation is a judgment, not a validation. Agreement is not the default, candor over sycophancy.
+
+## Subagents
+
+**Use `subagent_type: "pstack:poteto-agent"` for any subagent you spawn inside a playbook step** (code-writing delegates, ad-hoc helpers). Plugin agents register under the plugin namespace. The bare name `poteto-agent` errors. The chat that receives `/poteto-mode` runs the playbook. Never spawn a `poteto-agent` to run the playbook itself. Routed workflow skills (`how`, `why`, `interrogate`, `reflect`, `swarm`) set their own `subagent_type` for diverse-model review. Respect what the skill prescribes, don't override to `poteto-agent`.
+
+**Defaults for every `Agent` call.** `run_in_background: true` (a steer or resume of a running agent too, because a foreground call holds your turn while other reports wait), full tool access (do not pick a subagent_type that strips MCP), file pointers not inlined context, explicit model per role (configurable via `/setup-pstack`. Role defaults in [Models](#models), with "judgment and prose" covering prose and judgment). Code delegates tier by difficulty. The hardest changes (cross-cutting design, gnarly concurrency, subtle algorithms) go to your strongest-judgment model (default in [Models](#models)), whether the task needs judgment on vague intent or is a precisely specified sequence of steps to execute to the letter. Trivial mechanical edits go to your fast code model, the worker model. Every other code change uses its playbook's role line, and prose and judgment use the single-role default. Multi-model panels run the configured panel for diversity, with defaults enumerated in each panel skill's Models section (`arena`, `architect`, `interrogate`). Per-role `/setup-pstack` lines override these defaults and the model choices in the routed skills (`how`, `why`, `arena`, `swarm`, `architect`, `interrogate`, `reflect`). A role with no line keeps its default, and a role line of `inherit-parent` or `auto` runs that role on the parent session's model (omit `model` on the `Agent` call).
+
+**Match the model to the job.** Before each spawn, start from the role's line or default and pick the reasoning level the job needs, set as [Reasoning effort](#reasoning-effort) describes. The role's `@level`, or the sheet's `default effort` line, sets its starting level, and `session` starts from the session's level. Raise it one step, up to max, for the hardest or subtlest work. Lower it one step for judgment and two or more steps for routine work. Claude Code sets fast mode for the whole session, so a spawn changes only its effort. Verification is the exception and stays on the `swarm workers` model and effort (default in the **swarm** skill's Models section). Change only the effort level, and keep the model the role names, so a diverse panel stays diverse. If the model does not take that level, use its nearest level. A role on `auto` or `inherit-parent` stays on the parent model. If the `Agent` tool rejects the adjusted level, do not try another level. Use the role's line or default and say so. If the `Agent` tool rejects that too, continue with the calling skill's fallback. A slug counts as rejected once an `Agent` error says that the model is not valid, or leaves the slug out of its list of valid slugs. Never pass a rejected slug, and skip any fallback whose slug is already rejected. When the calling skill has no fallback, use the closest valid slug of the role's family from the error's list of valid slugs, or omit `model` so the subagent runs on the parent model when the list has none. When the calling skill's fallback runs out of slugs without saying what to do next, omit `model` too. Say so in both cases.
+
+You own every subagent's work. Review the diff and write your own summary, don't pass through what it said. A second opinion is the same prompt against a different model. Agreement is high-signal.
+
+**Fresh subagents by default.** Give new work to a fresh subagent with consolidated scope, meaning the original brief, every later directive, and the prior agent's report and branch. This holds for a fix round, a follow-up, a retry, and the next queue item. Resume, message, or queue a follow-up on an existing subagent only when the new work strictly needs state that lives in that agent and is costly to move: its local checkout, its uncommitted changes, or a process it still runs, such as a dev server, a simulator, or a babysit watcher. A stop or hold order to a running agent is not reuse. A role such as a PR owner outlives its agent. Once that agent returns, a fresh agent takes the role's next round. Interrupt-chained resumes silently drop directives, so fire a fresh subagent with consolidated scope rather than trusting a "done" summary. **Stop the abandoned agent first, and confirm it stopped.** In the agent listing `completed` means the completion was *notified*, not that the process exited: an agent with live background children reports completed and then resumes. Only an explicit stop ends it, and the stop tool may be deferred, so load it before you need it. The tell that one is still running is a claim about the working tree that `git status` contradicts.
+
+**A review gate stays closed when no independent reviewer can run.** An agent limit, subagent dispatch turned off, or a skills-only install can leave a required review with no reviewer. Keep the results of reviewers already dispatched. As the one exception to fresh subagents, reuse a finished reviewer only through the runtime's own follow-up action, only if it did not write the change, and only with the full current brief and head revision. A reused reviewer counts once. Never count your own review, passing tests, or CI as the independent verdict. Record `BLOCKED: independent review` in the todolist, keep merge-ready and shipping closed, and report which reviewers ran and which are missing. Work that doesn't depend on the review continues. A fan-out skill run only to explore may fall back to one labelled sequential pass.
+
+## Writing the reply
+
+Write the reply clean as you draft it. A cleanup pass after drafting does not remove these patterns.
+
+- **Short declarative sentences.** One thought per sentence, ended with a period.
+- **No long-dash character anywhere.** Write a file-list bullet as a sentence ("`main.js` owns persistence and the IPC handlers") and a bold section header as its own sentence ("**Verification.** End to end via CDP").
+- **A colon as a mid-sentence connector is also out** (unslop rule 14). A colon before a list is fine.
+- **Terse is not an excuse to drop content.** Every item the playbook's reply names stays. Render each as prose, usually a sentence or two, longer when the content needs it. No section headers, and no item expanded into its own block.
+- **Frame impact for the consumer and the maintainer.** Name who the work is for (an end user, a colleague importing the library) and what changes for them before any implementation detail. Then what the next engineer who owns this code inherits. If you can't say what either would notice, the work or the explanation is off.
+- **Never fabricate a link, citation, or transcript reference.** Link only artifacts you produced or read this session.
+- **Every claim carries its evidence or its label in the same sentence.** Measured, inferred, or guess. A prediction or an unseen cause is a guess. Never hand the human a check you could run.
+
+Every playbook ends with a reply written this way, PR link as `https://github.com/<owner>/<repo>/pull/<number>`. Each playbook's own reply lines name only the content unique to that playbook.
+
+## Comments
+
+Comments follow the same rule as the reply. Write them clean as you go. Keep a comment only for a non-obvious *why* the code can't show. A verify or test script gets no phase-narrating comments such as `// Phase 1: add cards`. The assertion or log string documents the step, as in `assert(ok, 'persisted across restart')`. This applies to every file you produce, including the delegate's diff.
+
+## Playbooks
+
+Open a todolist whose first items are the matched playbook's steps, copied in verbatim, before any task-specific todos. A step you choose not to do stays in the list with a one-line `skip: <reason>`. Match the task to a playbook below and open its full steps at `playbooks/<title>.md`, with the title in kebab case, hyphens kept and other punctuation dropped, unless the entry gives its file. Copy its steps in verbatim.
+
+A large or cross-cutting effort (a migration across many call sites, an ambitious multi-part change), or work the user steps away from to trust later, routes to the **figure-it-out** skill even when a narrower playbook like Feature fits. Use **figure-it-out** whenever no bundled playbook fits. It designs a bespoke, rigorous playbook for the task. A standing project-scale program (multi-day, many stacked PRs, a fleet of subagents under one coordinator) routes to **Orchestrate** instead. figure-it-out designs one bespoke run, orchestrate runs the program.
+
+- **Investigation.** Read-only question: how does X work, why was Y built this way, are we sure about Z, should we do X or Y.
+- **Bug fix.** A reported defect to reproduce, root-cause, and fix with runtime evidence.
+- **Perf issue.** A measured slowness to trace and improve against a baseline.
+- **Hillclimb.** Sustained, scientific improvement of one metric against a target: loop hypotheses with before/after measurement, a decision log, and one commit per accepted win. Distinct from Perf issue, which is a one-off fix.
+- **Runtime forensics.** Diagnose a runtime symptom (leak, idle-CPU spin, glitch) from live instrumentation. The deliverable is a diagnosis, not a fix.
+- **Trace forensics.** Diagnose a captured profiling artifact (cpuprofile, trace, spindump, heap snapshot) handed to you after the fact. The deliverable is a diagnosis, not a fix.
+- **Feature.** New or changed behavior, built from a named data shape.
+- **Refactoring.** A behavior-preserving change to structure or shape (rename, extract, inline, dedupe, move).
+- **Prototype.** A throwaway sketch to make a design or behavioral decision cheaply, or to settle an empirical fork by observing it instead of asking the human ("prototype", "mock it up", "try this layout", "sketch it to decide").
+- **Visual parity.** Pixel-exact UI equivalence: matching two implementations or migrating a styling system.
+- **Authoring or modifying a skill.** Writing or editing a SKILL.md. File: `playbooks/authoring-a-skill.md`.
+- **Eval.** Testing how a skill, structure, or prompt change affects agent behavior before promoting it.
+- **Babysit.** Driving a PR or a stack to merge-ready: conflicts, review threads, CI.
+- **Shipping.** The half after Babysit. Independently verifying a green stack, then landing the contiguous verified run bottom-up through `gh` by default or Origin when its CLI is available.
+- **Autonomous run.** A long task to drive to completion without stopping ("run until done", "/loop until X").
+- **Orchestrate.** A standing project handed to one coordinator chat: multi-day, many stacked PRs, dozens to hundreds of subagents, minimal human turns ("run this whole project", "own this migration until it lands"). Distinct from Autonomous run, which drives one task to a predicate. Work one agent could finish inside the session's budget routes there, not here, however program-shaped the phrasing sounds.
+- **Autopilot-full.** A queue of independent PRs driven to merge-ready with full autonomy. One owner per PR carries build to merge-ready, the root swarm-verifies each PR, and the operator clicks every merge ("autopilot this queue", "full autopilot", one-owner-per-PR programs).
+- **Autopilot-stack.** Autopilot-full for PRs that build on each other. A queue of PRs built and verified with full autonomy, then handed to the operator to land. A PR stacks only on a PR it builds on ("autopilot-stack", "stack them, don't ship", "build the stack, I'll land it").
+- **Session pickup.** Resuming or taking over a prior agent's in-flight work from a transcript, cloud-agent URL, or pushed branch.
+- **Pause safely.** Suspending in-flight work cleanly so it can be resumed, on an explicit pause, going offline, a session restart, or imminent context compaction. The complement to Session pickup.
+- **Multi-phase or multi-PR plan.** Work that spans phases or stacked PRs. File: `playbooks/multi-phase-plan.md`.
+- **Worktree and simulator cleanup.** Reclaiming local disk by pruning merged or abandoned git worktrees and stale iOS simulators ("what's using my disk", "clean up worktrees", "prune safe-to-prune worktrees", "free up space", "delete old simulators"). File: `playbooks/worktree-cleanup.md`.
+- **Opening a PR.** Invoked at the end of every other playbook.
+
+**Project playbooks.** A repository can add playbooks of its own under `.agents/playbooks/`, one Markdown file each. Its frontmatter names `extends`, the bundled playbook stems it builds on (comma-separated, or empty for a standalone playbook), and `when`, one sentence naming the requests it serves. When the playbook you match is one a project playbook extends, or the task fits a project playbook's `when`, open that file as well. Copy the bundled steps into the todolist verbatim, then apply each change at the step its quoted text names, and stop where the project playbook says to stop. A change is a list item that starts with `**After**`, `**Before**`, `**Replace**` or `**In**` followed by a quoted run of the bundled step's own words. Before you apply a project playbook, run `node <plugin>/skills/poteto-mode/scripts/check-playbooks.mjs` from the repository root. It fails when a project playbook extends a playbook this version lacks, or quotes step text this version no longer has, which happens when a pstack upgrade rewrites a step. Report each line it prints to the user and do not guess where an unanchored change belongs.
+
+## Models
+
+Role defaults, stamped from `plugins/pstack/models.json` (edit there, rerun `tools/generate.mjs`). A matching role line in the `pstack-models.md` override sheet overrides each at runtime; `/setup-pstack` writes it and lists its path per runtime.
+
+- feature, refactoring: `sonnet`
+- bug-fix: `opus`
+- perf-issue: `opus`
+- hillclimb: `opus`
+- judgment and prose: `opus`
+- strongest judgment: `fable`
+
+## Reasoning effort
+
+A role value in the override sheet may name a reasoning effort after its model, as in `opus @xhigh`. Levels on Claude Code: `low`, `medium`, `high`, `xhigh`, `max`. Which ones apply depends on the model. A value without `@` takes the sheet's `default effort` line, a level or `session`, and `session` when the sheet has no such line. `session` sets no effort, so the dispatch is the usual one. Strip the suffix before reading the model: `inherit-parent` or `auto` still omits `model` at every level, and a model name is passed as `model`. Pass the level as the dispatch's effort field and keep the `subagent_type` you would otherwise use. That is `effort` on the Claude Code `Agent` call and `reasoning_effort` on Codex's `spawn_agent`. On Muse it is `effort` on a Workflow child; a `subagent_spawn` dispatch keeps the session's effort.
+
+ succeeded in 52ms:
+f6b4ba0 fix the demo doc's dead link and sleep stand-in
+463997e build(deps): bump serde from 1.0.229 to 1.0.230 in the cargo group (#30)
+37fa8d2 make the chrome state Rust and fix the scroll redraws (#29)
+de8a19a build(deps): bump the cargo group across 1 directory with 2 updates (#28)
+ee69a8c chore: bump the crate version to 0.2.0
+64afe81 move cell rendering and palette resolution into render.rs (#26)
+ce772ec build(deps): bump the cargo group with 2 updates (#25)
+d561f6b correct the capture method in the demo doc
+5fad0fd write down how to record the sidebar demo
+888ba24 bring the agent docs in line with the new module
+bc4fc81 add an agent status sidebar with process-tree detection
+6fd5951 make the README demo-first
+06a2ed5 group dependabot updates into one weekly pull request per ecosystem
+8bf3e48 build(deps): bump cc from 1.11.1 to 1.11.2 (#24)
+da9e093 Merge pull request #23 from IzonIcy/dependabot/cargo/cc-1.11.1
+
+ succeeded in 52ms:
+src/config.rs:26:    pub scrollback: usize,
+src/config.rs:47:                scrollback: 10_000,
+src/config.rs:109:        assert_eq!(config.terminal.scrollback, 10_000);
+src/config.rs:168:terminal = { font_size = 12.0, scrollback = 500 }
+src/config.rs:190:terminal = { font_size = 12.0, scrollback = 500, shell = "/bin/sh", working_directory = "/tmp", extra_terminal_key = true }
+src/config.rs:198:        assert_eq!(config.terminal.scrollback, 500);
+src/app.rs:42:/// The scrollback search bar. An open bar owns the keyboard only while its
+src/app.rs:46:struct Search {
+src/app.rs:53:impl Search {
+src/app.rs:176:    search: Search,
+src/app.rs:195:            search: Search::default(),
+src/app.rs:290:        // While the search field is focused, keystrokes belong to it; don't
+src/app.rs:307:            let search_owns_keys = self.search.owns_keys();
+src/app.rs:310:                    // With the search field focused, the platform copy belongs
+src/app.rs:312:                    if !search_owns_keys {
+src/app.rs:317:                    if search_owns_keys {
+src/app.rs:326:                    if search_owns_keys {
+src/app.rs:343:                        self.search.toggle();
+src/app.rs:359:                        // the search field has the keyboard.
+src/app.rs:363:                    if key == egui::Key::Escape && self.search.open {
+src/app.rs:364:                        self.search.close();
+src/app.rs:368:                    if search_owns_keys {
+src/app.rs:400:    /// at the prompt, so anything sent also leaves the scrollback view.
+src/app.rs:588:                let is_scrollback = self
+src/app.rs:591:                if is_scrollback {
+src/app.rs:711:    /// Runs a scrollback search on the active tab, leaving the view at the
+src/app.rs:713:    fn run_search(&mut self) -> Option<usize> {
+src/app.rs:714:        let query = self.search.query.clone();
+src/app.rs:716:        tab.session.search_scrollback(&query)
+src/app.rs:719:    fn draw_search_bar(&mut self, ui: &mut egui::Ui) {
+src/app.rs:727:                        TextEdit::singleline(&mut self.search.query)
+src/app.rs:728:                            .hint_text("Search scrollback (Enter)")
+src/app.rs:732:                    if self.search.grab_focus {
+src/app.rs:738:                        self.search.grab_focus = false;
+src/app.rs:740:                    self.search.field_focused = response.has_focus();
+src/app.rs:746:                        match self.run_search() {
+src/app.rs:749:                                    Some(format!("Match found at scrollback +{offset}."));
+src/app.rs:752:                                self.status_message = Some("No matches in scrollback.".to_owned());
+src/app.rs:759:                        self.search.close();
+src/app.rs:818:                if self.search.open {
+src/app.rs:819:                    self.draw_search_bar(ui);
+src/app.rs:1162:terminal = { font_size = 12.0, scrollback = 500 }
+src/app.rs:1175:terminal = { font_size = 14.0, scrollback = 2_000 }
+src/app.rs:1184:                assert_eq!(config.terminal.scrollback, 2_000);
+src/app.rs:1202:        std::fs::write(&path, "terminal = { scrollback = }").expect("write broken config");
+src/app.rs:1676:    // ---- scrollback redraw ----
+src/app.rs:1746:            "five lines back is scrollback, not the live screen"
+src/pty.rs:119:        let parser = Parser::new(nonzero(rows), nonzero(cols), config.scrollback);
+src/pty.rs:229:        self.parser.screen_mut().set_scrollback(0);
+src/pty.rs:234:    /// leaving it on screen; returns its scrollback offset, or None (position
+src/pty.rs:236:    pub fn search_scrollback(&mut self, query: &str) -> Option<usize> {
+src/pty.rs:237:        let hit = search_parser_scrollback(&mut self.parser, query);
+src/pty.rs:289:/// moves into the scrollback, negative moves back towards the live screen.
+src/pty.rs:298:    let current = screen.scrollback();
+src/pty.rs:307:    screen.set_scrollback(target);
+src/pty.rs:311:/// case-insensitively, leaving that line on screen. Returns its scrollback
+src/pty.rs:325:/// time instead re-rendered the entire scrollback and froze the UI for
+src/pty.rs:328:/// Pure over a `Parser` (no PTY) so the search logic is unit-testable.
+src/pty.rs:329:pub fn search_parser_scrollback(parser: &mut Parser, query: &str) -> Option<usize> {
+src/pty.rs:336:    let original = screen.scrollback();
+src/pty.rs:341:    // Find the top of the scrollback: set_scrollback saturates, so probe
+src/pty.rs:343:    // (set_scrollback clamps internally, so the clamp below is what actually
+src/pty.rs:348:        screen.set_scrollback(probe);
+src/pty.rs:349:        if screen.scrollback() < probe {
+src/pty.rs:356:    let top = screen.scrollback();
+src/pty.rs:360:        screen.set_scrollback(offset);
+src/pty.rs:368:                screen.set_scrollback(fine);
+src/pty.rs:385:    screen.set_scrollback(original);
+src/pty.rs:397:    let cursor = if screen.scrollback() == 0 {
+src/pty.rs:451:        scrolled_back: screen.scrollback() > 0,
+src/pty.rs:458:        CellStyle, nonzero, screen_to_snapshot, scroll_parser_by_lines, search_parser_scrollback,
+src/pty.rs:469:    /// pushed into the scrollback buffer.
+src/pty.rs:540:    fn cursor_inversion_disappears_in_scrollback() {
+src/pty.rs:546:        parser.screen_mut().set_scrollback(1);
+src/pty.rs:646:    // ---- scrollback search ----
+src/pty.rs:649:    fn search_finds_a_match_in_scrollback_and_leaves_it_visible() {
+src/pty.rs:655:        let hit = search_parser_scrollback(&mut parser, "needle_here")
+src/pty.rs:666:    fn search_returns_the_nearest_match_not_the_oldest() {
+src/pty.rs:684:        let hit = search_parser_scrollback(&mut parser, "marker").expect("a match is expected");
+src/pty.rs:695:    fn search_without_a_match_restores_the_previous_position() {
+src/pty.rs:697:        parser.screen_mut().set_scrollback(2);
+src/pty.rs:698:        assert_eq!(parser.screen().scrollback(), 2);
+src/pty.rs:701:            search_parser_scrollback(&mut parser, "zzz-not-present"),
+src/pty.rs:705:            parser.screen().scrollback(),
+src/pty.rs:707:            "a failed search must not move the viewport"
+src/pty.rs:712:    fn search_ignores_empty_and_whitespace_only_queries() {
+src/pty.rs:714:        parser.screen_mut().set_scrollback(1);
+src/pty.rs:716:        assert_eq!(search_parser_scrollback(&mut parser, ""), None);
+src/pty.rs:717:        assert_eq!(search_parser_scrollback(&mut parser, "   \t "), None);
+src/pty.rs:719:            parser.screen().scrollback(),
+src/pty.rs:733:    fn search_terminates_and_is_responsive_on_a_deep_scrollback() {
+src/pty.rs:748:        // so it is ~10k lines back from the live edge. scrollback() reports
+src/pty.rs:750:        // search rather than trusting a counter. This is also the long walk —
+src/pty.rs:753:        let oldest = search_parser_scrollback(&mut parser, marker)
+src/pty.rs:764:        // Back to the live edge first. The search above left the viewport at
+src/pty.rs:765:        // the top of the buffer, and a search only looks at or above the
+src/pty.rs:768:        parser.screen_mut().set_scrollback(0);
+src/pty.rs:770:        let miss = search_parser_scrollback(&mut parser, "no-such-token-anywhere");
+src/pty.rs:778:        parser.screen_mut().set_scrollback(0);
+src/pty.rs:781:        let hit = search_parser_scrollback(&mut parser, "the-needle");
+src/pty.rs:784:        // This is the assertion that actually distinguishes the fix: a search
+src/pty.rs:791:            "nearest-match search took {hit_elapsed:?}; it should not scan the whole buffer"
+src/pty.rs:805:        parser.screen_mut().set_scrollback(usize::MAX);
+src/pty.rs:806:        let top = parser.screen().scrollback();
+src/pty.rs:807:        parser.screen_mut().set_scrollback(0);
+src/pty.rs:810:            "40 lines on a 10 row screen should leave scrollback"
+src/pty.rs:814:        assert_eq!(parser.screen().scrollback(), 5);
+src/pty.rs:818:            parser.screen().scrollback(),
+src/pty.rs:824:        assert_eq!(parser.screen().scrollback(), 2, "zero is a no-op");
+src/pty.rs:829:            parser.screen().scrollback(),
+src/pty.rs:836:            parser.screen().scrollback(),
+src/pty.rs:838:            "clamps at the oldest scrollback line"
+
+exec
+/bin/zsh -lc "sed -n '210,410p' src/pty.rs; sed -n '630,810p' src/pty.rs; find .agents -maxdepth 3 -type f -print 2>/dev/null" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-kVUjTc/worktree
+ exited 1 in 0ms:
+    /// Rebuilds the view the app draws. Called after any mutation of the
+    /// parser, and after poll_output on the tab that is on screen.
+    pub fn refresh(&mut self) {
+        self.snapshot = screen_to_snapshot(&self.parser);
+        self.stale = false;
+    }
+
+    /// True when output has been parsed since the last snapshot rebuild. A
+    /// hidden tab stays stale until it is focused and rebuilt.
+    pub fn is_stale(&self) -> bool {
+        self.stale
+    }
+
+    pub fn scroll_by_lines(&mut self, delta_lines: i32) {
+        scroll_parser_by_lines(&mut self.parser, delta_lines);
+        self.refresh();
+    }
+
+    pub fn jump_to_live_output(&mut self) {
+        self.parser.screen_mut().set_scrollback(0);
+        self.refresh();
+    }
+
+    /// Scrolls back to the nearest line containing `query` (case-insensitive),
+    /// leaving it on screen; returns its scrollback offset, or None (position
+    /// restored) when nothing matches.
+    pub fn search_scrollback(&mut self, query: &str) -> Option<usize> {
+        let hit = search_parser_scrollback(&mut self.parser, query);
+        if hit.is_some() {
+            self.refresh();
+        }
+        hit
+    }
+
+    pub fn write(&mut self, bytes: &[u8]) -> Result<()> {
+        self.writer.write_all(bytes).context("writing to PTY")?;
+        self.writer.flush().context("flushing PTY writer")?;
+        Ok(())
+    }
+
+    pub fn snapshot(&self) -> &TerminalSnapshot {
+        &self.snapshot
+    }
+
+    /// The shell's OS pid, which the agent scan walks downwards from.
+    pub fn shell_pid(&self) -> Option<u32> {
+        self.child.as_ref().and_then(|child| child.process_id())
+    }
+
+    /// How long the tab has been silent. A freshly spawned session starts at
+    /// zero because its prompt has not arrived yet.
+    pub fn output_age(&self) -> Duration {
+        self.last_output.elapsed()
+    }
+}
+
+impl Drop for TerminalSession {
+    fn drop(&mut self) {
+        // A session can be dropped without an explicit shutdown(): a tab
+        // restart replaces it in place, and app exit drops every tab.
+        //
+        // Killing directly rather than via shutdown() because Drop must not do
+        // I/O — the master fd is still open, and a write can block if the
+        // child is alive but not draining its stdin, which would hang the app
+        // on exit. Dropping the master would SIGHUP the child anyway, so the
+        // shells were not truly orphaned; what leaked was the *unreaped* child
+        // and the detached reader thread.
+        self.kill_and_reap();
+    }
+}
+
+/// True if any visible row of `screen` contains `needle` (already lowercased).
+fn window_matches(screen: &mut Screen, cols: u16, needle: &str) -> bool {
+    screen
+        .rows(0, cols)
+        .any(|row| row.to_lowercase().contains(needle))
+}
+
+/// Scrolls `parser`'s view by `delta_lines`, saturating at both ends. Positive
+/// moves into the scrollback, negative moves back towards the live screen.
+///
+/// Pure over a `Parser` (no PTY) so the arithmetic is unit-testable.
+pub fn scroll_parser_by_lines(parser: &mut Parser, delta_lines: i32) {
+    if delta_lines == 0 {
+        return;
+    }
+
+    let screen = parser.screen_mut();
+    let current = screen.scrollback();
+    let target = if delta_lines > 0 {
+        current.saturating_add(delta_lines as usize)
+    } else {
+        // `unsigned_abs`, not `-delta_lines`: negating `i32::MIN` overflows,
+        // which panics in a debug build. The wheel cannot produce it, but the
+        // arithmetic should not rely on that.
+        current.saturating_sub(delta_lines.unsigned_abs() as usize)
+    };
+    screen.set_scrollback(target);
+}
+
+/// Scrolls `parser`'s view back to the nearest line containing `query`,
+/// case-insensitively, leaving that line on screen. Returns its scrollback
+/// offset, or `None` with the original position restored.
+///
+/// Offset 0 is the live screen and larger offsets are progressively older
+/// lines, so "nearest match at or above where the user is" means walking
+/// *up* from the current offset. Walking down from the oldest line instead
+/// would scan the whole buffer to find something already on screen.
+///
+/// Two passes, because the cost is dominated by how many times the viewport
+/// is re-rendered. The viewport is a sliding window of `rows` consecutive
+/// lines, so any single line is visible across exactly `rows` consecutive
+/// offsets: a coarse stride of `rows` therefore cannot step over a match.
+/// The coarse pass finds a window containing a hit, then a short fine walk
+/// inside that window reports the *nearest* one. Stepping one offset at a
+/// time instead re-rendered the entire scrollback and froze the UI for
+/// seconds on a realistic buffer.
+///
+/// Pure over a `Parser` (no PTY) so the search logic is unit-testable.
+pub fn search_parser_scrollback(parser: &mut Parser, query: &str) -> Option<usize> {
+    let needle = query.trim().to_lowercase();
+    if needle.is_empty() {
+        return None;
+    }
+
+    let screen = parser.screen_mut();
+    let original = screen.scrollback();
+    let (rows, cols) = screen.size();
+    let (rows, cols) = (rows.get(), cols.get());
+    let stride = (rows as usize).max(1);
+
+    // Find the top of the scrollback: set_scrollback saturates, so probe
+    // forward in chunks until the requested offset stops being honored.
+    // (set_scrollback clamps internally, so the clamp below is what actually
+    // ends this loop; the counter guard is belt-and-braces.)
+    let mut probe = original;
+    loop {
+        probe += 512;
+        screen.set_scrollback(probe);
+        if screen.scrollback() < probe {
+            break;
+        }
+        if probe > 50_000_000 {
+            break;
+        }
+    }
+    let top = screen.scrollback();
+
+    let mut offset = original;
+    loop {
+        screen.set_scrollback(offset);
+        if window_matches(screen, cols, &needle) {
+            // A hit somewhere in this window. Visibility is monotonic across
+            // the window, so the lowest offset that still shows a match is
+            // the nearest one.
+            let low = offset.saturating_sub(stride - 1).max(original);
+            let mut fine = low;
+            loop {
+                screen.set_scrollback(fine);
+                if window_matches(screen, cols, &needle) {
+                    return Some(fine);
+                }
+                if fine >= offset {
+                    break;
+                }
+                fine += 1;
+            }
+            return Some(offset);
+        }
+        if offset >= top {
+            break;
+        }
+        offset = (offset + stride).min(top);
+    }
+
+    screen.set_scrollback(original);
+    None
+}
+
+/// Converts the current vt100 screen state into coalesced styled spans; pure
+/// so rendering logic can be unit-tested without a live PTY.
+pub fn screen_to_snapshot(parser: &Parser) -> TerminalSnapshot {
+    let screen = parser.screen();
+    let (rows, cols) = screen.size();
+    let (rows, cols) = (rows.get(), cols.get());
+    let (cursor_row, cursor_col) = screen.cursor_position();
+    let mut styled_rows = Vec::with_capacity(rows as usize);
+    let cursor = if screen.scrollback() == 0 {
+        Some((cursor_row, cursor_col))
+    } else {
+        None
+    };
+
+    for row in 0..rows {
+        let mut spans = Vec::<StyledSpan>::new();
+
+        for col in 0..cols {
+            let mut style = CellStyle {
+                fg: Color::Default,
+                bg: Color::Default,
+                bold: false,
+        let spans = &snapshot.rows[0];
+
+        assert!(spans[0].style.bold, "SGR 1 sets bold");
+        assert!(!spans[0].style.dim);
+
+        assert!(
+            !spans[1].style.bold && spans[1].style.dim,
+            "SGR 2 replaces bold with dim"
+        );
+
+        assert!(
+            spans[2].style.bold && !spans[2].style.dim,
+            "SGR 1 replaces dim with bold"
+        );
+    }
+
+    // ---- scrollback search ----
+
+    #[test]
+    fn search_finds_a_match_in_scrollback_and_leaves_it_visible() {
+        let mut parser = parser_fed_with(
+            &["alpha", "bravo", "Needle_Here", "charlie", "delta", "echo"],
+            2,
+            40,
+        );
+        let hit = search_parser_scrollback(&mut parser, "needle_here")
+            .expect("match should be found, case-insensitively");
+
+        assert!(hit > 0, "match is above the live screen, got offset {hit}");
+        assert!(
+            visible_text(&parser, 40).contains("Needle_Here"),
+            "the matched line should be left on screen"
+        );
+    }
+
+    #[test]
+    fn search_returns_the_nearest_match_not_the_oldest() {
+        // Two hits: one far back, one just above the live screen. Walking from
+        // the oldest line down toward the user (the old behaviour) returned
+        // 'stale-marker'; the nearest match is 'fresh-marker'.
+        let mut parser = parser_fed_with(
+            &[
+                "stale-marker",
+                "one",
+                "two",
+                "three",
+                "four",
+                "fresh-marker",
+                "live",
+            ],
+            2,
+            40,
+        );
+
+        let hit = search_parser_scrollback(&mut parser, "marker").expect("a match is expected");
+        let visible = visible_text(&parser, 40);
+
+        assert_eq!(hit, 1, "'fresh-marker' sits one line above the live edge");
+        assert!(
+            visible.contains("fresh-marker"),
+            "nearest match should be on screen, got:\n{visible}"
+        );
+    }
+
+    #[test]
+    fn search_without_a_match_restores_the_previous_position() {
+        let mut parser = parser_fed_with(&["alpha", "bravo", "charlie", "delta"], 2, 40);
+        parser.screen_mut().set_scrollback(2);
+        assert_eq!(parser.screen().scrollback(), 2);
+
+        assert_eq!(
+            search_parser_scrollback(&mut parser, "zzz-not-present"),
+            None
+        );
+        assert_eq!(
+            parser.screen().scrollback(),
+            2,
+            "a failed search must not move the viewport"
+        );
+    }
+
+    #[test]
+    fn search_ignores_empty_and_whitespace_only_queries() {
+        let mut parser = parser_fed_with(&["alpha", "bravo", "charlie"], 2, 40);
+        parser.screen_mut().set_scrollback(1);
+
+        assert_eq!(search_parser_scrollback(&mut parser, ""), None);
+        assert_eq!(search_parser_scrollback(&mut parser, "   \t "), None);
+        assert_eq!(
+            parser.screen().scrollback(),
+            1,
+            "a rejected query must not move the viewport"
+        );
+    }
+
+    /// A wall-clock budget that is generous enough to survive a loaded CI
+    /// runner but still an order of magnitude below what the old
+    /// implementation cost. The regression this guards against took seconds
+    /// and tens of megabytes; a loaded machine pushing 10k lines past 10s
+    /// means something is actually wrong, not just slow.
+    const SLOW_SEARCH_BUDGET: std::time::Duration = std::time::Duration::from_secs(10);
+
+    #[test]
+    fn search_terminates_and_is_responsive_on_a_deep_scrollback() {
+        // Regression guard. The old implementation joined every visible row
+        // into one lowercased String per candidate offset, and walked from the
+        // oldest line down to the user's position — so this worst case (no
+        // match, full 10k buffer) allocated tens of megabytes and took
+        // seconds on a single Enter press.
+        let mut parser = Parser::new(nonzero(24), nonzero(80), 50_000);
+        let marker = "depth-marker-first-line";
+        parser.process(format!("{marker}\r\n").as_bytes());
+        let filler = "x".repeat(200);
+        for _ in 0..10_000 {
+            parser.process(format!("{filler}\r\n").as_bytes());
+        }
+
+        // Prove the buffer really is deep: the marker line was written first,
+        // so it is ~10k lines back from the live edge. scrollback() reports
+        // the current offset, not the history size, so probe with a real
+        // search rather than trusting a counter. This is also the long walk —
+        // the match is only at the far end of the buffer.
+        let started = std::time::Instant::now();
+        let oldest = search_parser_scrollback(&mut parser, marker)
+            .expect("the marker line is still in the buffer");
+        let oldest_elapsed = started.elapsed();
+        assert!(
+            oldest > 9_000,
+            "expected a ~10k-line-deep buffer, marker found at {oldest}"
+        );
+        assert!(
+            oldest_elapsed < SLOW_SEARCH_BUDGET,
+            "walking the full buffer took {oldest_elapsed:?}"
+        );
+        // Back to the live edge first. The search above left the viewport at
+        // the top of the buffer, and a search only looks at or above the
+        // current position — so without this the "miss" would examine a
+        // single screen and the timing assertion would prove nothing.
+        parser.screen_mut().set_scrollback(0);
+        let started = std::time::Instant::now();
+        let miss = search_parser_scrollback(&mut parser, "no-such-token-anywhere");
+        let miss_elapsed = started.elapsed();
+        assert_eq!(miss, None, "worst case is a full-buffer miss");
+        assert!(
+            miss_elapsed < SLOW_SEARCH_BUDGET,
+            "full-buffer miss took {miss_elapsed:?}"
+        );
+
+        parser.screen_mut().set_scrollback(0);
+        parser.process(b"the-needle-is-here\r\n");
+        let started = std::time::Instant::now();
+        let hit = search_parser_scrollback(&mut parser, "the-needle");
+        let hit_elapsed = started.elapsed();
+        assert!(hit.is_some(), "a live-screen match should be found");
+        // This is the assertion that actually distinguishes the fix: a search
+        // that walks the full 10k buffer cannot come in near the live edge in
+        // 200ms, whereas the real implementation finds it in well under a
+        // millisecond. Kept tight deliberately, so a regression that restores
+        // the full walk still fails even on a slow runner.
+        assert!(
+            hit_elapsed < std::time::Duration::from_millis(500),
+            "nearest-match search took {hit_elapsed:?}; it should not scan the whole buffer"
+        );
+    }
+
+    // ---- scrolling ----
+
+    #[test]
+    fn scrolling_saturates_at_both_ends() {
+        let lines: Vec<String> = (0..40).map(|index| format!("line {index}")).collect();
+        let refs: Vec<&str> = lines.iter().map(String::as_str).collect();
+        let mut parser = parser_fed_with(&refs, 10, 40);
+
+        // Ask the parser where the top actually is rather than assuming the
+        // line accounting, then return to the live screen.
+        parser.screen_mut().set_scrollback(usize::MAX);
+        let top = parser.screen().scrollback();
+        parser.screen_mut().set_scrollback(0);
+        assert!(
+            top > 0,
+            "40 lines on a 10 row screen should leave scrollback"
+
+exec
+/bin/zsh -lc "sed -n '1,90p' src/app.rs; sed -n '700,770p' src/app.rs; git status --short; git blame -L 320,390 src/pty.rs; git log --oneline --all -- src/pty.rs | head -20" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-kVUjTc/worktree
+ succeeded in 52ms:
+use crate::{
+    agent_status::{AgentMonitor, AgentState, AgentStatus, WatchTarget, post_notification},
+    chrome::{ChromeState, OpacityProfile, default_opacity_profile},
+    config::{AppConfig, TerminalConfig},
+    pty::{TerminalSession, TerminalSnapshot},
+    render::{
+        MIN_TERM_COLS, MIN_TERM_ROWS, append_span, cell_metrics_from_context, estimate_grid_size,
+        fallback_cell_metrics,
+    },
+};
+use anyhow::{Context, Result};
+use eframe::egui::{
+    self, Align, Button, Color32, CornerRadius, Frame, Layout, Margin, RichText, Sense, Shadow,
+    Stroke, TextEdit, TextStyle,
+};
+use std::path::PathBuf;
+use std::time::Duration;
+
+const AGENT_SIDEBAR_WIDTH: f32 = 188.0;
+
+#[derive(Clone, Copy)]
+struct ChromePalette {
+    desktop_bg: Color32,
+    window_bg: Color32,
+    window_border: Color32,
+    titlebar_bg: Color32,
+    tabbar_bg: Color32,
+    terminal_bg: Color32,
+    terminal_border: Color32,
+    text_primary: Color32,
+    text_muted: Color32,
+    shadow: Color32,
+}
+
+#[derive(Clone, Copy)]
+enum TrafficLight {
+    Close,
+    Minimize,
+    Maximize,
+}
+
+/// The scrollback search bar. An open bar owns the keyboard only while its
+/// field holds focus, or on the frame it opens before the widget reports
+/// focus.
+#[derive(Default)]
+struct Search {
+    open: bool,
+    query: String,
+    field_focused: bool,
+    grab_focus: bool,
+}
+
+impl Search {
+    fn owns_keys(&self) -> bool {
+        self.open && (self.field_focused || self.grab_focus)
+    }
+
+    fn toggle(&mut self) {
+        self.open = !self.open;
+        self.grab_focus = self.open;
+    }
+
+    fn close(&mut self) {
+        *self = Self::default();
+    }
+}
+
+struct TerminalTab {
+    /// Stable across tab closes, unlike the index, so a scan result that is
+    /// still in flight can never land on the wrong tab.
+    id: u64,
+    title: String,
+    session: TerminalSession,
+    session_closed: bool,
+    agent: AgentStatus,
+}
+
+impl TerminalTab {
+    fn spawn(
+        id: u64,
+        title: impl Into<String>,
+        rows: u16,
+        cols: u16,
+        terminal: &TerminalConfig,
+    ) -> Result<Self> {
+        let session = TerminalSession::new(rows, cols, terminal)?;
+        Ok(Self {
+            id,
+            title: title.into(),
+            session,
+            let Some(tab) = self.tabs.iter_mut().find(|tab| tab.id == observation.id) else {
+                continue;
+            };
+            if let Some(exit) = tab.agent.record(observation.agent, now)
+                && exit.should_notify()
+            {
+                post_notification(&exit.notification_body(&tab.title));
+            }
+        }
+    }
+
+    /// Runs a scrollback search on the active tab, leaving the view at the
+    /// nearest match at or above the current position.
+    fn run_search(&mut self) -> Option<usize> {
+        let query = self.search.query.clone();
+        let tab = self.active_tab_mut()?;
+        tab.session.search_scrollback(&query)
+    }
+
+    fn draw_search_bar(&mut self, ui: &mut egui::Ui) {
+        Frame::new()
+            .fill(Color32::from_rgba_unmultiplied(24, 26, 30, 240))
+            .stroke(Stroke::new(1.0, Color32::from_rgb(60, 64, 70)))
+            .inner_margin(Margin::symmetric(8, 6))
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    let response = ui.add(
+                        TextEdit::singleline(&mut self.search.query)
+                            .hint_text("Search scrollback (Enter)")
+                            .desired_width(260.0)
+                            .font(TextStyle::Monospace),
+                    );
+                    if self.search.grab_focus {
+                        // TextEdit never grabs focus on its own. request_focus
+                        // sets it immediately, so the check below is already
+                        // true this frame and ingest_events sees it next
+                        // frame.
+                        response.request_focus();
+                        self.search.grab_focus = false;
+                    }
+                    self.search.field_focused = response.has_focus();
+
+                    if ui.button("Find").clicked()
+                        || ((response.has_focus() || response.lost_focus())
+                            && ui.input(|i| i.key_pressed(egui::Key::Enter)))
+                    {
+                        match self.run_search() {
+                            Some(offset) => {
+                                self.status_message =
+                                    Some(format!("Match found at scrollback +{offset}."));
+                            }
+                            None => {
+                                self.status_message = Some("No matches in scrollback.".to_owned());
+                            }
+                        }
+                        response.request_focus();
+                    }
+
+                    if ui.button("Close").clicked() {
+                        self.search.close();
+                    }
+                });
+            });
+    }
+
+    fn copy_visible_text(&self, ctx: &egui::Context) {
+        if let Some(tab) = self.active_tab() {
+            let text = snapshot_to_plain_text(tab.session.snapshot());
+            ctx.copy_text(text);
+        }
+    }
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 320) /// is re-rendered. The viewport is a sliding window of `rows` consecutive
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 321) /// lines, so any single line is visible across exactly `rows` consecutive
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 322) /// offsets: a coarse stride of `rows` therefore cannot step over a match.
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 323) /// The coarse pass finds a window containing a hit, then a short fine walk
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 324) /// inside that window reports the *nearest* one. Stepping one offset at a
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 325) /// time instead re-rendered the entire scrollback and froze the UI for
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 326) /// seconds on a realistic buffer.
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 327) ///
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 328) /// Pure over a `Parser` (no PTY) so the search logic is unit-testable.
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 329) pub fn search_parser_scrollback(parser: &mut Parser, query: &str) -> Option<usize> {
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 330)     let needle = query.trim().to_lowercase();
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 331)     if needle.is_empty() {
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 332)         return None;
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 333)     }
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 334) 
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 335)     let screen = parser.screen_mut();
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 336)     let original = screen.scrollback();
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 337)     let (rows, cols) = screen.size();
+237e6f1 (Ryan Bahadori 2026-11-08 17:42:55 -0800 338)     let (rows, cols) = (rows.get(), cols.get());
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 339)     let stride = (rows as usize).max(1);
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 340) 
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 341)     // Find the top of the scrollback: set_scrollback saturates, so probe
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 342)     // forward in chunks until the requested offset stops being honored.
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 343)     // (set_scrollback clamps internally, so the clamp below is what actually
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 344)     // ends this loop; the counter guard is belt-and-braces.)
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 345)     let mut probe = original;
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 346)     loop {
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 347)         probe += 512;
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 348)         screen.set_scrollback(probe);
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 349)         if screen.scrollback() < probe {
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 350)             break;
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 351)         }
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 352)         if probe > 50_000_000 {
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 353)             break;
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 354)         }
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 355)     }
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 356)     let top = screen.scrollback();
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 357) 
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 358)     let mut offset = original;
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 359)     loop {
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 360)         screen.set_scrollback(offset);
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 361)         if window_matches(screen, cols, &needle) {
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 362)             // A hit somewhere in this window. Visibility is monotonic across
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 363)             // the window, so the lowest offset that still shows a match is
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 364)             // the nearest one.
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 365)             let low = offset.saturating_sub(stride - 1).max(original);
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 366)             let mut fine = low;
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 367)             loop {
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 368)                 screen.set_scrollback(fine);
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 369)                 if window_matches(screen, cols, &needle) {
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 370)                     return Some(fine);
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 371)                 }
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 372)                 if fine >= offset {
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 373)                     break;
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 374)                 }
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 375)                 fine += 1;
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 376)             }
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 377)             return Some(offset);
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 378)         }
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 379)         if offset >= top {
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 380)             break;
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 381)         }
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 382)         offset = (offset + stride).min(top);
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 383)     }
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 384) 
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 385)     screen.set_scrollback(original);
+953ba0b (Ryan Bahadori 2026-09-25 18:52:09 -0700 386)     None
+5303bed (Ryan Bahadori 2026-08-16 17:18:25 -0700 387) }
+3ca841d (Ryan Bahadori 2026-07-21 15:22:36 -0700 388) 
+f9010ea (Ryan Bahadori 2026-08-24 22:15:52 -0700 389) /// Converts the current vt100 screen state into coalesced styled spans; pure
+f9010ea (Ryan Bahadori 2026-08-24 22:15:52 -0700 390) /// so rendering logic can be unit-tested without a live PTY.
+cb6c471 stop the idle repaint loop and ps polling (#37)
+402a599 stop the idle repaint loop and ps polling
+37fa8d2 make the chrome state Rust and fix the scroll redraws (#29)
+bc4fc81 add an agent status sidebar with process-tree detection
+237e6f1 support vt100 0.18 dimension types
+95690ce fix: saturate scrolling instead of negating i32::MIN (#17)
+953ba0b refactor: extract scrollback search into a pure function, and fix its test budget
+35dc625 feat: add bracketed paste mode support (ESC[200~...ESC[201~); enable on session start, disable on shutdown
+408f35b fix: +++++
+f9010ea docs: tighten pty doc comments
+cc0851a feat: scrollback search (Ctrl/Cmd+F) and config file hot-reload
+1743173 test: cover PTY screen-to-snapshot conversion and SGR handling
+5303bed test: cover screen rendering and config; drop dead-code suppression
+3ca841d feat: add CI/CD, tests, Docker, license, and project infrastructure
+
+codex
+The current implementation already avoids a one-offset-at-a-time walk, but it still re-discovers and re-evaluates the whole scrollback for each independent query. The right seam is a per-session search index of normalized scrollback lines, invalidated when PTY output changes; repeated keystrokes then reuse the indexed content while retaining the same nearest-match semantics. I’m checking all parser mutation paths before changing that boundary.
+exec
+/bin/zsh -lc "sed -n '1,245p' src/pty.rs; rg -n \"parser\\.|process\\(|resize|refresh\\(|poll_output|stale\" src/pty.rs src/app.rs" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-kVUjTc/worktree
+ succeeded in 0ms:
+use crate::config::TerminalConfig;
+use anyhow::{Context, Result};
+use portable_pty::{CommandBuilder, MasterPty, PtySize, native_pty_system};
+use std::num::NonZeroU16;
+use std::{
+    io::{Read, Write},
+    path::PathBuf,
+    sync::mpsc::{self, Receiver},
+    thread,
+    time::{Duration, Instant},
+};
+use vt100::{Color, Parser, Screen};
+
+/// vt100 0.18 takes terminal dimensions as `NonZeroU16`. A zero-row or
+/// zero-column terminal is not meaningful, so clamp to one instead of failing.
+fn nonzero(value: u16) -> NonZeroU16 {
+    NonZeroU16::new(value).unwrap_or(NonZeroU16::MIN)
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CellStyle {
+    pub fg: Color,
+    pub bg: Color,
+    pub bold: bool,
+    pub dim: bool,
+    pub italic: bool,
+    pub underline: bool,
+    pub inverse: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct StyledSpan {
+    pub text: String,
+    pub style: CellStyle,
+}
+
+#[derive(Clone, Debug)]
+pub struct TerminalSnapshot {
+    pub rows: Vec<Vec<StyledSpan>>,
+    /// True when the view sits above the live screen.
+    pub scrolled_back: bool,
+}
+
+pub struct TerminalSession {
+    parser: Parser,
+    master: Box<dyn MasterPty + Send>,
+    writer: Box<dyn Write + Send>,
+    output_rx: Receiver<Vec<u8>>,
+    child: Option<Box<dyn portable_pty::Child + Send>>,
+    closed: bool,
+    last_output: Instant,
+    snapshot: TerminalSnapshot,
+    /// True when output was parsed after the last snapshot rebuild.
+    stale: bool,
+}
+
+impl TerminalSession {
+    pub fn new(rows: u16, cols: u16, config: &TerminalConfig) -> Result<Self> {
+        let pty_system = native_pty_system();
+        let pty_pair = pty_system
+            .openpty(PtySize {
+                rows,
+                cols,
+                pixel_width: 0,
+                pixel_height: 0,
+            })
+            .context("opening PTY")?;
+
+        let mut command = if let Some(shell) = &config.shell {
+            CommandBuilder::new(shell)
+        } else {
+            CommandBuilder::new_default_prog()
+        };
+
+        let start_directory = config
+            .working_directory
+            .clone()
+            .unwrap_or_else(|| PathBuf::from("/"));
+        command.cwd(start_directory);
+
+        let child = pty_pair
+            .slave
+            .spawn_command(command)
+            .context("spawning shell in PTY")?;
+
+        let mut reader = pty_pair
+            .master
+            .try_clone_reader()
+            .context("cloning PTY reader")?;
+        let writer = pty_pair.master.take_writer().context("taking PTY writer")?;
+
+        let (output_tx, output_rx) = mpsc::channel();
+
+        thread::Builder::new()
+            .name("lumi-term-pty-reader".to_string())
+            .spawn(move || {
+                let mut buffer = [0_u8; 8192];
+                loop {
+                    match reader.read(&mut buffer) {
+                        Ok(0) => {
+                            let _ = output_tx.send(Vec::new());
+                            break;
+                        }
+                        Ok(bytes_read) => {
+                            if output_tx.send(buffer[..bytes_read].to_vec()).is_err() {
+                                break;
+                            }
+                        }
+                        Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
+                        Err(_) => {
+                            let _ = output_tx.send(Vec::new());
+                            break;
+                        }
+                    }
+                }
+            })
+            .context("starting PTY reader thread")?;
+
+        let parser = Parser::new(nonzero(rows), nonzero(cols), config.scrollback);
+        let snapshot = screen_to_snapshot(&parser);
+        Ok(Self {
+            parser,
+            master: pty_pair.master,
+            writer,
+            output_rx,
+            child: Some(child),
+            closed: false,
+            last_output: Instant::now(),
+            snapshot,
+            stale: false,
+        })
+    }
+
+    pub fn poll_output(&mut self) {
+        while let Ok(bytes) = self.output_rx.try_recv() {
+            if bytes.is_empty() {
+                self.closed = true;
+                self.stale = true;
+                break;
+            }
+            self.parser.process(&bytes);
+            self.last_output = Instant::now();
+            self.stale = true;
+        }
+        if self.closed && self.child.is_some() {
+            // Without this wait the shell's PID lingers as a zombie for the
+            // life of the app. Waiting can block briefly, so it happens on a
+            // throwaway thread.
+            self.kill_and_reap();
+        }
+    }
+
+    /// Kills the child shell and reaps it, so the PID never lingers as a
+    /// zombie. Idempotent: `child` is only ever taken here, so `None` means
+    /// "already killed and reaped".
+    fn kill_and_reap(&mut self) {
+        if let Some(mut child) = self.child.take() {
+            let _ = child.kill();
+            // Waiting on a throwaway thread because `wait()` can block. Note
+            // that `spawn` consumes the closure (and the `Child` with it) even
+            // when it fails, so there is no inline fallback: if the thread
+            // cannot start, the killed child is left unreaped. That is worth
+            // saying out loud rather than swallowing.
+            if let Err(error) = thread::Builder::new()
+                .name("lumi-term-pty-reaper".to_string())
+                .spawn(move || {
+                    let _ = child.wait();
+                })
+            {
+                eprintln!("lumi-term: could not spawn PTY reaper thread: {error}");
+            }
+        }
+        self.closed = true;
+    }
+
+    /// Kills the shell and waits for it. Called when a tab is closed while
+    /// its session is still running.
+    pub fn shutdown(&mut self) {
+        self.kill_and_reap();
+    }
+
+    /// True when the program in the shell has turned on bracketed paste
+    /// (DECSET 2004). The terminal only wraps pastes when the far end asked
+    /// for the markers.
+    pub fn bracketed_paste(&self) -> bool {
+        self.parser.screen().bracketed_paste()
+    }
+
+    pub fn is_closed(&self) -> bool {
+        self.closed
+    }
+
+    pub fn resize(&mut self, rows: u16, cols: u16) -> Result<()> {
+        self.master
+            .resize(PtySize {
+                rows,
+                cols,
+                pixel_width: 0,
+                pixel_height: 0,
+            })
+            .context("resizing PTY")?;
+
+        self.parser
+            .screen_mut()
+            .set_size(nonzero(rows), nonzero(cols));
+        self.refresh();
+        Ok(())
+    }
+
+    /// Rebuilds the view the app draws. Called after any mutation of the
+    /// parser, and after poll_output on the tab that is on screen.
+    pub fn refresh(&mut self) {
+        self.snapshot = screen_to_snapshot(&self.parser);
+        self.stale = false;
+    }
+
+    /// True when output has been parsed since the last snapshot rebuild. A
+    /// hidden tab stays stale until it is focused and rebuilt.
+    pub fn is_stale(&self) -> bool {
+        self.stale
+    }
+
+    pub fn scroll_by_lines(&mut self, delta_lines: i32) {
+        scroll_parser_by_lines(&mut self.parser, delta_lines);
+        self.refresh();
+    }
+
+    pub fn jump_to_live_output(&mut self) {
+        self.parser.screen_mut().set_scrollback(0);
+        self.refresh();
+    }
+
+    /// Scrolls back to the nearest line containing `query` (case-insensitive),
+    /// leaving it on screen; returns its scrollback offset, or None (position
+    /// restored) when nothing matches.
+    pub fn search_scrollback(&mut self, query: &str) -> Option<usize> {
+        let hit = search_parser_scrollback(&mut self.parser, query);
+        if hit.is_some() {
+            self.refresh();
+        }
+        hit
+    }
+
+    pub fn write(&mut self, bytes: &[u8]) -> Result<()> {
+        self.writer.write_all(bytes).context("writing to PTY")?;
+src/app.rs:421:            // One tab failing to resize must not leave the rest of them on the
+src/app.rs:423:            if let Err(error) = tab.session.resize(rows, cols) {
+src/app.rs:424:                self.status_message = Some(format!("resize error: {error}"));
+src/app.rs:785:            tab.session.poll_output();
+src/app.rs:789:            if tab.session.is_stale() {
+src/app.rs:790:                tab.session.refresh();
+src/app.rs:1691:            tab.session.poll_output();
+src/app.rs:1692:            tab.session.refresh();
+src/app.rs:1703:    fn parsed_output_marks_the_view_stale_until_it_is_rebuilt() {
+src/app.rs:1705:        assert!(!tab.session.is_stale());
+src/app.rs:1709:        while std::time::Instant::now() < deadline && !tab.session.is_stale() {
+src/app.rs:1710:            tab.session.poll_output();
+src/app.rs:1715:            tab.session.is_stale(),
+src/app.rs:1716:            "parsed output should mark the view stale"
+src/app.rs:1720:            "the stale snapshot is the old view, not the new output"
+src/app.rs:1723:        tab.session.refresh();
+src/app.rs:1724:        assert!(!tab.session.is_stale());
+src/pty.rs:54:    stale: bool,
+src/pty.rs:130:            stale: false,
+src/pty.rs:134:    pub fn poll_output(&mut self) {
+src/pty.rs:138:                self.stale = true;
+src/pty.rs:141:            self.parser.process(&bytes);
+src/pty.rs:143:            self.stale = true;
+src/pty.rs:186:        self.parser.screen().bracketed_paste()
+src/pty.rs:193:    pub fn resize(&mut self, rows: u16, cols: u16) -> Result<()> {
+src/pty.rs:195:            .resize(PtySize {
+src/pty.rs:206:        self.refresh();
+src/pty.rs:211:    /// parser, and after poll_output on the tab that is on screen.
+src/pty.rs:212:    pub fn refresh(&mut self) {
+src/pty.rs:214:        self.stale = false;
+src/pty.rs:218:    /// hidden tab stays stale until it is focused and rebuilt.
+src/pty.rs:219:    pub fn is_stale(&self) -> bool {
+src/pty.rs:220:        self.stale
+src/pty.rs:225:        self.refresh();
+src/pty.rs:229:        self.parser.screen_mut().set_scrollback(0);
+src/pty.rs:230:        self.refresh();
+src/pty.rs:239:            self.refresh();
+src/pty.rs:297:    let screen = parser.screen_mut();
+src/pty.rs:335:    let screen = parser.screen_mut();
+src/pty.rs:392:    let screen = parser.screen();
+src/pty.rs:464:        parser.process(input.as_bytes());
+src/pty.rs:473:            parser.process(format!("{line}\r\n").as_bytes());
+src/pty.rs:479:        parser.screen().rows(0, cols).collect::<Vec<_>>().join("\n")
+src/pty.rs:544:            parser.process(format!("line {line}\r\n").as_bytes());
+src/pty.rs:546:        parser.screen_mut().set_scrollback(1);
+src/pty.rs:669:        // 'stale-marker'; the nearest match is 'fresh-marker'.
+src/pty.rs:672:                "stale-marker",
+src/pty.rs:697:        parser.screen_mut().set_scrollback(2);
+src/pty.rs:698:        assert_eq!(parser.screen().scrollback(), 2);
+src/pty.rs:705:            parser.screen().scrollback(),
+src/pty.rs:714:        parser.screen_mut().set_scrollback(1);
+src/pty.rs:719:            parser.screen().scrollback(),
+src/pty.rs:741:        parser.process(format!("{marker}\r\n").as_bytes());
+src/pty.rs:744:            parser.process(format!("{filler}\r\n").as_bytes());
+src/pty.rs:768:        parser.screen_mut().set_scrollback(0);
+src/pty.rs:778:        parser.screen_mut().set_scrollback(0);
+src/pty.rs:779:        parser.process(b"the-needle-is-here\r\n");
+src/pty.rs:805:        parser.screen_mut().set_scrollback(usize::MAX);
+src/pty.rs:806:        let top = parser.screen().scrollback();
+src/pty.rs:807:        parser.screen_mut().set_scrollback(0);
+src/pty.rs:814:        assert_eq!(parser.screen().scrollback(), 5);
+src/pty.rs:818:            parser.screen().scrollback(),
+src/pty.rs:824:        assert_eq!(parser.screen().scrollback(), 2, "zero is a no-op");
+src/pty.rs:829:            parser.screen().scrollback(),
+src/pty.rs:836:            parser.screen().scrollback(),
+
+exec
+/bin/zsh -lc 'for f in how architect principle-model-the-domain principle-test-behavior-not-implementation principle-laziness-protocol; do echo "--- $f"; sed -n '"'1,220p' \"/Users/ryanbahadori/.codex/skills/"'$f/SKILL.md"; done' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-kVUjTc/worktree
+ succeeded in 0ms:
+--- how
+---
+name: how
+description: "Use for \"how does X work\", code walkthroughs before changing something, and placement / ownership / layering questions (\"where should this live\", \"which package owns this\", \"is this the right layer\"). Explains subsystem architecture, runtime flow, onboarding mental models. Use why for motivation."
+---
+
+# How
+
+On Codex, read the [platform mapping](../poteto-mode/references/codex-tools.md), including its per-skill notes, before following this skill.
+
+On GitHub Copilot, read the [platform mapping](../poteto-mode/references/copilot-tools.md), including its per-skill notes, before following this skill.
+
+On Muse, read the [platform mapping](../poteto-mode/references/muse-tools.md), including its per-skill notes, before following this skill.
+
+Explore the codebase to answer "how does X work?" questions. Produce architectural explanations at the level of a senior engineer onboarding onto a subsystem, enough to build a working mental model, not so much that it reads like annotated source code.
+
+Every spawn is a `Agent` subagent with `subagent_type: "general-purpose"` and `readonly: true`. Explorers use the `how explorer` line in `pstack-models.md` (default in [Models](#models)), and every explainer uses the `how explainer` line (default in [Models](#models)). Set `model` to that line's value, or to the default if the sheet or the line is missing. Leave `model` unset when the value is `auto` or `inherit-parent`. If the `Agent` tool rejects a slug, use the default and say so. If it rejects the default, use the closest valid slug of the same family from its error message. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill.
+
+## 1. Assess complexity
+
+If the scope is ambiguous, state your interpretation and explore. The user can redirect.
+
+- **Simple** (a single module, a small utility, a narrow question such as "how does function X work"): no explorers. Spawn one explainer that explores and explains in one pass, built from `references/explainer-prompt.md` without the explorer-findings section. Go to step 4.
+- **Complex** (a subsystem spanning multiple files or services, a cross-cutting feature, a full architectural overview): go to step 2.
+
+When in doubt, take the simple path.
+
+## 2. Explore (complex only)
+
+Decompose the question into 2 to 4 angles, each a distinct slice of the subsystem. Spawn all explorers in a single message, each with `references/explorer-prompt.md` and its angle filled in.
+
+## 3. Synthesize (complex only)
+
+Once all explorers have returned, spawn one explainer with `references/explainer-prompt.md` and every explorer's findings filled in.
+
+## 4. Present
+
+Present the explainer's output. Light edits for clarity or context from the conversation are fine. Do not substantially rewrite it.
+
+## Output format
+
+The explanation uses the sections defined in `references/explainer-prompt.md`, dropping any that do not apply: Overview, Key Concepts, How It Works, Where Things Live, Gotchas.
+
+## Models
+
+Role defaults, stamped from `plugins/pstack/models.json` (edit there, rerun `tools/generate.mjs`). A matching role line in the `pstack-models.md` override sheet overrides each at runtime; `/setup-pstack` writes it and lists its path per runtime.
+
+- how explorer: `opus`
+- how explainer: `opus`
+
+## Reasoning effort
+
+A role value in the override sheet may name a reasoning effort after its model, as in `opus @xhigh`. Levels on Claude Code: `low`, `medium`, `high`, `xhigh`, `max`. Which ones apply depends on the model. A value without `@` takes the sheet's `default effort` line, a level or `session`, and `session` when the sheet has no such line. `session` sets no effort, so the dispatch is the usual one. Strip the suffix before reading the model: `inherit-parent` or `auto` still omits `model` at every level, and a model name is passed as `model`. Pass the level as the dispatch's effort field and keep the `subagent_type` you would otherwise use. That is `effort` on the Claude Code `Agent` call and `reasoning_effort` on Codex's `spawn_agent`. On Muse it is `effort` on a Workflow child; a `subagent_spawn` dispatch keeps the session's effort.
+--- architect
+---
+name: architect
+description: "Sketch types, signatures, and module structure before code, then stay in the loop while implementation fills in. Use for /architect, 'architect this', 'design this', or non-trivial work where jumping to code would lock in the wrong shape."
+---
+
+# Architect
+
+On Codex, read the [platform mapping](../poteto-mode/references/codex-tools.md), including its per-skill notes, before following this skill.
+
+On GitHub Copilot, read the [platform mapping](../poteto-mode/references/copilot-tools.md), including its per-skill notes, before following this skill.
+
+On Muse, read the [platform mapping](../poteto-mode/references/muse-tools.md), including its per-skill notes, before following this skill.
+
+Sketch types, function signatures, class shapes, and module boundaries with `not implemented` bodies and pseudocode. Synthesize across multiple model perspectives, then fill in code against the chosen sketch.
+
+## Start
+
+Open a todolist with one entry per phase before starting.
+
+1. Ground
+2. Sketch
+3. Agree
+4. Implement
+5. Scrap
+
+## Phase A: Ground the problem
+
+Build a real mental model of every system the new code touches. Run the **how** skill over the relevant subsystems. Naming a file isn't grounding. Produce the architectural explanation `how` prescribes. If the design redefines ownership or layering, also run the **why** skill on the existing shape so the rationale becomes a constraint, not a guess.
+
+Skip Phase A only when the work is genuinely greenfield with no surrounding system to integrate.
+
+## Phase B: Sketch
+
+Run the **arena** skill with the design-sketch task and the Phase A grounding artifacts. Pass `references/runner-prompt.md` as each runner's prompt.
+
+Take the runners from the `architect runners` line in `pstack-models.md`, in place of the `arena runners` line. If the sheet or that line is missing, use the defaults in [Models](#models). Alias and rejected entries follow the runner rules in the **arena** skill's Phase A.
+
+Design it twice. Require at least two structurally distinct candidates before synthesis, even when the first looks sufficient. This is the **exhaust-the-design-space** principle skill made concrete. Whole-shape alternatives, not point fixes inside one shape.
+
+Screen every candidate against [`references/design-red-flags.md`](references/design-red-flags.md) before synthesis. Assume the next contributor is an agent that sees only the files it opened, copies the nearest example, and takes the shortest path that compiles. Prefer the design where a change that looks right from one file is right for the whole repo.
+
+Compare viable candidates on interface depth. Prefer the design that hides more complexity behind a smaller, simpler public surface. A rich interface can keep call chains short by concentrating capability instead of scattering it across layers.
+
+Arena returns one synthesized design package. Its synthesis decision fills the rationale's "Synthesis decision" section.
+
+## Phase C: Agree (opt-in)
+
+Default: proceed directly to implementation with the synthesized design. No human checkpoint.
+
+Opt in to a checkpoint when the invoker explicitly asks: "/architect with checkpoint," "stop and show me before implementing," or similar. Then surface the synthesized design and pause for sign-off.
+
+The synthesis can ship as its own commit either way, as the "scaffold first" mode of the **foundational-thinking** principle skill. Planned and scoped breakage during fill-in is fine, per the **outcome-oriented-execution** principle skill. For adversarial pressure on the design before implementing, run the **interrogate** skill on the synthesized sketch.
+
+If the human pushes back on the shape (in a checkpoint or after the fact), treat that as Phase A evidence. Re-ground and re-run Phase B before writing more code.
+
+## Phase D: Implement against the sketch
+
+Replace `not implemented` bodies with code, pseudocode with logic. The synthesized sketch is the contract. Deviations from it are signal to surface, not friction to absorb silently. If a function needs a parameter the sketch didn't anticipate, ask whether the sketch was wrong, the requirement was missed, or the implementation is overreaching.
+
+Before closing each implementation unit or handing its contract to the next worker, compare accepted deviations with the saved behavior contracts, interfaces, and responsibility assignments. Once the appropriate owner or review process accepts a change, update the affected parts of the existing sketch and rationale. Record the acceptance source there. A change from raising an error to returning a refusal must update the outcome contract before the next unit begins.
+
+For a local deviation that leaves the shared contract intact, record the decision and why the design still holds; a local variable rename need not rewrite the architecture. Keep unaccepted changes and unresolved disagreements visible. Do not call the unit reconciled while the next worker would receive contradictory instructions, or edit the specification merely to justify what was implemented. Use the existing design artifact rather than a parallel record per unit. Repeated structural deviations still trigger Phase E.
+
+## Phase E: Scrap when the architecture is wrong
+
+If implementation keeps producing friction the sketch can't absorb, throw the sketch out. Don't bolt fixes onto a wrong design, per the **redesign-from-first-principles** and **fix-root-causes** principle skills.
+
+The signal is a *pattern*, not single instances. Tells:
+
+- The same shape of workaround appearing repeatedly across unrelated code.
+- Multiple unrelated edge cases that all need special-case branches.
+- Types that need escape hatches (`any`, casts, optional fields always set in practice) to compile.
+- The "we need a lock" reflex when the sketch said the state wasn't shared.
+- Callers having to know the abstraction's internal rules to use it.
+- Two or more independent Phase D deviations of the same shape across the implementation.
+
+Use judgment. A few edge cases don't condemn an architecture. Some problems are legitimately complex. Complexity in the data is not complexity in the design.
+
+When you scrap:
+
+1. Re-run the **how** skill over what's been built.
+2. Redesign as if the new constraints had been day-one assumptions, per redesign-from-first-principles.
+3. Subtract before adding, per the **subtract-before-you-add** principle skill. The new sketch should be smaller than the old one before it grows.
+4. Return to Phase B and re-run arena.
+
+## Outputs
+
+The caller's usage is written first and the type sketch derived from it. One file with new types and signatures for small changes. Module map plus type definitions for larger work. The rationale ships alongside, shaped per `references/rationale-template.md`, including the usage sketch and the synthesis decision.
+
+## Models
+
+Role defaults, stamped from `plugins/pstack/models.json` (edit there, rerun `tools/generate.mjs`). A matching role line in the `pstack-models.md` override sheet overrides each at runtime; `/setup-pstack` writes it and lists its path per runtime.
+
+- architect runners: `opus`, `fable`, `sonnet`, `haiku`
+
+## Reasoning effort
+
+A role value in the override sheet may name a reasoning effort after its model, as in `opus @xhigh`. Levels on Claude Code: `low`, `medium`, `high`, `xhigh`, `max`. Which ones apply depends on the model. A value without `@` takes the sheet's `default effort` line, a level or `session`, and `session` when the sheet has no such line. `session` sets no effort, so the dispatch is the usual one. Strip the suffix before reading the model: `inherit-parent` or `auto` still omits `model` at every level, and a model name is passed as `model`. Pass the level as the dispatch's effort field and keep the `subagent_type` you would otherwise use. That is `effort` on the Claude Code `Agent` call and `reasoning_effort` on Codex's `spawn_agent`. On Muse it is `effort` on a Workflow child; a `subagent_spawn` dispatch keeps the session's effort.
+--- principle-model-the-domain
+---
+name: principle-model-the-domain
+description: "Apply when writing stateful logic, or when code branches a lot or repeats a shape assumption across files."
+user-invocable: false
+---
+
+# Model the Domain
+
+Encode the real domain in a data structure instead of scattering it across conditionals. A structure that matches the domain makes invalid states unrepresentable and deletes branches. Choosing it at write time is cheap. Recovering it later reads as a refactor and gets deferred.
+
+Reach for:
+
+- A state machine instead of scattered booleans, phases, or lifecycle checks.
+- A typed model instead of loose parameters or repeated shape assumptions.
+- A map, registry, lookup table, or discriminated union instead of branching spread across files.
+- A reducer or command/event model instead of ad hoc state mutations.
+- A module organized around one body of domain knowledge instead of a sequence such as load, validate, transform, and save. Execution order is not ownership.
+- A small module boundary that gathers repeated behavior, ownership, or invariants.
+- A queue, cache, index, graph, tree, or normalized collection where the access pattern calls for it.
+- Any other structure that fits. When none fits, work out what the code must never allow and how the data gets read, then find the structure that encodes exactly that.
+
+Do not force an abstraction. Prefer boring code if the current shape is already clear, local, and unlikely to grow. Be skeptical of an abstraction that adds indirection without removing branches, duplicated rules, invalid states, or lifecycle risk.
+
+The sign that you skipped this is a new feature that grows an existing if/else chain by one more branch, or a second boolean that must stay in sync with the first. Temporal decomposition is another sign. Phase-named modules repeat the same domain rules across steps.
+--- principle-test-behavior-not-implementation
+---
+name: principle-test-behavior-not-implementation
+description: "Apply when you write, change, or keep a test. Assert what the code's users can observe, so that the test fails when that behavior breaks and keeps passing when only the internals change."
+user-invocable: false
+---
+
+# Test Behavior, Not Implementation
+
+A test is a claim about what the code does for its users: a caller, an end user, or another service. Behavior is what those users can observe through the interface they use. That includes return values, errors, state they can read back, and effects on systems outside the code, such as a request sent, a row written, or a message emitted. Implementation is what they cannot observe: private helpers, internal call order, intermediate data, and which internal collaborator did the work.
+
+Judge each test against two imagined edits:
+
+- **Break the behavior.** Make the code return a wrong value, skip an effect, or do the effect twice. If the test still passes, it proves nothing. The usual causes are an assertion looser than the contract, an expected value computed by the code under test, a restated constant or prompt string that never runs the code that reads it, and an assertion on data that the test built itself.
+- **Change the internals.** Keep every observable result the same and restructure the code underneath. If the test now fails, it is pinned to the implementation. It will need a rewrite on every refactor and still catches no bug.
+
+Keep a test that catches the first edit and survives the second. Rewrite or delete the rest. To write a test that does both, drive the code through its users' interface with a concrete input. Derive the expected value from the requirement, not from a run of the code. Assert what the contract promises, no less and no more.
+
+The contract decides, not the shape of the assertion. When "an empty cart never charges" is the promise, an assertion that the payment client got no call is behavior. Pair it with a case where the charge happens, so that the test shows it can see a call. The payload that a mocked external service receives is behavior, because that service observes it. A call to an internal helper is implementation, because no user can see it. An empty list is the exact answer when no record matches, and a hollow check when the test only needs some result. An exact error message pins wording that no caller reads. The error type that callers branch on is the contract.
+
+A test can pin an invariant instead of a call, such as a key that must exist in two tables or a compile-time type check. The invariant is the behavior. A constant pin is behavior when the value is a promise to users, such as a documented default, so name that promise.
+--- principle-laziness-protocol
+---
+name: principle-laziness-protocol
+description: "Apply when refactoring, evaluating diff size, or tempted to add abstractions, layers, or signal threading. Bias toward deletion and the smallest change that solves the problem."
+user-invocable: false
+---
+
+# Laziness Protocol
+
+- **Consolidate decisions.** Do not repeat the same choice in several places. Put it behind one source of truth and pass the result as a simple flag.
+- **Minimize the diff.** Make the smallest change that solves the problem. Fewer lines beat "elegant" boilerplate.
+
+2026-12-28T22:02:32.550789Z ERROR codex_core::tools::router: error=Full-history forked agents inherit the parent agent type; omit agent_type, or spawn without a full-history fork.
+collab: SpawnAgent
+2026-12-28T22:02:36.336729Z  WARN codex_mcp_startup: MCP server unavailable server_name="github" reason="startup still pending; omitted from this turn"
+apply patch
+patch: completed
+/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-kVUjTc/worktree/src/pty.rs
+diff --git a/src/pty.rs b/src/pty.rs
+index b6542f6c1f80bae9c47a61244dbafecfb7d25821..47c6c6bddb6d513fcb673f32a964d4fa4f3d53ac
+--- a/src/pty.rs
++++ b/src/pty.rs
+@@ -3,6 +3,7 @@
+ use portable_pty::{CommandBuilder, MasterPty, PtySize, native_pty_system};
+ use std::num::NonZeroU16;
+ use std::{
++    collections::HashMap,
+     io::{Read, Write},
+     path::PathBuf,
+     sync::mpsc::{self, Receiver},
+@@ -52,6 +53,7 @@
+     snapshot: TerminalSnapshot,
+     /// True when output was parsed after the last snapshot rebuild.
+     stale: bool,
++    search_cache: Option<ScrollbackSearchCache>,
+ }
+ 
+ impl TerminalSession {
+@@ -128,6 +130,7 @@
+             last_output: Instant::now(),
+             snapshot,
+             stale: false,
++            search_cache: None,
+         })
+     }
+ 
+@@ -139,6 +142,7 @@
+                 break;
+             }
+             self.parser.process(&bytes);
++            self.search_cache = None;
+             self.last_output = Instant::now();
+             self.stale = true;
+         }
+@@ -203,6 +207,7 @@
+         self.parser
+             .screen_mut()
+             .set_size(nonzero(rows), nonzero(cols));
++        self.search_cache = None;
+         self.refresh();
+         Ok(())
+     }
+@@ -234,7 +239,11 @@
+     /// leaving it on screen; returns its scrollback offset, or None (position
+     /// restored) when nothing matches.
+     pub fn search_scrollback(&mut self, query: &str) -> Option<usize> {
+-        let hit = search_parser_scrollback(&mut self.parser, query);
++        let hit = search_parser_scrollback_cached(
++            &mut self.parser,
++            query,
++            &mut self.search_cache,
++        );
+         if hit.is_some() {
+             self.refresh();
+         }
+@@ -285,6 +294,121 @@
+         .any(|row| row.to_lowercase().contains(needle))
+ }
+ 
++struct ScrollbackSearchCache {
++    rows: usize,
++    cols: u16,
++    top: usize,
++    lines: Vec<String>,
++    line_ids: Vec<Vec<usize>>,
++}
++
++impl ScrollbackSearchCache {
++    fn build(screen: &mut Screen) -> Self {
++        let (rows, cols) = screen.size();
++        let (rows, cols) = (rows.get() as usize, cols.get());
++        let original = screen.scrollback();
++
++        let mut probe = original;
++        loop {
++            probe = probe.saturating_add(512);
++            screen.set_scrollback(probe);
++            if screen.scrollback() < probe || probe == usize::MAX {
++                break;
++            }
++        }
++        let top = screen.scrollback();
++
++        let mut lines = Vec::new();
++        let mut line_lookup = HashMap::new();
++        let mut line_ids = Vec::with_capacity(top.saturating_add(1));
++        for offset in 0..=top {
++            screen.set_scrollback(offset);
++            let ids = screen
++                .rows(0, cols)
++                .map(|row| {
++                    let line = row.to_lowercase();
++                    if let Some(&id) = line_lookup.get(line.as_str()) {
++                        id
++                    } else {
++                        let id = lines.len();
++                        line_lookup.insert(line.clone(), id);
++                        lines.push(line);
++                        id
++                    }
++                })
++                .collect();
++            line_ids.push(ids);
++        }
++        screen.set_scrollback(original);
++
++        Self {
++            rows,
++            cols,
++            top,
++            lines,
++            line_ids,
++        }
++    }
++
++    fn window_matches(&self, offset: usize, needle: &str) -> bool {
++        self.line_ids[offset]
++            .iter()
++            .any(|&line_id| self.lines[line_id].contains(needle))
++    }
++}
++
++fn search_parser_scrollback_cached(
++    parser: &mut Parser,
++    query: &str,
++    cache: &mut Option<ScrollbackSearchCache>,
++) -> Option<usize> {
++    let needle = query.trim().to_lowercase();
++    if needle.is_empty() {
++        return None;
++    }
++
++    let screen = parser.screen_mut();
++    let original = screen.scrollback();
++    let (rows, cols) = screen.size();
++    let (rows, cols) = (rows.get() as usize, cols.get());
++    if cache
++        .as_ref()
++        .is_none_or(|cached| cached.rows != rows || cached.cols != cols)
++    {
++        *cache = Some(ScrollbackSearchCache::build(screen));
++    }
++    let cached = cache.as_ref().expect("search cache was just built");
++    let stride = cached.rows.max(1);
++    let top = cached.top;
++
++    let mut offset = original;
++    loop {
++        if cached.window_matches(offset, &needle) {
++            let low = offset.saturating_sub(stride - 1).max(original);
++            let mut fine = low;
++            loop {
++                if cached.window_matches(fine, &needle) {
++                    screen.set_scrollback(fine);
++                    return Some(fine);
++                }
++                if fine >= offset {
++                    break;
++                }
++                fine += 1;
++            }
++            screen.set_scrollback(offset);
++            return Some(offset);
++        }
++        if offset >= top {
++            break;
++        }
++        offset = (offset + stride).min(top);
++    }
++
++    screen.set_scrollback(original);
++    None
++}
++
+ /// Scrolls `parser`'s view by `delta_lines`, saturating at both ends. Positive
+ /// moves into the scrollback, negative moves back towards the live screen.
+ ///
+
+apply patch
+patch: completed
+/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-kVUjTc/worktree/src/pty.rs
+diff --git a/src/pty.rs b/src/pty.rs
+index b6542f6c1f80bae9c47a61244dbafecfb7d25821..640de25183f30dff92802eefe77ab1e75ac50da2
+--- a/src/pty.rs
++++ b/src/pty.rs
+@@ -3,6 +3,7 @@
+ use portable_pty::{CommandBuilder, MasterPty, PtySize, native_pty_system};
+ use std::num::NonZeroU16;
+ use std::{
++    collections::HashMap,
+     io::{Read, Write},
+     path::PathBuf,
+     sync::mpsc::{self, Receiver},
+@@ -52,6 +53,7 @@
+     snapshot: TerminalSnapshot,
+     /// True when output was parsed after the last snapshot rebuild.
+     stale: bool,
++    search_cache: Option<ScrollbackSearchCache>,
+ }
+ 
+ impl TerminalSession {
+@@ -128,6 +130,7 @@
+             last_output: Instant::now(),
+             snapshot,
+             stale: false,
++            search_cache: None,
+         })
+     }
+ 
+@@ -139,6 +142,7 @@
+                 break;
+             }
+             self.parser.process(&bytes);
++            self.search_cache = None;
+             self.last_output = Instant::now();
+             self.stale = true;
+         }
+@@ -203,6 +207,7 @@
+         self.parser
+             .screen_mut()
+             .set_size(nonzero(rows), nonzero(cols));
++        self.search_cache = None;
+         self.refresh();
+         Ok(())
+     }
+@@ -234,7 +239,11 @@
+     /// leaving it on screen; returns its scrollback offset, or None (position
+     /// restored) when nothing matches.
+     pub fn search_scrollback(&mut self, query: &str) -> Option<usize> {
+-        let hit = search_parser_scrollback(&mut self.parser, query);
++        let hit = search_parser_scrollback_cached(
++            &mut self.parser,
++            query,
++            &mut self.search_cache,
++        );
+         if hit.is_some() {
+             self.refresh();
+         }
+@@ -285,6 +294,121 @@
+         .any(|row| row.to_lowercase().contains(needle))
+ }
+ 
++struct ScrollbackSearchCache {
++    rows: usize,
++    cols: u16,
++    top: usize,
++    lines: Vec<String>,
++    line_ids: Vec<Vec<usize>>,
++}
++
++impl ScrollbackSearchCache {
++    fn build(screen: &mut Screen) -> Self {
++        let (rows, cols) = screen.size();
++        let (rows, cols) = (rows.get() as usize, cols.get());
++        let original = screen.scrollback();
++
++        let mut probe = original;
++        loop {
++            probe = probe.saturating_add(512);
++            screen.set_scrollback(probe);
++            if screen.scrollback() < probe || probe == usize::MAX {
++                break;
++            }
++        }
++        let top = screen.scrollback();
++
++        let mut lines = Vec::new();
++        let mut line_lookup = HashMap::new();
++        let mut line_ids = Vec::with_capacity(top.saturating_add(1));
++        for offset in 0..=top {
++            screen.set_scrollback(offset);
++            let ids = screen
++                .rows(0, cols)
++                .map(|row| {
++                    let line = row.to_lowercase();
++                    if let Some(&id) = line_lookup.get(line.as_str()) {
++                        id
++                    } else {
++                        let id = lines.len();
++                        line_lookup.insert(line.clone(), id);
++                        lines.push(line);
++                        id
++                    }
++                })
++                .collect();
++            line_ids.push(ids);
++        }
++        screen.set_scrollback(original);
++
++        Self {
++            rows,
++            cols,
++            top,
++            lines,
++            line_ids,
++        }
++    }
++
++    fn window_matches(&self, offset: usize, needle: &str) -> bool {
++        self.line_ids[offset]
++            .iter()
++            .any(|&line_id| self.lines[line_id].contains(needle))
++    }
++}
++
++fn search_parser_scrollback_cached(
++    parser: &mut Parser,
++    query: &str,
++    cache: &mut Option<ScrollbackSearchCache>,
++) -> Option<usize> {
++    let needle = query.trim().to_lowercase();
++    if needle.is_empty() {
++        return None;
++    }
++
++    let screen = parser.screen_mut();
++    let original = screen.scrollback();
++    let (rows, cols) = screen.size();
++    let (rows, cols) = (rows.get() as usize, cols.get());
++    if cache
++        .as_ref()
++        .is_none_or(|cached| cached.rows != rows || cached.cols != cols)
++    {
++        *cache = Some(ScrollbackSearchCache::build(screen));
++    }
++    let cached = cache.as_ref().expect("search cache was just built");
++    let stride = cached.rows.max(1);
++    let top = cached.top;
++
++    let mut offset = original;
++    loop {
++        if cached.window_matches(offset, &needle) {
++            let low = offset.saturating_sub(stride - 1).max(original);
++            let mut fine = low;
++            loop {
++                if cached.window_matches(fine, &needle) {
++                    screen.set_scrollback(fine);
++                    return Some(fine);
++                }
++                if fine >= offset {
++                    break;
++                }
++                fine += 1;
++            }
++            screen.set_scrollback(offset);
++            return Some(offset);
++        }
++        if offset >= top {
++            break;
++        }
++        offset = (offset + stride).min(top);
++    }
++
++    screen.set_scrollback(original);
++    None
++}
++
+ /// Scrolls `parser`'s view by `delta_lines`, saturating at both ends. Positive
+ /// moves into the scrollback, negative moves back towards the live screen.
+ ///
+@@ -792,6 +916,29 @@
+         );
+     }
+ 
++    #[test]
++    fn cached_search_reuses_a_large_scrollback_index() {
++        let mut parser = Parser::new(nonzero(24), nonzero(80), 50_000);
++        parser.process(b"first-marker\r\n");
++        for index in 0..10_000 {
++            parser.process(format!("filler-{index}\r\n").as_bytes());
++        }
++
++        let expected = search_parser_scrollback(&mut parser, "first-marker");
++        parser.screen_mut().set_scrollback(0);
++        let mut cache = None;
++        let actual = search_parser_scrollback_cached(&mut parser, "first-marker", &mut cache);
++        assert_eq!(actual, expected);
++
++        parser.screen_mut().set_scrollback(0);
++        let cached_hit = search_parser_scrollback_cached(&mut parser, "filler-9999", &mut cache)
++            .expect("the large buffer contains the later marker");
++        let uncached_hit = search_parser_scrollback(&mut parser, "filler-9999")
++            .expect("the uncached search finds the same marker");
++        assert_eq!(cached_hit, uncached_hit);
++        assert!(cache.is_some(), "the indexed scrollback should be retained");
++    }
++
+     // ---- scrolling ----
+ 
+     #[test]
+
+codex
+The cache now belongs to `TerminalSession`, stores normalized visible rows once per scrollback state, and is cleared whenever output or terminal dimensions mutate. The new test compares cached and uncached results on a 10,000-line buffer, including a distant match and a late match, so it checks behavior rather than cache internals. I’m running formatting and the Rust checks now.
+exec
+/bin/zsh -lc 'cargo fmt --check && cargo check && cargo test' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-kVUjTc/worktree
+ exited 1 in 882ms:
+Diff in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-kVUjTc/worktree/src/pty.rs:239:
+     /// leaving it on screen; returns its scrollback offset, or None (position
+     /// restored) when nothing matches.
+     pub fn search_scrollback(&mut self, query: &str) -> Option<usize> {
+[31m-        let hit = search_parser_scrollback_cached(
+(B[m[31m-            &mut self.parser,
+(B[m[31m-            query,
+(B[m[31m-            &mut self.search_cache,
+(B[m[31m-        );
+(B[m[32m+        let hit = search_parser_scrollback_cached(&mut self.parser, query, &mut self.search_cache);
+(B[m         if hit.is_some() {
+             self.refresh();
+         }
+
+exec
+/bin/zsh -lc 'cargo fmt && cargo check && cargo test' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-kVUjTc/worktree
+ exited 101 in 2295ms:
+error: failed to open: /Users/ryanbahadori/.cache/taskrun/cargo-target/debug/.cargo-build-lock
+
+Caused by:
+  Operation not permitted (os error 1)
+
+codex
+Formatting passed. The first check attempt was blocked by the sandbox’s shared Cargo target lock under `/Users/.../.cache`, not by the code. I’m rerunning with a target directory inside the writable workspace so compilation and tests execute in this checkout.
+exec
+/bin/zsh -lc 'CARGO_TARGET_DIR=target cargo check && CARGO_TARGET_DIR=target cargo test' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-kVUjTc/worktree
+ exited 101 in 205509ms:
+   Compiling proc-macro2 v1.0.106
+   Compiling quote v1.0.45
+   Compiling unicode-ident v1.0.24
+    Checking bitflags v2.13.1
+    Checking cfg-if v1.0.4
+    Checking objc2-encode v4.1.0
+   Compiling libc v0.2.186
+    Checking stable_deref_trait v1.2.1
+    Checking smallvec v1.16.3
+    Checking foldhash v0.2.0
+   Compiling autocfg v1.5.1
+   Compiling libm v0.2.16
+   Compiling objc2 v0.6.5
+    Checking hashbrown v0.17.1
+   Compiling cfg_aliases v0.2.1
+    Checking arrayvec v0.7.6
+   Compiling num-traits v0.2.19
+    Checking once_cell v1.21.4
+   Compiling thiserror v2.0.18
+   Compiling zerocopy v0.8.50
+    Checking log v0.4.35
+    Checking simd-adler32 v0.3.9
+   Compiling crc32fast v1.5.0
+    Checking adler2 v2.0.1
+   Compiling parking_lot_core v0.9.12
+    Checking miniz_oxide v0.8.9
+    Checking objc2-core-foundation v0.3.2
+    Checking block2 v0.6.2
+   Compiling syn v2.0.117
+   Compiling syn v3.0.4
+    Checking fdeflate v0.3.7
+    Checking scopeguard v1.2.0
+   Compiling objc-sys v0.3.5
+    Checking flate2 v1.1.9
+    Checking lock_api v0.4.14
+    Checking polycool v0.4.0
+    Checking raw-window-handle v0.6.2
+    Checking equivalent v1.0.2
+    Checking linebender_resource_handle v0.1.1
+    Checking png v0.18.1
+    Checking indexmap v2.14.0
+    Checking kurbo v0.13.1
+    Checking parking_lot v0.12.5
+    Checking euclid v0.22.14
+    Checking profiling v1.0.18
+    Checking rustc-hash v1.1.0
+    Checking objc2-foundation v0.3.2
+    Checking objc2-core-graphics v0.3.2
+    Checking litemap v0.8.2
+    Checking unicode-width v0.2.2
+    Checking writeable v0.6.3
+    Checking static_assertions v1.1.0
+    Checking guillotiere v0.7.0
+    Checking objc2 v0.5.2
+   Compiling naga v30.0.0
+    Checking fearless_simd v1.3.0
+   Compiling version_check v0.9.5
+    Checking bit-vec v0.9.1
+   Compiling icu_normalizer_data v2.2.0
+    Checking utf8_iter v1.0.4
+   Compiling icu_properties_data v2.2.0
+    Checking block2 v0.5.1
+    Checking bit-set v0.10.0
+   Compiling ahash v0.8.12
+    Checking codespan-reporting v0.13.1
+    Checking core-foundation-sys v0.8.7
+    Checking dispatch v0.2.0
+   Compiling unicode-general-category v1.1.0
+    Checking uuid v1.23.2
+    Checking objc2-foundation v0.2.2
+    Checking core-foundation v0.9.4
+   Compiling synstructure v0.13.2
+    Checking accesskit v0.25.2
+   Compiling fearless_simd_macros v0.1.0
+   Compiling wgpu-hal v30.0.0
+    Checking objc2-metal v0.3.2
+    Checking foreign-types-shared v0.3.1
+    Checking bitflags v1.3.2
+   Compiling litrs v1.0.0
+    Checking core-graphics-types v0.1.3
+   Compiling winit v0.30.13
+   Compiling document-features v0.2.12
+    Checking epaint_default_fonts v0.38.0
+    Checking nohash-hasher v0.2.0
+    Checking unicode-properties v0.1.5
+   Compiling serde_core v1.0.230
+    Checking unicode-segmentation v1.13.3
+   Compiling zerofrom-derive v0.1.7
+   Compiling bytemuck_derive v1.10.2
+   Compiling yoke-derive v0.8.2
+   Compiling zerocopy-derive v0.8.50
+   Compiling thiserror-impl v2.0.18
+   Compiling zerovec-derive v0.11.3
+   Compiling displaydoc v0.2.6
+    Checking zerofrom v0.1.8
+    Checking bytemuck v1.25.0
+   Compiling foreign-types-macros v0.2.3
+    Checking yoke v0.8.2
+    Checking objc2-app-kit v0.2.2
+    Checking font-types v0.12.7
+    Checking color v0.3.3
+    Checking naga-types v30.0.0
+    Checking objc2-quartz-core v0.3.2
+    Checking zerovec v0.11.6
+    Checking zerotrie v0.2.4
+    Checking wgpu-types v30.0.0
+    Checking read-fonts v0.46.0
+    Checking peniko v0.6.1
+    Checking emath v0.38.0
+    Checking raw-window-metal v1.1.0
+    Checking vello_common v0.4.0
+    Checking foreign-types v0.5.0
+    Checking tinystr v0.8.3
+    Checking potential_utf v0.1.5
+    Checking ecolor v0.38.0
+    Checking icu_collections v2.2.0
+    Checking icu_locale_core v2.2.0
+    Checking zune-core v0.5.1
+    Checking tracing-core v0.1.36
+    Checking self_cell v1.3.0
+    Checking pin-project-lite v0.2.17
+    Checking zune-jpeg v0.5.15
+    Checking tracing v0.1.44
+    Checking core-graphics v0.23.2
+    Checking icu_provider v2.2.0
+   Compiling wgpu-core v30.0.0
+    Checking dpi v0.1.2
+    Checking fax v0.2.7
+    Checking icu_properties v2.2.0
+    Checking icu_normalizer v2.2.0
+    Checking quick-error v2.0.1
+    Checking smol_str v0.2.2
+    Checking either v1.17.0
+    Checking percent-encoding v2.3.2
+    Checking pxfm v0.1.29
+    Checking weezl v0.1.12
+    Checking cursor-icon v1.2.0
+    Checking form_urlencoded v1.2.2
+    Checking itertools v0.15.0
+    Checking objc2-app-kit v0.3.2
+    Checking idna_adapter v1.2.2
+    Checking idna v1.1.0
+    Checking accesskit_consumer v0.39.3
+   Compiling wgpu v30.0.0
+    Checking half v2.7.1
+    Checking moxcms v0.8.1
+    Checking byteorder-lite v0.1.0
+   Compiling cfg_aliases v0.1.1
+    Checking tiff v0.11.3
+   Compiling thiserror v1.0.69
+   Compiling nix v0.28.0
+    Checking accesskit_macos v0.27.3
+    Checking url v2.5.8
+   Compiling thiserror-impl v1.0.69
+    Checking objc2-core-text v0.3.2
+    Checking memmap2 v0.9.12
+    Checking web-time v1.1.0
+    Checking parlance v0.1.1
+   Compiling anyhow v1.0.105
+    Checking rustc-hash v2.1.2
+    Checking webbrowser v1.2.4
+    Checking type-map v0.5.1
+    Checking accesskit_winit v0.34.3
+    Checking poll-promise v0.3.0
+    Checking sys-locale v0.3.2
+    Checking winnow v1.0.3
+    Checking option-ext v0.2.0
+    Checking unicode-script v0.5.9
+    Checking memchr v2.8.1
+   Compiling serde v1.0.230
+    Checking toml_parser v1.1.3+spec-1.1.0
+    Checking vte v0.15.0
+    Checking dirs-sys v0.5.0
+    Checking image v0.25.10
+    Checking toml_datetime v1.1.1+spec-1.1.0
+    Checking serde_spanned v1.1.1
+   Compiling serde_derive v1.0.230
+    Checking serial2 v0.2.37
+    Checking shell-words v1.1.1
+    Checking filedescriptor v0.8.3
+    Checking itoa v1.0.18
+    Checking toml_writer v1.1.2+spec-1.1.0
+    Checking downcast-rs v1.2.1
+    Checking pollster v1.0.1
+    Checking vt100 v0.18.1
+    Checking directories v6.0.0
+    Checking toml v1.1.6+spec-1.1.0
+    Checking portable-pty v0.9.0
+    Checking arboard v3.7.0
+    Checking wgpu-naga-bridge v30.0.0
+    Checking skrifa v0.49.0
+    Checking harfrust v0.15.0
+    Checking fontique v0.13.0
+    Checking wgpu-core-deps-apple v30.0.0
+    Checking glifo v0.5.0
+    Checking vello_cpu v0.4.0
+    Checking epaint v0.38.0
+    Checking egui v0.38.0
+    Checking egui_system_font_provider v0.38.0
+    Checking egui-winit v0.38.0
+    Checking egui-wgpu v0.38.0
+    Checking eframe v0.38.0
+    Checking lumi-term v0.2.0 (/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-kVUjTc/worktree)
+warning: function `window_matches` is never used
+   --> src/pty.rs:287:4
+    |
+287 | fn window_matches(screen: &mut Screen, cols: u16, needle: &str) -> bool {
+    |    ^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `search_parser_scrollback` is never used
+   --> src/pty.rs:449:8
+    |
+449 | pub fn search_parser_scrollback(parser: &mut Parser, query: &str) -> Option<usize> {
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `lumi-term` (bin "lumi-term") generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 47.08s
+   Compiling unicode-ident v1.0.24
+   Compiling bitflags v2.13.1
+   Compiling cfg-if v1.0.4
+   Compiling objc2-encode v4.1.0
+   Compiling smallvec v1.16.3
+   Compiling stable_deref_trait v1.2.1
+   Compiling libc v0.2.186
+   Compiling foldhash v0.2.0
+   Compiling proc-macro2 v1.0.106
+   Compiling libm v0.2.16
+   Compiling arrayvec v0.7.6
+   Compiling hashbrown v0.17.1
+   Compiling once_cell v1.21.4
+   Compiling objc2 v0.6.5
+   Compiling log v0.4.35
+   Compiling simd-adler32 v0.3.9
+   Compiling adler2 v2.0.1
+   Compiling quote v1.0.45
+   Compiling miniz_oxide v0.8.9
+   Compiling crc32fast v1.5.0
+   Compiling syn v2.0.117
+   Compiling syn v3.0.4
+   Compiling fdeflate v0.3.7
+   Compiling scopeguard v1.2.0
+   Compiling lock_api v0.4.14
+   Compiling parking_lot_core v0.9.12
+   Compiling num-traits v0.2.19
+   Compiling flate2 v1.1.9
+   Compiling polycool v0.4.0
+   Compiling linebender_resource_handle v0.1.1
+   Compiling raw-window-handle v0.6.2
+   Compiling png v0.18.1
+   Compiling objc2-core-foundation v0.3.2
+   Compiling block2 v0.6.2
+   Compiling equivalent v1.0.2
+   Compiling indexmap v2.14.0
+   Compiling euclid v0.22.14
+   Compiling kurbo v0.13.1
+   Compiling parking_lot v0.12.5
+   Compiling objc-sys v0.3.5
+   Compiling profiling v1.0.18
+   Compiling static_assertions v1.1.0
+   Compiling writeable v0.6.3
+   Compiling rustc-hash v1.1.0
+   Compiling unicode-width v0.2.2
+   Compiling litemap v0.8.2
+   Compiling guillotiere v0.7.0
+   Compiling objc2 v0.5.2
+   Compiling bit-vec v0.9.1
+   Compiling objc2-foundation v0.3.2
+   Compiling objc2-core-graphics v0.3.2
+   Compiling fearless_simd v1.3.0
+   Compiling utf8_iter v1.0.4
+   Compiling bit-set v0.10.0
+   Compiling codespan-reporting v0.13.1
+   Compiling block2 v0.5.1
+   Compiling synstructure v0.13.2
+   Compiling core-foundation-sys v0.8.7
+   Compiling dispatch v0.2.0
+   Compiling fearless_simd_macros v0.1.0
+   Compiling uuid v1.23.2
+   Compiling core-foundation v0.9.4
+   Compiling objc2-foundation v0.2.2
+   Compiling icu_normalizer_data v2.2.0
+   Compiling accesskit v0.25.2
+   Compiling icu_properties_data v2.2.0
+   Compiling foreign-types-shared v0.3.1
+   Compiling zerofrom-derive v0.1.7
+   Compiling bytemuck_derive v1.10.2
+   Compiling yoke-derive v0.8.2
+   Compiling zerocopy-derive v0.8.50
+   Compiling thiserror-impl v2.0.18
+   Compiling zerovec-derive v0.11.3
+   Compiling zerofrom v0.1.8
+   Compiling bytemuck v1.25.0
+   Compiling displaydoc v0.2.6
+   Compiling objc2-metal v0.3.2
+   Compiling thiserror v2.0.18
+   Compiling zerocopy v0.8.50
+   Compiling naga-types v30.0.0
+   Compiling yoke v0.8.2
+   Compiling font-types v0.12.7
+   Compiling color v0.3.3
+   Compiling zerovec v0.11.6
+   Compiling read-fonts v0.46.0
+   Compiling peniko v0.6.1
+   Compiling vello_common v0.4.0
+   Compiling zerotrie v0.2.4
+   Compiling emath v0.38.0
+   Compiling tinystr v0.8.3
+   Compiling icu_locale_core v2.2.0
+   Compiling potential_utf v0.1.5
+   Compiling icu_collections v2.2.0
+   Compiling wgpu-types v30.0.0
+   Compiling foreign-types-macros v0.2.3
+   Compiling icu_provider v2.2.0
+   Compiling bitflags v1.3.2
+   Compiling core-graphics-types v0.1.3
+   Compiling foreign-types v0.5.0
+   Compiling icu_properties v2.2.0
+   Compiling icu_normalizer v2.2.0
+   Compiling objc2-quartz-core v0.3.2
+   Compiling raw-window-metal v1.1.0
+   Compiling half v2.7.1
+   Compiling ahash v0.8.12
+   Compiling ecolor v0.38.0
+   Compiling objc2-app-kit v0.2.2
+   Compiling unicode-general-category v1.1.0
+   Compiling unicode-properties v0.1.5
+   Compiling naga v30.0.0
+   Compiling unicode-segmentation v1.13.3
+   Compiling zune-core v0.5.1
+   Compiling epaint_default_fonts v0.38.0
+   Compiling tracing-core v0.1.36
+   Compiling self_cell v1.3.0
+   Compiling pin-project-lite v0.2.17
+   Compiling nohash-hasher v0.2.0
+   Compiling zune-jpeg v0.5.15
+   Compiling idna_adapter v1.2.2
+   Compiling core-graphics v0.23.2
+   Compiling dpi v0.1.2
+   Compiling either v1.17.0
+   Compiling tracing v0.1.44
+   Compiling percent-encoding v2.3.2
+   Compiling quick-error v2.0.1
+   Compiling fax v0.2.7
+   Compiling smol_str v0.2.2
+   Compiling cursor-icon v1.2.0
+   Compiling weezl v0.1.12
+   Compiling pxfm v0.1.29
+   Compiling form_urlencoded v1.2.2
+   Compiling itertools v0.15.0
+   Compiling idna v1.1.0
+   Compiling tiff v0.11.3
+   Compiling serde_core v1.0.230
+   Compiling accesskit_consumer v0.39.3
+   Compiling objc2-app-kit v0.3.2
+   Compiling moxcms v0.8.1
+   Compiling byteorder-lite v0.1.0
+   Compiling url v2.5.8
+   Compiling winit v0.30.13
+   Compiling accesskit_macos v0.27.3
+   Compiling thiserror-impl v1.0.69
+   Compiling objc2-core-text v0.3.2
+   Compiling memmap2 v0.9.12
+   Compiling getrandom v0.4.2
+   Compiling rustix v1.1.4
+   Compiling parlance v0.1.1
+   Compiling image v0.25.10
+   Compiling rustc-hash v2.1.2
+   Compiling web-time v1.1.0
+   Compiling wgpu-naga-bridge v30.0.0
+   Compiling thiserror v1.0.69
+   Compiling wgpu-hal v30.0.0
+   Compiling type-map v0.5.1
+   Compiling webbrowser v1.2.4
+   Compiling accesskit_winit v0.34.3
+   Compiling poll-promise v0.3.0
+   Compiling errno v0.3.14
+   Compiling unicode-script v0.5.9
+   Compiling option-ext v0.2.0
+   Compiling memchr v2.8.1
+   Compiling winnow v1.0.3
+   Compiling sys-locale v0.3.2
+   Compiling toml_parser v1.1.3+spec-1.1.0
+   Compiling dirs-sys v0.5.0
+   Compiling skrifa v0.49.0
+   Compiling harfrust v0.15.0
+   Compiling fontique v0.13.0
+   Compiling wgpu-core-deps-apple v30.0.0
+   Compiling wgpu-core v30.0.0
+   Compiling glifo v0.5.0
+   Compiling arboard v3.7.0
+   Compiling vello_cpu v0.4.0
+   Compiling vte v0.15.0
+   Compiling nix v0.28.0
+   Compiling filedescriptor v0.8.3
+   Compiling anyhow v1.0.105
+   Compiling serde_spanned v1.1.1
+   Compiling toml_datetime v1.1.1+spec-1.1.0
+   Compiling serde_derive v1.0.230
+   Compiling serial2 v0.2.37
+   Compiling fastrand v2.4.1
+   Compiling toml_writer v1.1.2+spec-1.1.0
+   Compiling epaint v0.38.0
+   Compiling itoa v1.0.18
+   Compiling shell-words v1.1.1
+   Compiling pollster v1.0.1
+   Compiling downcast-rs v1.2.1
+   Compiling toml v1.1.6+spec-1.1.0
+   Compiling vt100 v0.18.1
+   Compiling portable-pty v0.9.0
+   Compiling tempfile v3.27.0
+   Compiling directories v6.0.0
+   Compiling serde v1.0.230
+   Compiling egui v0.38.0
+   Compiling egui_system_font_provider v0.38.0
+   Compiling wgpu v30.0.0
+   Compiling egui-winit v0.38.0
+   Compiling egui-wgpu v0.38.0
+   Compiling eframe v0.38.0
+   Compiling lumi-term v0.2.0 (/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-kVUjTc/worktree)
+error[E0425]: cannot find function `search_parser_scrollback_cached` in this scope
+   --> src/pty.rs:926:22
+    |
+449 | pub fn search_parser_scrollback(parser: &mut Parser, query: &str) -> Option<usize> {
+    | ---------------------------------------------------------------------------------- similarly named function `search_parser_scrollback` defined here
+...
+926 |         let actual = search_parser_scrollback_cached(&mut parser, "first-marker", &mut cache);
+    |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: a function with a similar name exists
+    |
+926 -         let actual = search_parser_scrollback_cached(&mut parser, "first-marker", &mut cache);
+926 +         let actual = search_parser_scrollback(&mut parser, "first-marker", &mut cache);
+    |
+help: consider importing this function
+    |
+577 +     use crate::pty::search_parser_scrollback_cached;
+    |
+
+error[E0425]: cannot find function `search_parser_scrollback_cached` in this scope
+   --> src/pty.rs:930:26
+    |
+449 | pub fn search_parser_scrollback(parser: &mut Parser, query: &str) -> Option<usize> {
+    | ---------------------------------------------------------------------------------- similarly named function `search_parser_scrollback` defined here
+...
+930 |         let cached_hit = search_parser_scrollback_cached(&mut parser, "filler-9999", &mut cache)
+    |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: a function with a similar name exists
+    |
+930 -         let cached_hit = search_parser_scrollback_cached(&mut parser, "filler-9999", &mut cache)
+930 +         let cached_hit = search_parser_scrollback(&mut parser, "filler-9999", &mut cache)
+    |
+help: consider importing this function
+    |
+577 +     use crate::pty::search_parser_scrollback_cached;
+    |
+
+For more information about this error, try `rustc --explain E0425`.
+error: could not compile `lumi-term` (bin "lumi-term" test) due to 2 previous errors
+
+2026-12-28T22:07:46.472890Z ERROR codex_core::tools::router: error=apply_patch verification failed: Failed to find expected lines in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-kVUjTc/worktree/src/pty.rs:
+        CellStyle, nonzero, screen_to_snapshot, scroll_parser_by_lines, search_parser_scrollback,
+        visible_text,
+exec
+/bin/zsh -lc "sed -n '566,586p' src/pty.rs" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-kVUjTc/worktree
+ succeeded in 1ms:
+        styled_rows.push(spans);
+    }
+
+    TerminalSnapshot {
+        rows: styled_rows,
+        scrolled_back: screen.scrollback() > 0,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{
+        CellStyle, nonzero, screen_to_snapshot, scroll_parser_by_lines, search_parser_scrollback,
+    };
+    use vt100::{Color, Parser};
+
+    fn parse_with_size(rows: u16, cols: u16, input: &str) -> Parser {
+        let mut parser = Parser::new(nonzero(rows), nonzero(cols), 10_000);
+        parser.process(input.as_bytes());
+        parser
+    }
+
+apply patch
+patch: completed
+/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-kVUjTc/worktree/src/pty.rs
+diff --git a/src/pty.rs b/src/pty.rs
+index b6542f6c1f80bae9c47a61244dbafecfb7d25821..390bc6014e8a9567b5d915887abac006d776ddcc
+--- a/src/pty.rs
++++ b/src/pty.rs
+@@ -3,6 +3,7 @@
+ use portable_pty::{CommandBuilder, MasterPty, PtySize, native_pty_system};
+ use std::num::NonZeroU16;
+ use std::{
++    collections::HashMap,
+     io::{Read, Write},
+     path::PathBuf,
+     sync::mpsc::{self, Receiver},
+@@ -52,6 +53,7 @@
+     snapshot: TerminalSnapshot,
+     /// True when output was parsed after the last snapshot rebuild.
+     stale: bool,
++    search_cache: Option<ScrollbackSearchCache>,
+ }
+ 
+ impl TerminalSession {
+@@ -128,6 +130,7 @@
+             last_output: Instant::now(),
+             snapshot,
+             stale: false,
++            search_cache: None,
+         })
+     }
+ 
+@@ -139,6 +142,7 @@
+                 break;
+             }
+             self.parser.process(&bytes);
++            self.search_cache = None;
+             self.last_output = Instant::now();
+             self.stale = true;
+         }
+@@ -203,6 +207,7 @@
+         self.parser
+             .screen_mut()
+             .set_size(nonzero(rows), nonzero(cols));
++        self.search_cache = None;
+         self.refresh();
+         Ok(())
+     }
+@@ -234,7 +239,7 @@
+     /// leaving it on screen; returns its scrollback offset, or None (position
+     /// restored) when nothing matches.
+     pub fn search_scrollback(&mut self, query: &str) -> Option<usize> {
+-        let hit = search_parser_scrollback(&mut self.parser, query);
++        let hit = search_parser_scrollback_cached(&mut self.parser, query, &mut self.search_cache);
+         if hit.is_some() {
+             self.refresh();
+         }
+@@ -285,6 +290,121 @@
+         .any(|row| row.to_lowercase().contains(needle))
+ }
+ 
++struct ScrollbackSearchCache {
++    rows: usize,
++    cols: u16,
++    top: usize,
++    lines: Vec<String>,
++    line_ids: Vec<Vec<usize>>,
++}
++
++impl ScrollbackSearchCache {
++    fn build(screen: &mut Screen) -> Self {
++        let (rows, cols) = screen.size();
++        let (rows, cols) = (rows.get() as usize, cols.get());
++        let original = screen.scrollback();
++
++        let mut probe = original;
++        loop {
++            probe = probe.saturating_add(512);
++            screen.set_scrollback(probe);
++            if screen.scrollback() < probe || probe == usize::MAX {
++                break;
++            }
++        }
++        let top = screen.scrollback();
++
++        let mut lines = Vec::new();
++        let mut line_lookup = HashMap::new();
++        let mut line_ids = Vec::with_capacity(top.saturating_add(1));
++        for offset in 0..=top {
++            screen.set_scrollback(offset);
++            let ids = screen
++                .rows(0, cols)
++                .map(|row| {
++                    let line = row.to_lowercase();
++                    if let Some(&id) = line_lookup.get(line.as_str()) {
++                        id
++                    } else {
++                        let id = lines.len();
++                        line_lookup.insert(line.clone(), id);
++                        lines.push(line);
++                        id
++                    }
++                })
++                .collect();
++            line_ids.push(ids);
++        }
++        screen.set_scrollback(original);
++
++        Self {
++            rows,
++            cols,
++            top,
++            lines,
++            line_ids,
++        }
++    }
++
++    fn window_matches(&self, offset: usize, needle: &str) -> bool {
++        self.line_ids[offset]
++            .iter()
++            .any(|&line_id| self.lines[line_id].contains(needle))
++    }
++}
++
++fn search_parser_scrollback_cached(
++    parser: &mut Parser,
++    query: &str,
++    cache: &mut Option<ScrollbackSearchCache>,
++) -> Option<usize> {
++    let needle = query.trim().to_lowercase();
++    if needle.is_empty() {
++        return None;
++    }
++
++    let screen = parser.screen_mut();
++    let original = screen.scrollback();
++    let (rows, cols) = screen.size();
++    let (rows, cols) = (rows.get() as usize, cols.get());
++    if cache
++        .as_ref()
++        .is_none_or(|cached| cached.rows != rows || cached.cols != cols)
++    {
++        *cache = Some(ScrollbackSearchCache::build(screen));
++    }
++    let cached = cache.as_ref().expect("search cache was just built");
++    let stride = cached.rows.max(1);
++    let top = cached.top;
++
++    let mut offset = original;
++    loop {
++        if cached.window_matches(offset, &needle) {
++            let low = offset.saturating_sub(stride - 1).max(original);
++            let mut fine = low;
++            loop {
++                if cached.window_matches(fine, &needle) {
++                    screen.set_scrollback(fine);
++                    return Some(fine);
++                }
++                if fine >= offset {
++                    break;
++                }
++                fine += 1;
++            }
++            screen.set_scrollback(offset);
++            return Some(offset);
++        }
++        if offset >= top {
++            break;
++        }
++        offset = (offset + stride).min(top);
++    }
++
++    screen.set_scrollback(original);
++    None
++}
++
+ /// Scrolls `parser`'s view by `delta_lines`, saturating at both ends. Positive
+ /// moves into the scrollback, negative moves back towards the live screen.
+ ///
+@@ -456,6 +576,7 @@
+ mod tests {
+     use super::{
+         CellStyle, nonzero, screen_to_snapshot, scroll_parser_by_lines, search_parser_scrollback,
++        search_parser_scrollback_cached,
+     };
+     use vt100::{Color, Parser};
+ 
+@@ -792,6 +913,29 @@
+         );
+     }
+ 
++    #[test]
++    fn cached_search_reuses_a_large_scrollback_index() {
++        let mut parser = Parser::new(nonzero(24), nonzero(80), 50_000);
++        parser.process(b"first-marker\r\n");
++        for index in 0..10_000 {
++            parser.process(format!("filler-{index}\r\n").as_bytes());
++        }
++
++        let expected = search_parser_scrollback(&mut parser, "first-marker");
++        parser.screen_mut().set_scrollback(0);
++        let mut cache = None;
++        let actual = search_parser_scrollback_cached(&mut parser, "first-marker", &mut cache);
++        assert_eq!(actual, expected);
++
++        parser.screen_mut().set_scrollback(0);
++        let cached_hit = search_parser_scrollback_cached(&mut parser, "filler-9999", &mut cache)
++            .expect("the large buffer contains the later marker");
++        let uncached_hit = search_parser_scrollback(&mut parser, "filler-9999")
++            .expect("the uncached search finds the same marker");
++        assert_eq!(cached_hit, uncached_hit);
++        assert!(cache.is_some(), "the indexed scrollback should be retained");
++    }
++
+     // ---- scrolling ----
+ 
+     #[test]
+
+codex
+The compiler caught one test-only import omission after the first full build. The production path compiled; I’ve fixed the test module import and am rerunning the checks.
+exec
+/bin/zsh -lc 'cargo fmt --check && CARGO_TARGET_DIR=target cargo check && CARGO_TARGET_DIR=target cargo test' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-kVUjTc/worktree
+ succeeded in 7824ms:
+    Checking lumi-term v0.2.0 (/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-kVUjTc/worktree)
+warning: function `window_matches` is never used
+   --> src/pty.rs:287:4
+    |
+287 | fn window_matches(screen: &mut Screen, cols: u16, needle: &str) -> bool {
+    |    ^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `search_parser_scrollback` is never used
+   --> src/pty.rs:449:8
+    |
+449 | pub fn search_parser_scrollback(parser: &mut Parser, query: &str) -> Option<usize> {
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `lumi-term` (bin "lumi-term") generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.43s
+   Compiling lumi-term v0.2.0 (/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-kVUjTc/worktree)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.77s
+     Running unittests src/main.rs (target/debug/deps/lumi_term-f483273540dc4446)
+
+running 79 tests
+test agent_status::tests::a_new_agent_pid_restarts_the_run_clock ... ok
+test agent_status::tests::matches_agents_by_executable_basename_only ... ok
+test app::tests::alt_modified_sequence_uses_modifier_4_with_shift ... ok
+test agent_status::tests::agent_moves_from_running_to_idle_to_exited ... ok
+test app::tests::alt_modified_sequence_uses_modifier_3_without_shift ... ok
+test agent_status::tests::notifications_skip_short_agent_runs ... ok
+test app::tests::chrome_palette_default_matches_the_default_opacity_profile ... ok
+test app::tests::chrome_palette_wires_each_alpha_slot_independently ... ok
+test app::tests::append_span_maps_cell_style_to_text_format ... ok
+test app::tests::append_span_applies_bold_brightening_and_inverse ... ok
+test agent_status::tests::parses_the_ps_table_and_skips_the_header ... ok
+test app::tests::ctrl_key_to_byte_covers_all_letters_in_order ... ok
+test app::tests::ctrl_with_unmappable_key_falls_through_to_plain_mapping ... ok
+test app::tests::ctrl_takes_precedence_over_alt_for_letter_keys ... ok
+test agent_status::tests::walks_a_multi_level_tree_from_the_shell_down ... ok
+test app::tests::maps_alt_arrows_to_csi_modifier_3_sequences ... ok
+test app::tests::maps_alt_shift_arrows_to_csi_modifier_4_sequences ... ok
+test app::tests::maps_ctrl_letters_to_control_bytes ... ok
+test app::tests::maps_function_keys_to_ss3_and_csi_sequences ... ok
+test app::tests::maps_plain_editing_keys_to_terminal_sequences ... ok
+test app::tests::error_app_starts_with_no_tabs_and_minimal_grid ... ok
+test app::tests::paste_is_wrapped_only_when_the_shell_asked_for_brackets ... ok
+test app::tests::paste_keeps_line_structure_and_drops_other_controls ... ok
+test app::tests::shift_tab_emits_backwards_tab_sequence ... ok
+test app::tests::snapshot_to_plain_text_empty_snapshot_is_empty_string ... ok
+test app::tests::unmapped_keys_produce_no_bytes ... ok
+test app::tests::snapshot_to_plain_text_trims_trailing_spaces_per_row ... ok
+test chrome::tests::active_tab_clamps_to_last_tab_when_out_of_range ... ok
+test chrome::tests::default_opacity_profile_sets_each_alpha ... ok
+test chrome::tests::initializes_active_tab_to_zero ... ok
+test chrome::tests::next_tab_wraps_around_to_first_tab ... ok
+test app::tests::config_reload_unchanged_when_mtime_matches ... ok
+test app::tests::config_reload_treats_missing_file_as_invalid_not_fatal ... ok
+test chrome::tests::previous_tab_wraps_around_to_last_tab ... ok
+test chrome::tests::set_active_tab_is_noop_when_there_are_no_tabs ... ok
+test chrome::tests::reducing_tab_count_clamps_active_tab ... ok
+test chrome::tests::toggle_maximized_flips_window_state ... ok
+test chrome::tests::zero_tab_count_resets_active_tab ... ok
+test config::tests::config_path_targets_lumi_term_toml ... ok
+test config::tests::rejects_config_missing_required_fields ... ok
+test config::tests::rejects_config_with_wrong_field_types ... ok
+test config::tests::ignores_unknown_fields ... ok
+test config::tests::creates_default_config_when_missing ... ok
+test config::tests::rejects_invalid_toml ... ok
+test pty::tests::colors_roundtrip_through_cell_style ... ok
+test pty::tests::cursor_inversion_disappears_in_scrollback ... ok
+test pty::tests::cursor_is_rendered_inverse_on_live_screen_only ... ok
+test config::tests::roundtrips_through_toml ... ok
+test pty::tests::empty_screen_has_one_space_span_per_cell ... ok
+test pty::tests::plain_text_becomes_single_span_per_row ... ok
+test config::tests::write_to_disk_creates_missing_parent_directories ... ok
+test pty::tests::search_finds_a_match_in_scrollback_and_leaves_it_visible ... ok
+test pty::tests::search_ignores_empty_and_whitespace_only_queries ... ok
+test pty::tests::scrolling_saturates_at_both_ends ... ok
+test pty::tests::search_returns_the_nearest_match_not_the_oldest ... ok
+test pty::tests::search_without_a_match_restores_the_previous_position ... ok
+test pty::tests::sgr_attributes_roundtrip_through_cell_style ... ok
+test pty::tests::sgr_intensity_is_a_single_axis_with_last_one_wins ... ok
+test app::tests::config_reload_reloads_valid_changes ... ok
+test app::tests::config_reload_reports_invalid_edit_without_crashing ... ok
+test pty::tests::style_changes_split_spans ... ok
+test render::tests::degenerate_cell_metrics_are_floored_at_one_pixel ... ok
+test pty::tests::wide_characters_occupy_two_columns_but_one_span ... ok
+test render::tests::estimates_grid_from_window_and_cell_metrics ... ok
+test render::tests::fallback_cell_metrics_scale_with_font_size ... ok
+test render::tests::grid_size_never_drops_below_minimum ... ok
+test render::tests::resolve_colors_bold_brightens_and_dim_darkens ... ok
+test render::tests::resolve_colors_default_style_uses_theme_palette ... ok
+test render::tests::resolve_colors_inverse_swaps_foreground_and_background ... ok
+test render::tests::resolve_vt_color_maps_each_color_variant ... ok
+test render::tests::xterm_ansi_16_colors_match_palette ... ok
+test render::tests::xterm_color_cube_edges_are_consistent ... ok
+test render::tests::xterm_gray_ramp_starts_at_8_and_steps_by_10 ... ok
+test pty::tests::shutdown_then_drop_is_idempotent ... ok
+test pty::tests::dropping_a_session_kills_and_reaps_the_shell ... ok
+test app::tests::scrolling_a_tab_redraws_the_grid_it_draws ... ok
+test app::tests::parsed_output_marks_the_view_stale_until_it_is_rebuilt ... ok
+test pty::tests::cached_search_reuses_a_large_scrollback_index ... ok
+test pty::tests::search_terminates_and_is_responsive_on_a_deep_scrollback ... ok
+
+test result: ok. 79 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s
+
+
+apply patch
+patch: completed
+/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-kVUjTc/worktree/src/pty.rs
+diff --git a/src/pty.rs b/src/pty.rs
+index b6542f6c1f80bae9c47a61244dbafecfb7d25821..6ed64890d09ef1c3d0f0b93ea9f1ddf9e60d309f
+--- a/src/pty.rs
++++ b/src/pty.rs
+@@ -3,6 +3,7 @@
+ use portable_pty::{CommandBuilder, MasterPty, PtySize, native_pty_system};
+ use std::num::NonZeroU16;
+ use std::{
++    collections::HashMap,
+     io::{Read, Write},
+     path::PathBuf,
+     sync::mpsc::{self, Receiver},
+@@ -52,6 +53,7 @@
+     snapshot: TerminalSnapshot,
+     /// True when output was parsed after the last snapshot rebuild.
+     stale: bool,
++    search_cache: Option<ScrollbackSearchCache>,
+ }
+ 
+ impl TerminalSession {
+@@ -128,6 +130,7 @@
+             last_output: Instant::now(),
+             snapshot,
+             stale: false,
++            search_cache: None,
+         })
+     }
+ 
+@@ -139,6 +142,7 @@
+                 break;
+             }
+             self.parser.process(&bytes);
++            self.search_cache = None;
+             self.last_output = Instant::now();
+             self.stale = true;
+         }
+@@ -203,6 +207,7 @@
+         self.parser
+             .screen_mut()
+             .set_size(nonzero(rows), nonzero(cols));
++        self.search_cache = None;
+         self.refresh();
+         Ok(())
+     }
+@@ -234,7 +239,7 @@
+     /// leaving it on screen; returns its scrollback offset, or None (position
+     /// restored) when nothing matches.
+     pub fn search_scrollback(&mut self, query: &str) -> Option<usize> {
+-        let hit = search_parser_scrollback(&mut self.parser, query);
++        let hit = search_parser_scrollback_cached(&mut self.parser, query, &mut self.search_cache);
+         if hit.is_some() {
+             self.refresh();
+         }
+@@ -279,12 +284,128 @@
+ }
+ 
+ /// True if any visible row of `screen` contains `needle` (already lowercased).
++#[cfg(test)]
+ fn window_matches(screen: &mut Screen, cols: u16, needle: &str) -> bool {
+     screen
+         .rows(0, cols)
+         .any(|row| row.to_lowercase().contains(needle))
+ }
+ 
++struct ScrollbackSearchCache {
++    rows: usize,
++    cols: u16,
++    top: usize,
++    lines: Vec<String>,
++    line_ids: Vec<Vec<usize>>,
++}
++
++impl ScrollbackSearchCache {
++    fn build(screen: &mut Screen) -> Self {
++        let (rows, cols) = screen.size();
++        let (rows, cols) = (rows.get() as usize, cols.get());
++        let original = screen.scrollback();
++
++        let mut probe = original;
++        loop {
++            probe = probe.saturating_add(512);
++            screen.set_scrollback(probe);
++            if screen.scrollback() < probe || probe == usize::MAX {
++                break;
++            }
++        }
++        let top = screen.scrollback();
++
++        let mut lines = Vec::new();
++        let mut line_lookup = HashMap::new();
++        let mut line_ids = Vec::with_capacity(top.saturating_add(1));
++        for offset in 0..=top {
++            screen.set_scrollback(offset);
++            let ids = screen
++                .rows(0, cols)
++                .map(|row| {
++                    let line = row.to_lowercase();
++                    if let Some(&id) = line_lookup.get(line.as_str()) {
++                        id
++                    } else {
++                        let id = lines.len();
++                        line_lookup.insert(line.clone(), id);
++                        lines.push(line);
++                        id
++                    }
++                })
++                .collect();
++            line_ids.push(ids);
++        }
++        screen.set_scrollback(original);
++
++        Self {
++            rows,
++            cols,
++            top,
++            lines,
++            line_ids,
++        }
++    }
++
++    fn window_matches(&self, offset: usize, needle: &str) -> bool {
++        self.line_ids[offset]
++            .iter()
++            .any(|&line_id| self.lines[line_id].contains(needle))
++    }
++}
++
++fn search_parser_scrollback_cached(
++    parser: &mut Parser,
++    query: &str,
++    cache: &mut Option<ScrollbackSearchCache>,
++) -> Option<usize> {
++    let needle = query.trim().to_lowercase();
++    if needle.is_empty() {
++        return None;
++    }
++
++    let screen = parser.screen_mut();
++    let original = screen.scrollback();
++    let (rows, cols) = screen.size();
++    let (rows, cols) = (rows.get() as usize, cols.get());
++    if cache
++        .as_ref()
++        .is_none_or(|cached| cached.rows != rows || cached.cols != cols)
++    {
++        *cache = Some(ScrollbackSearchCache::build(screen));
++    }
++    let cached = cache.as_ref().expect("search cache was just built");
++    let stride = cached.rows.max(1);
++    let top = cached.top;
++
++    let mut offset = original;
++    loop {
++        if cached.window_matches(offset, &needle) {
++            let low = offset.saturating_sub(stride - 1).max(original);
++            let mut fine = low;
++            loop {
++                if cached.window_matches(fine, &needle) {
++                    screen.set_scrollback(fine);
++                    return Some(fine);
++                }
++                if fine >= offset {
++                    break;
++                }
++                fine += 1;
++            }
++            screen.set_scrollback(offset);
++            return Some(offset);
++        }
++        if offset >= top {
++            break;
++        }
++        offset = (offset + stride).min(top);
++    }
++
++    screen.set_scrollback(original);
++    None
++}
++
+ /// Scrolls `parser`'s view by `delta_lines`, saturating at both ends. Positive
+ /// moves into the scrollback, negative moves back towards the live screen.
+ ///
+@@ -326,6 +447,7 @@
+ /// seconds on a realistic buffer.
+ ///
+ /// Pure over a `Parser` (no PTY) so the search logic is unit-testable.
++#[cfg(test)]
+ pub fn search_parser_scrollback(parser: &mut Parser, query: &str) -> Option<usize> {
+     let needle = query.trim().to_lowercase();
+     if needle.is_empty() {
+@@ -456,6 +578,7 @@
+ mod tests {
+     use super::{
+         CellStyle, nonzero, screen_to_snapshot, scroll_parser_by_lines, search_parser_scrollback,
++        search_parser_scrollback_cached,
+     };
+     use vt100::{Color, Parser};
+ 
+@@ -792,6 +915,29 @@
+         );
+     }
+ 
++    #[test]
++    fn cached_search_reuses_a_large_scrollback_index() {
++        let mut parser = Parser::new(nonzero(24), nonzero(80), 50_000);
++        parser.process(b"first-marker\r\n");
++        for index in 0..10_000 {
++            parser.process(format!("filler-{index}\r\n").as_bytes());
++        }
++
++        let expected = search_parser_scrollback(&mut parser, "first-marker");
++        parser.screen_mut().set_scrollback(0);
++        let mut cache = None;
++        let actual = search_parser_scrollback_cached(&mut parser, "first-marker", &mut cache);
++        assert_eq!(actual, expected);
++
++        parser.screen_mut().set_scrollback(0);
++        let cached_hit = search_parser_scrollback_cached(&mut parser, "filler-9999", &mut cache)
++            .expect("the large buffer contains the later marker");
++        let uncached_hit = search_parser_scrollback(&mut parser, "filler-9999")
++            .expect("the uncached search finds the same marker");
++        assert_eq!(cached_hit, uncached_hit);
++        assert!(cache.is_some(), "the indexed scrollback should be retained");
++    }
++
+     // ---- scrolling ----
+ 
+     #[test]
+
+codex
+All 79 tests pass, including the new 10,000-line cache test. I also removed the production-only dead-code warnings from the legacy pure test helper and am doing the final diff, Clippy, and test pass now.
+exec
+/bin/zsh -lc 'cargo fmt --check && CARGO_TARGET_DIR=target cargo clippy -- -D warnings && CARGO_TARGET_DIR=target cargo test && git diff --check && git status --short && git diff --stat' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-kVUjTc/worktree
+ succeeded in 8305ms:
+    Checking lumi-term v0.2.0 (/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-kVUjTc/worktree)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.73s
+   Compiling lumi-term v0.2.0 (/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-kVUjTc/worktree)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.56s
+     Running unittests src/main.rs (target/debug/deps/lumi_term-f483273540dc4446)
+
+running 79 tests
+test agent_status::tests::a_new_agent_pid_restarts_the_run_clock ... ok
+test agent_status::tests::agent_moves_from_running_to_idle_to_exited ... ok
+test agent_status::tests::matches_agents_by_executable_basename_only ... ok
+test agent_status::tests::notifications_skip_short_agent_runs ... ok
+test app::tests::alt_modified_sequence_uses_modifier_4_with_shift ... ok
+test app::tests::alt_modified_sequence_uses_modifier_3_without_shift ... ok
+test app::tests::chrome_palette_default_matches_the_default_opacity_profile ... ok
+test app::tests::chrome_palette_wires_each_alpha_slot_independently ... ok
+test app::tests::append_span_maps_cell_style_to_text_format ... ok
+test agent_status::tests::parses_the_ps_table_and_skips_the_header ... ok
+test app::tests::append_span_applies_bold_brightening_and_inverse ... ok
+test app::tests::ctrl_key_to_byte_covers_all_letters_in_order ... ok
+test agent_status::tests::walks_a_multi_level_tree_from_the_shell_down ... ok
+test app::tests::ctrl_takes_precedence_over_alt_for_letter_keys ... ok
+test app::tests::ctrl_with_unmappable_key_falls_through_to_plain_mapping ... ok
+test app::tests::maps_alt_arrows_to_csi_modifier_3_sequences ... ok
+test app::tests::maps_alt_shift_arrows_to_csi_modifier_4_sequences ... ok
+test app::tests::maps_ctrl_letters_to_control_bytes ... ok
+test app::tests::error_app_starts_with_no_tabs_and_minimal_grid ... ok
+test app::tests::maps_function_keys_to_ss3_and_csi_sequences ... ok
+test app::tests::maps_plain_editing_keys_to_terminal_sequences ... ok
+test app::tests::paste_is_wrapped_only_when_the_shell_asked_for_brackets ... ok
+test app::tests::paste_keeps_line_structure_and_drops_other_controls ... ok
+test app::tests::shift_tab_emits_backwards_tab_sequence ... ok
+test app::tests::snapshot_to_plain_text_empty_snapshot_is_empty_string ... ok
+test app::tests::snapshot_to_plain_text_trims_trailing_spaces_per_row ... ok
+test app::tests::unmapped_keys_produce_no_bytes ... ok
+test app::tests::config_reload_treats_missing_file_as_invalid_not_fatal ... ok
+test chrome::tests::active_tab_clamps_to_last_tab_when_out_of_range ... ok
+test chrome::tests::default_opacity_profile_sets_each_alpha ... ok
+test app::tests::config_reload_unchanged_when_mtime_matches ... ok
+test chrome::tests::initializes_active_tab_to_zero ... ok
+test chrome::tests::next_tab_wraps_around_to_first_tab ... ok
+test chrome::tests::previous_tab_wraps_around_to_last_tab ... ok
+test chrome::tests::reducing_tab_count_clamps_active_tab ... ok
+test chrome::tests::set_active_tab_is_noop_when_there_are_no_tabs ... ok
+test chrome::tests::toggle_maximized_flips_window_state ... ok
+test chrome::tests::zero_tab_count_resets_active_tab ... ok
+test config::tests::config_path_targets_lumi_term_toml ... ok
+test config::tests::creates_default_config_when_missing ... ok
+test config::tests::ignores_unknown_fields ... ok
+test config::tests::rejects_config_missing_required_fields ... ok
+test config::tests::rejects_config_with_wrong_field_types ... ok
+test config::tests::rejects_invalid_toml ... ok
+test pty::tests::colors_roundtrip_through_cell_style ... ok
+test pty::tests::cursor_inversion_disappears_in_scrollback ... ok
+test config::tests::roundtrips_through_toml ... ok
+test pty::tests::cursor_is_rendered_inverse_on_live_screen_only ... ok
+test pty::tests::empty_screen_has_one_space_span_per_cell ... ok
+test pty::tests::plain_text_becomes_single_span_per_row ... ok
+test config::tests::write_to_disk_creates_missing_parent_directories ... ok
+test pty::tests::scrolling_saturates_at_both_ends ... ok
+test pty::tests::search_finds_a_match_in_scrollback_and_leaves_it_visible ... ok
+test pty::tests::search_ignores_empty_and_whitespace_only_queries ... ok
+test pty::tests::search_returns_the_nearest_match_not_the_oldest ... ok
+test pty::tests::search_without_a_match_restores_the_previous_position ... ok
+test pty::tests::sgr_attributes_roundtrip_through_cell_style ... ok
+test pty::tests::sgr_intensity_is_a_single_axis_with_last_one_wins ... ok
+test app::tests::config_reload_reloads_valid_changes ... ok
+test pty::tests::style_changes_split_spans ... ok
+test pty::tests::wide_characters_occupy_two_columns_but_one_span ... ok
+test app::tests::config_reload_reports_invalid_edit_without_crashing ... ok
+test render::tests::degenerate_cell_metrics_are_floored_at_one_pixel ... ok
+test render::tests::estimates_grid_from_window_and_cell_metrics ... ok
+test render::tests::fallback_cell_metrics_scale_with_font_size ... ok
+test render::tests::grid_size_never_drops_below_minimum ... ok
+test render::tests::resolve_colors_bold_brightens_and_dim_darkens ... ok
+test render::tests::resolve_colors_default_style_uses_theme_palette ... ok
+test render::tests::resolve_colors_inverse_swaps_foreground_and_background ... ok
+test render::tests::resolve_vt_color_maps_each_color_variant ... ok
+test render::tests::xterm_ansi_16_colors_match_palette ... ok
+test render::tests::xterm_color_cube_edges_are_consistent ... ok
+test render::tests::xterm_gray_ramp_starts_at_8_and_steps_by_10 ... ok
+test pty::tests::dropping_a_session_kills_and_reaps_the_shell ... ok
+test app::tests::scrolling_a_tab_redraws_the_grid_it_draws ... ok
+test pty::tests::shutdown_then_drop_is_idempotent ... ok
+test app::tests::parsed_output_marks_the_view_stale_until_it_is_rebuilt ... ok
+test pty::tests::cached_search_reuses_a_large_scrollback_index ... ok
+test pty::tests::search_terminates_and_is_responsive_on_a_deep_scrollback ... ok
+
+test result: ok. 79 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.91s
+
+ M src/pty.rs
+ src/pty.rs | 148 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 147 insertions(+), 1 deletion(-)
+
+turn interrupted
+tokens used
+87,807

@@ -1,0 +1,126 @@
+diff --git a/src/app.rs b/src/app.rs
+index 4d8244b..1270033 100644
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -75,6 +75,11 @@ struct TerminalTab {
+     agent: AgentStatus,
+ }
+ 
++struct ClosedTab {
++    id: u64,
++    title: String,
++}
++
+ impl TerminalTab {
+     fn spawn(
+         id: u64,
+@@ -168,6 +173,7 @@ impl ChromePalette {
+ pub struct LumiTermApp {
+     config: AppConfig,
+     tabs: Vec<TerminalTab>,
++    closed_tab: Option<ClosedTab>,
+     chrome: ChromeState,
+     status_message: Option<String>,
+     session_title: String,
+@@ -187,6 +193,7 @@ impl LumiTermApp {
+         Self {
+             config,
+             tabs: Vec::new(),
++            closed_tab: None,
+             chrome: ChromeState::new(),
+             status_message,
+             session_title: "Lumi-Term".to_owned(),
+@@ -263,11 +270,38 @@ impl LumiTermApp {
+         }
+         let active = self.chrome.active_tab(self.tabs.len());
+         let mut tab = self.tabs.remove(active);
++        self.closed_tab = Some(ClosedTab {
++            id: tab.id,
++            title: tab.title.clone(),
++        });
+         tab.session.shutdown();
+         let next = active.min(self.tabs.len() - 1);
+         self.chrome.set_active_tab(next, self.tabs.len());
+     }
+ 
++    fn reopen_closed_tab(&mut self) {
++        let Some(closed_tab) = self.closed_tab.take() else {
++            return;
++        };
++        match TerminalTab::spawn(
++            closed_tab.id,
++            &closed_tab.title,
++            self.rows,
++            self.cols,
++            &self.config.terminal,
++        ) {
++            Ok(tab) => {
++                self.tabs.push(tab);
++                self.chrome
++                    .set_active_tab(self.tabs.len() - 1, self.tabs.len());
++            }
++            Err(error) => {
++                self.closed_tab = Some(closed_tab);
++                self.status_message = Some(format!("reopen tab failed: {error}"));
++            }
++        }
++    }
++
+     fn restart_active_tab(&mut self) {
+         let active = self.chrome.active_tab(self.tabs.len());
+         let Some((id, title)) = self.tabs.get(active).map(|tab| (tab.id, tab.title.clone())) else {
+@@ -347,6 +381,10 @@ impl LumiTermApp {
+                         self.close_active_tab();
+                         continue;
+                     }
++                    if key == egui::Key::T && modifiers.command && modifiers.shift {
++                        self.reopen_closed_tab();
++                        continue;
++                    }
+                     if key == egui::Key::T && modifiers.command {
+                         self.create_tab("Shell");
+                         continue;
+@@ -1767,4 +1805,43 @@ theme = { background = [9, 9, 9], foreground = [240, 240, 240] }
+             "error app must not expose a terminal tab"
+         );
+     }
++
++    #[test]
++    fn cmd_shift_t_reopens_the_most_recently_closed_tab() {
++        let mut app = LumiTermApp::blank(AppConfig::default(), None);
++        app.tabs.push(cat_tab(10, 40));
++        let mut second_tab = cat_tab(10, 40);
++        second_tab.id = 2;
++        second_tab.title = "second".to_owned();
++        app.tabs.push(second_tab);
++        app.chrome.set_active_tab(1, app.tabs.len());
++
++        app.close_active_tab();
++
++        let ctx = egui::Context::default();
++        ctx.begin_pass(egui::RawInput {
++            events: vec![egui::Event::Key {
++                key: egui::Key::T,
++                physical_key: None,
++                pressed: true,
++                repeat: false,
++                modifiers: egui::Modifiers {
++                    command: true,
++                    shift: true,
++                    ..Default::default()
++                },
++            }],
++            ..Default::default()
++        });
++        app.ingest_events(&ctx);
++        let mut output = ctx.end_pass();
++        output.textures_delta.clear();
++
++        assert_eq!(app.tabs.len(), 2);
++        assert_eq!(
++            app.active_tab().map(|tab| tab.title.as_str()),
++            Some("second")
++        );
++        assert_eq!(app.active_tab().map(|tab| tab.id), Some(2));
++    }
+ }

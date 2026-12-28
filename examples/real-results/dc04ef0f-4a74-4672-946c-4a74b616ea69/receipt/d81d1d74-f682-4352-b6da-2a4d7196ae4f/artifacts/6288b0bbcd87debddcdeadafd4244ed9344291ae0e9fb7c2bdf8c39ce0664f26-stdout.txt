@@ -1,0 +1,1 @@
+Refactored tab switching to use a unified `switch_tab` helper in `LumiTermApp`. This cleans up the redundant calls to `self.chrome.set_active_tab(..., self.tabs.len())` that were scattered across the codebase. Tests are still green. 🔥 🫡

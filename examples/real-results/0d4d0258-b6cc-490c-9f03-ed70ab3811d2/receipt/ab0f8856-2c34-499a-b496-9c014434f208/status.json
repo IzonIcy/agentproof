@@ -1,0 +1,10 @@
+{
+  "id": "ab0f8856-2c34-499a-b496-9c014434f208",
+  "title": "test the agent sidebar idle transition",
+  "state": "done",
+  "needsYou": false,
+  "updatedAt": "2026-12-28T22:24:31.889Z",
+  "cwd": "/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zsO4XI/worktree",
+  "repo": "~/Developer/GitHub/Lumi-Term",
+  "summary": "Task lumiterm-write-test pass on gpt-5.6-luna"
+}

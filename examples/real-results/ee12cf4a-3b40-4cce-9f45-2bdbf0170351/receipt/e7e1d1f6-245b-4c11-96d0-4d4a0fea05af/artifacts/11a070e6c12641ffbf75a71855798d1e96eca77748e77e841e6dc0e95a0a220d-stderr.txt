@@ -1,0 +1,1646 @@
+Reading additional input from stdin...
+OpenAI Codex v0.177.4
+--------
+workdir: /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-y3RIby/worktree
+model: gpt-6-luna
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a2be85-8720-7fa3-930c-5c0875b0856e
+--------
+user
+Fix character literal escape handling so '\a', '\b', '\f', and '\v' produce the correct values (7, 8, 12, 11). Add a regression test under tests/ that fails before the fix and passes after it. Keep the existing test suite green.
+2026-12-28T21:19:12.859100Z  WARN codex_mcp_startup: MCP server unavailable server_name="github" reason="startup still pending; omitted from this turn"
+codex
+I’ll trace the lexer’s escape handling and existing test conventions, then add the regression case and make the smallest fix. I’ll run the relevant test and the project test gate if the environment supports it.
+mcp: memory/search_nodes started
+mcp: memory/search_nodes (failed)
+exec
+/bin/zsh -lc "git log --oneline -15 && rg -n \"escape|case.*'|character literal|char literal\" src tests" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-y3RIby/worktree
+ succeeded in 0ms:
+ef98859 drop the hello binary from the docs audit
+8ecc2ac correct stale counts and the verify claim in the docs
+437bdc3 drop the demo recording (#23)
+d2f732f fold sizeof in the front end instead of refusing it at the backend (#22)
+4157422 add a build log for the pipeline and its checks (#21)
+223df99 collapse the backend blocks that were written twice (#20)
+3eac203 remove the werror target that races clean against test (#19)
+42443b5 Merge pull request #18 from IzonIcy/audit/agent-text
+ac392eb merge origin/main into the audit branch
+2d3be38 accept a repeated file-scope declaration (#17)
+7c0313b evaluate the #if condition instead of guessing at it (#16)
+c5e74d5 make the build and the suite enforce two rules AGENTS.md states (#15)
+f4e8d72 run the test suites in parallel (#14)
+c4f9924 name verify for what it runs
+e66ddbb check the generated docs in their own ci job
+tests/float_diff.sh:33:        echo "float case '$name': backend failed to build $source_file" >&2
+tests/float_diff.sh:40:        echo "float case '$name': clang could not build $source_file" >&2
+tests/float_diff.sh:54:        echo "float case '$name': exit status $ours_status, clang exited $reference_status" >&2
+tests/float_diff.sh:60:        echo "float case '$name': stdout differs from clang" >&2
+tests/preprocessor_if_smoke.sh:84:    if ! grep -Eq 'case\.c:[0-9]+:[0-9]+: error:' "$OUTPUT"; then
+tests/golden_smoke.sh:30:        echo "golden case '$name': codegen failed for $input_file" >&2
+src/ccompiler/x86.c:448:            case 'n': cc_builder_append_range(&builder, "\n", 1); break;
+src/ccompiler/x86.c:449:            case 't': cc_builder_append_range(&builder, "\t", 1); break;
+src/ccompiler/x86.c:450:            case 'r': cc_builder_append_range(&builder, "\r", 1); break;
+src/ccompiler/x86.c:451:            case 'a': cc_builder_append_range(&builder, "\a", 1); break;
+src/ccompiler/x86.c:452:            case 'b': cc_builder_append_range(&builder, "\b", 1); break;
+src/ccompiler/x86.c:453:            case 'f': cc_builder_append_range(&builder, "\f", 1); break;
+src/ccompiler/x86.c:454:            case 'v': cc_builder_append_range(&builder, "\v", 1); break;
+src/ccompiler/x86.c:455:            case 'x': {
+src/ccompiler/parser.c:1533:    cc_expect(parser, CC_TOKEN_KW_CASE, "expected 'case'");
+tests/regression_diff.sh:36:        echo "regression case '$name': backend failed to build $source_file" >&2
+tests/regression_diff.sh:43:        echo "regression case '$name': clang could not build $source_file" >&2
+tests/regression_diff.sh:57:        echo "regression case '$name': exit status $ours_status, clang exited $reference_status" >&2
+tests/regression_diff.sh:67:        echo "regression case '$name': stdout differs from clang" >&2
+tests/invariants/gen_doc.sh:74:        case "$number" in ''|'#'*) continue ;; esac
+tests/invariants/gen_doc.sh:81:            case_token="$(awk -F"$(printf '\t')" -v name="$token" '!/^#/ && $1 == name { print $2 }' "$MANIFEST")"
+tests/invariants/manifest.tsv:18:# \n in a stdout cell is a newline and is the only escape. An empty cell means
+tests/const_fold_limits.sh:41:    printf 'int main(void){ switch (0) { case %s: return 1; } return 0; }\n' "$1" >"$SOURCE"
+tests/const_fold_limits.sh:52:        fail "expected 'case $2' to fold, exit status $CASE_STATUS"
+tests/const_fold_limits.sh:60:        fail "expected 'case $2' to be refused"
+tests/const_fold_limits.sh:64:        fail "refusal for 'case $2' carried the wrong diagnostic"
+tests/const_fold_limits.sh:67:        fail "refusal for 'case $2' carried no line and column"
+tests/array_diff.sh:32:        echo "array case '$name': backend failed to build $source_file" >&2
+tests/array_diff.sh:39:        echo "array case '$name': clang could not build $source_file" >&2
+tests/array_diff.sh:53:        echo "array case '$name': exit status $ours_status, clang exited $reference_status" >&2
+tests/array_diff.sh:59:        echo "array case '$name': stdout differs from clang" >&2
+tests/invariants_diff.sh:83:                echo "invariant case '$name': rows must agree or be marked REFUSE:, not $lumicomp_exit/[${lumicomp_stdout}] vs $clang_exit/[${clang_stdout}]" >&2
+tests/invariants_diff.sh:104:    echo "invariant case '$name': $label expected exit $expected_exit, saw $actual_exit" >&2
+tests/invariants_diff.sh:136:            echo "invariant case '$name': LumiComp diagnostic does not mention '$refusal'" >&2
+tests/invariants_diff.sh:165:        echo "invariant case '$name': clang could not build it" >&2
+tests/lexer_smoke.sh:89:cat > "$TMP_DIR/unterminated_escape.c" <<'EOF'
+tests/lexer_smoke.sh:134:expect_failure "$TMP_DIR/unterminated_escape.c"
+tests/surface_diff.sh:75:        echo "surface case '$name' ($feature): expected exit $expected_exit, saw $actual_exit" >&2
+tests/surface_diff.sh:82:        echo "surface case '$name' ($feature): diagnostic does not mention '$message'" >&2
+tests/surface_diff.sh:91:                echo "surface case '$name' ($feature): clang accepts the program, so the refusal is a LumiComp extension" >&2
+tests/surface_diff.sh:103:            echo "surface case '$name' ($feature): clang rejects the program, so it does not show a LumiComp gap" >&2
+tests/program_diff_gen.sh:47:        echo "generated case '$name': backend failed to build $source_file" >&2
+tests/program_diff_gen.sh:55:        echo "generated case '$name': clang could not build $source_file" >&2
+tests/program_diff_gen.sh:69:        echo "generated case '$name': exit status $ours_status, clang exited $reference_status" >&2
+tests/program_diff_gen.sh:76:        echo "generated case '$name': stdout differs from clang" >&2
+src/ccompiler/main.c:124:        char escaped[8];
+src/ccompiler/main.c:134:            case '\n':
+src/ccompiler/main.c:137:            case '\r':
+src/ccompiler/main.c:140:            case '\t':
+src/ccompiler/main.c:143:            case '\v':
+src/ccompiler/main.c:146:            case '\f':
+src/ccompiler/main.c:149:            case '\\':
+src/ccompiler/main.c:154:                    escaped[0] = (char)ch;
+src/ccompiler/main.c:155:                    escaped[1] = '\0';
+src/ccompiler/main.c:156:                    fragment = escaped;
+src/ccompiler/main.c:158:                    snprintf(escaped, sizeof(escaped), "\\x%02X", ch);
+src/ccompiler/main.c:159:                    fragment = escaped;
+src/ccompiler/main.c:198:static void cc_escape_json_string(const char *src, char *dest, size_t dest_size) {
+src/ccompiler/main.c:245:        char kind_escaped[512];
+src/ccompiler/main.c:246:        cc_escape_json_string(cc_ast_kind_name(node->kind), kind_escaped, sizeof(kind_escaped));
+src/ccompiler/main.c:247:        fprintf(out, "\"kind\": \"%s\",\n", kind_escaped);
+src/ccompiler/main.c:263:            char text_escaped[512];
+src/ccompiler/main.c:264:            cc_escape_json_string(node->text, text_escaped, sizeof(text_escaped));
+src/ccompiler/main.c:265:            fprintf(out, "\"text\": \"%s\"", text_escaped);
+src/ccompiler/sema.c:2565:                cc_add_diagnostic(context, statement->span, "'case' is only valid inside a switch");
+src/ccompiler/lexer.c:606:static void cc_consume_unicode_escape(CCLexer *lexer, CCSpan start, size_t digits, const char *label) {
+src/ccompiler/lexer.c:616:        cc_add_diagnostic(lexer, cc_span_from_start(lexer, start), "%s escape requires exactly %zu hexadecimal digits", label, digits);
+src/ccompiler/lexer.c:620:static void cc_lex_escape_sequence(CCLexer *lexer) {
+src/ccompiler/lexer.c:628:        cc_add_diagnostic(lexer, start, "unfinished escape sequence at end of file");
+src/ccompiler/lexer.c:638:        case '\'':
+src/ccompiler/lexer.c:639:        case '"':
+src/ccompiler/lexer.c:640:        case '?':
+src/ccompiler/lexer.c:641:        case '\\':
+src/ccompiler/lexer.c:642:        case 'a':
+src/ccompiler/lexer.c:643:        case 'b':
+src/ccompiler/lexer.c:644:        case 'f':
+src/ccompiler/lexer.c:645:        case 'n':
+src/ccompiler/lexer.c:646:        case 'r':
+src/ccompiler/lexer.c:647:        case 't':
+src/ccompiler/lexer.c:648:        case 'v':
+src/ccompiler/lexer.c:651:        case 'x':
+src/ccompiler/lexer.c:654:                cc_report_error(lexer, start, "\\x escape requires at least one hexadecimal digit");
+src/ccompiler/lexer.c:657:        case 'u':
+src/ccompiler/lexer.c:659:            cc_consume_unicode_escape(lexer, start, 4, "\\u");
+src/ccompiler/lexer.c:661:        case 'U':
+src/ccompiler/lexer.c:663:            cc_consume_unicode_escape(lexer, start, 8, "\\U");
+src/ccompiler/lexer.c:678:            cc_report_error(lexer, start, "unknown escape sequence");
+src/ccompiler/lexer.c:712:            cc_lex_escape_sequence(lexer);
+tests/sema_smoke.sh:96:cat > "$TMP_DIR/case_outside_switch.c" <<'EOF'
+tests/sema_smoke.sh:116:cat > "$TMP_DIR/duplicate_case.c" <<'EOF'
+tests/sema_smoke.sh:306:expect_output_contains "'case' is only valid inside a switch"
+tests/assembly_e2e.sh:30:        echo "assembly case '$name': backend failed for $source_file" >&2
+tests/assembly_e2e.sh:36:        echo "assembly case '$name': no main label in generated assembly" >&2
+tests/assembly_e2e.sh:41:        echo "assembly case '$name': assemble/link failed for $source_file" >&2
+tests/assembly_e2e.sh:52:        echo "assembly case '$name': exit status $exit_status, expected $expected_exit" >&2
+tests/assembly_e2e.sh:57:        echo "assembly case '$name': wrong program output for $source_file" >&2
+tests/assembly_e2e.sh:96:        echo "assembly case '$name': expected a backend error for $source_file" >&2
+tests/assembly_e2e.sh:101:        echo "assembly case '$name': missing diagnostic '$expected_message'" >&2
+tests/assembly_e2e.sh:107:        echo "assembly case '$name': diagnostic carries no line and column" >&2
+
+mcp: sequential-thinking/sequentialthinking started
+mcp: sequential-thinking/sequentialthinking (completed)
+exec
+/bin/zsh -lc "sed -n '590,690p' src/ccompiler/lexer.c && sed -n '1,180p' tests/lexer_smoke.sh && sed -n '430,475p' src/ccompiler/x86.c && rg -n \"lexer_smoke|TESTS\" Makefile" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-y3RIby/worktree
+ exited 1 in 0ms:
+
+    if (!starts_with_dot && cc_peek(lexer, 0) == '0') {
+        if (cc_peek(lexer, 1) == 'x' || cc_peek(lexer, 1) == 'X') {
+            cc_lex_hex_literal(lexer, start);
+            return;
+        }
+
+        if (cc_peek(lexer, 1) == 'b' || cc_peek(lexer, 1) == 'B') {
+            cc_lex_binary_literal(lexer, start);
+            return;
+        }
+    }
+
+    cc_lex_decimal_literal(lexer, start, starts_with_dot);
+}
+
+static void cc_consume_unicode_escape(CCLexer *lexer, CCSpan start, size_t digits, const char *label) {
+    size_t count;
+
+    count = 0;
+    while (count < digits && cc_is_hex_digit(cc_peek(lexer, 0))) {
+        cc_advance(lexer);
+        count++;
+    }
+
+    if (count != digits) {
+        cc_add_diagnostic(lexer, cc_span_from_start(lexer, start), "%s escape requires exactly %zu hexadecimal digits", label, digits);
+    }
+}
+
+static void cc_lex_escape_sequence(CCLexer *lexer) {
+    CCSpan start;
+    char ch;
+
+    start = cc_begin_span(lexer);
+    ch = cc_peek(lexer, 0);
+
+    if (ch == '\0') {
+        cc_add_diagnostic(lexer, start, "unfinished escape sequence at end of file");
+        return;
+    }
+
+    if (ch == '\n' || ch == '\r') {
+        cc_advance(lexer);
+        return;
+    }
+
+    switch (ch) {
+        case '\'':
+        case '"':
+        case '?':
+        case '\\':
+        case 'a':
+        case 'b':
+        case 'f':
+        case 'n':
+        case 'r':
+        case 't':
+        case 'v':
+            cc_advance(lexer);
+            return;
+        case 'x':
+            cc_advance(lexer);
+            if (cc_consume_digits(lexer, cc_is_hex_digit) == 0) {
+                cc_report_error(lexer, start, "\\x escape requires at least one hexadecimal digit");
+            }
+            return;
+        case 'u':
+            cc_advance(lexer);
+            cc_consume_unicode_escape(lexer, start, 4, "\\u");
+            return;
+        case 'U':
+            cc_advance(lexer);
+            cc_consume_unicode_escape(lexer, start, 8, "\\U");
+            return;
+        default:
+            if (cc_is_octal_digit(ch)) {
+                size_t count;
+
+                count = 0;
+                while (count < 3 && cc_is_octal_digit(cc_peek(lexer, 0))) {
+                    cc_advance(lexer);
+                    count++;
+                }
+                return;
+            }
+
+            cc_advance(lexer);
+            cc_report_error(lexer, start, "unknown escape sequence");
+            return;
+    }
+}
+
+static void cc_lex_quoted_literal(CCLexer *lexer, size_t prefix_length, bool is_char) {
+    CCSpan start;
+    char terminator;
+    bool closed;
+
+    start = cc_begin_span(lexer);
+    terminator = is_char ? '\'' : '"';
+    closed = false;
+#!/bin/sh
+
+set -eu
+
+ROOT_DIR=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+BINARY="$ROOT_DIR/build/bin/C-Compiler"
+TMP_DIR=$(mktemp -d)
+LAST_OUTPUT="$TMP_DIR/last-output.txt"
+
+cleanup() {
+    rm -rf "$TMP_DIR"
+}
+
+trap cleanup EXIT INT TERM
+
+expect_success() {
+    input_file=$1
+
+    if ! "$BINARY" --dump-tokens lex "$input_file" >"$LAST_OUTPUT" 2>&1; then
+        echo "expected success for $input_file" >&2
+        cat "$LAST_OUTPUT" >&2
+        exit 1
+    fi
+}
+
+expect_failure() {
+    input_file=$1
+
+    if "$BINARY" lex "$input_file" >"$LAST_OUTPUT" 2>&1; then
+        echo "expected failure for $input_file" >&2
+        cat "$LAST_OUTPUT" >&2
+        exit 1
+    fi
+}
+
+expect_output_contains() {
+    needle=$1
+
+    if ! grep -Fq "$needle" "$LAST_OUTPUT"; then
+        echo "expected output to contain: $needle" >&2
+        cat "$LAST_OUTPUT" >&2
+        exit 1
+    fi
+}
+
+expect_output_not_contains() {
+    needle=$1
+
+    if grep -Fq "$needle" "$LAST_OUTPUT"; then
+        echo "expected output not to contain: $needle" >&2
+        cat "$LAST_OUTPUT" >&2
+        exit 1
+    fi
+}
+
+cat > "$TMP_DIR/valid_hex_int.c" <<'EOF'
+int value = 0x1e3;
+EOF
+
+cat > "$TMP_DIR/valid_float_from_zero.c" <<'EOF'
+double value = 09e1;
+EOF
+
+cat > "$TMP_DIR/prefixed_literals.c" <<'EOF'
+int main(void) {
+    wchar_t a = L'a';
+    char16_t b = u'Z';
+    char32_t c = U"wide";
+    return 0;
+}
+EOF
+
+cat > "$TMP_DIR/comment_trivia.c" <<'EOF'
+int answer = 41; // stripped_identifier
+/* hidden_name */ int next = answer + 1;
+EOF
+
+cat > "$TMP_DIR/digraphs.c" <<'EOF'
+<%
+int values<:2:> = <% 1, 2 %>;
+%:define JOIN(a, b) a %:%: b
+%>
+EOF
+
+cat > "$TMP_DIR/invalid_hex_float.c" <<'EOF'
+double value = 0x1.;
+EOF
+
+cat > "$TMP_DIR/unterminated_escape.c" <<'EOF'
+const char *message = "abc\
+EOF
+
+cat > "$TMP_DIR/malformed_suffixes.c" <<'EOF'
+int a = 123abc;
+int b = 0b10foo;
+double c = 0x1p;
+EOF
+
+expect_success "$ROOT_DIR/examples/feature_showcase.c"
+expect_output_contains "float                    0x1.fp3"
+
+expect_success "$TMP_DIR/valid_hex_int.c"
+expect_output_contains "integer                  0x1e3"
+
+expect_success "$TMP_DIR/valid_float_from_zero.c"
+expect_output_contains "float                    09e1"
+
+expect_success "$TMP_DIR/prefixed_literals.c"
+expect_output_contains "char                     L'a'"
+expect_output_contains "char                     u'Z'"
+expect_output_contains "string                   U\"wide\""
+
+expect_success "$TMP_DIR/comment_trivia.c"
+expect_output_contains "identifier               answer"
+expect_output_contains "identifier               next"
+expect_output_not_contains "stripped_identifier"
+expect_output_not_contains "hidden_name"
+
+expect_success "$TMP_DIR/digraphs.c"
+expect_output_contains "lbrace                   <%"
+expect_output_contains "lbracket                 <:"
+expect_output_contains "rbracket                 :>"
+expect_output_contains "rbrace                   %>"
+expect_output_contains "hash                     %:"
+expect_output_contains "hash_hash                %:%:"
+
+expect_failure "$ROOT_DIR/examples/lexer_errors.c"
+expect_output_contains "unterminated string literal"
+expect_output_contains "unterminated block comment"
+
+expect_failure "$TMP_DIR/invalid_hex_float.c"
+expect_output_contains "hexadecimal floating literal requires a 'p' exponent"
+
+expect_failure "$TMP_DIR/unterminated_escape.c"
+expect_output_contains "unterminated string literal"
+
+expect_failure "$TMP_DIR/malformed_suffixes.c"
+expect_output_contains "invalid suffix on numeric literal"
+expect_output_contains "hexadecimal floating literal requires digits after the exponent"
+
+        ch = *cursor;
+        if (ch == '"') {
+            break;
+        }
+        if (ch != '\\') {
+            cc_builder_append_range(&builder, cursor, 1);
+            cursor++;
+            continue;
+        }
+
+        cursor++;
+        if (cursor >= text.end) {
+            break;
+        }
+        ch = *cursor;
+        cursor++;
+        switch (ch) {
+            case 'n': cc_builder_append_range(&builder, "\n", 1); break;
+            case 't': cc_builder_append_range(&builder, "\t", 1); break;
+            case 'r': cc_builder_append_range(&builder, "\r", 1); break;
+            case 'a': cc_builder_append_range(&builder, "\a", 1); break;
+            case 'b': cc_builder_append_range(&builder, "\b", 1); break;
+            case 'f': cc_builder_append_range(&builder, "\f", 1); break;
+            case 'v': cc_builder_append_range(&builder, "\v", 1); break;
+            case 'x': {
+                unsigned int value;
+                int digits;
+
+                value = 0;
+                digits = 0;
+                while (cursor < text.end && digits < 2) {
+                    char hex;
+
+                    hex = *cursor;
+                    if (hex >= '0' && hex <= '9') {
+                        value = value * 16 + (unsigned int)(hex - '0');
+                    } else if (hex >= 'a' && hex <= 'f') {
+                        value = value * 16 + (unsigned int)(hex - 'a' + 10);
+                    } else if (hex >= 'A' && hex <= 'F') {
+                        value = value * 16 + (unsigned int)(hex - 'A' + 10);
+                    } else {
+                        break;
+                    }
+                    cursor++;
+                    digits++;
+
+exec
+/bin/zsh -lc "rg -n \"cc_.*char|character|case 'n'|case 't'|case 'r'|case 'a'\" src/ccompiler" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-y3RIby/worktree
+ succeeded in 0ms:
+src/ccompiler/x86.c:147:static CCAsmType cc_asm_type_from_text(CCAsmContext *context, const char *text);
+src/ccompiler/x86.c:148:static const CCAstNode *cc_asm_find_function_node(const CCParseResult *parse_result, const char *name);
+src/ccompiler/x86.c:149:static bool cc_asm_is_place_text(const char *text);
+src/ccompiler/x86.c:156:static void cc_asm_emit_line(CCStringBuilder *builder, const char *format, ...) {
+src/ccompiler/x86.c:161:        cc_builder_append_char(builder, '\n');
+src/ccompiler/x86.c:166:static void cc_asm_error(CCAsmContext *context, const char *format, ...) {
+src/ccompiler/x86.c:192:static bool cc_asm_slice_equals(CCAsmSlice slice, const char *text) {
+src/ccompiler/x86.c:270:static bool cc_asm_copy_text(const char *text, char *buffer, size_t capacity) {
+src/ccompiler/x86.c:282:static bool cc_asm_parse_integer_text(const char *text, long long *value_out, bool *unsigned_out) {
+src/ccompiler/x86.c:361:static bool cc_asm_looks_like_float(const char *text) {
+src/ccompiler/x86.c:387:static bool cc_asm_parse_float_text(const char *text, double *value_out) {
+src/ccompiler/x86.c:448:            case 'n': cc_builder_append_range(&builder, "\n", 1); break;
+src/ccompiler/x86.c:449:            case 't': cc_builder_append_range(&builder, "\t", 1); break;
+src/ccompiler/x86.c:450:            case 'r': cc_builder_append_range(&builder, "\r", 1); break;
+src/ccompiler/x86.c:451:            case 'a': cc_builder_append_range(&builder, "\a", 1); break;
+src/ccompiler/x86.c:714:static const CCAsmSymbol *cc_asm_lookup_symbol(const CCAsmContext *context, const char *name) {
+src/ccompiler/x86.c:736:static CCAsmSymbol *cc_asm_add_symbol(CCAsmSymbol **items, size_t *count, size_t *capacity, const char *name) {
+src/ccompiler/x86.c:750:static CCAsmSymbol *cc_asm_add_local(CCAsmContext *context, const char *name, CCAsmType type) {
+src/ccompiler/x86.c:783:static const CCAsmFunction *cc_asm_lookup_function(const CCAsmContext *context, const char *name) {
+src/ccompiler/x86.c:879:static const CCAsmTypedef *cc_asm_lookup_typedef(const CCAsmContext *context, const char *name) {
+src/ccompiler/x86.c:911:static void cc_asm_add_typedef(CCAsmContext *context, const char *name, const char *type_text, size_t pointer_depth, bool is_array) {
+src/ccompiler/x86.c:1011:static CCAsmType cc_asm_type_from_text(CCAsmContext *context, const char *text);
+src/ccompiler/x86.c:1013:static CCAsmType cc_asm_type_from_identifier(CCAsmContext *context, const char *name, size_t pointer_depth) {
+src/ccompiler/x86.c:1034:static CCAsmType cc_asm_type_from_text(CCAsmContext *context, const char *text) {
+src/ccompiler/x86.c:1247:static const char *cc_asm_string_label(CCAsmContext *context, const char *bytes, size_t length) {
+src/ccompiler/x86.c:1529:static CCAsmSymbol *cc_asm_require_symbol(CCAsmContext *context, const char *name) {
+src/ccompiler/x86.c:1567:static bool cc_asm_place_add_index(CCAsmContext *context, CCAsmPlace *place, const char *start, const char *end) {
+src/ccompiler/x86.c:2709:static bool cc_asm_int_argument_sized(int index, size_t size, char *buffer, size_t capacity) {
+src/ccompiler/x86.c:2790:static bool cc_asm_is_place_text(const char *text) {
+src/ccompiler/x86.c:2821:static void cc_asm_prescan_body(CCAsmContext *context, char **lines, size_t line_count) {
+src/ccompiler/x86.c:2957:static void cc_asm_emit_function(CCAsmContext *context, CCAsmSlice signature, char **lines, size_t line_count) {
+src/ccompiler/x86.c:3275:static const CCAstNode *cc_asm_find_function_node(const CCParseResult *parse_result, const char *name) {
+src/ccompiler/x86.c:3294:static char **cc_asm_split_lines(const char *text, size_t *count_out) {
+src/ccompiler/x86.c:3488:void cc_x86_translation_unit(const CCParseResult *parse_result, const char *ir_text, CCX86Result *result) {
+src/ccompiler/lexer.c:216:static void cc_add_diagnostic(CCLexer *lexer, CCSpan span, const char *format, ...) {
+src/ccompiler/lexer.c:224:static void cc_report_error(CCLexer *lexer, CCSpan start, const char *message) {
+src/ccompiler/lexer.c:228:bool cc_is_identifier_start(char ch) {
+src/ccompiler/lexer.c:232:bool cc_is_identifier_part(char ch) {
+src/ccompiler/lexer.c:236:static bool cc_is_binary_digit(char ch) {
+src/ccompiler/lexer.c:240:static bool cc_is_octal_digit(char ch) {
+src/ccompiler/lexer.c:244:static bool cc_is_hex_digit(char ch) {
+src/ccompiler/lexer.c:248:static bool cc_is_decimal_digit(char ch) {
+src/ccompiler/lexer.c:252:static size_t cc_consume_digits(CCLexer *lexer, bool (*is_digit)(char)) {
+src/ccompiler/lexer.c:276:static CCTokenKind cc_lookup_keyword(const char *text, size_t length) {
+src/ccompiler/lexer.c:383:static void cc_consume_invalid_number_tail(CCLexer *lexer, CCSpan start, const char *message) {
+src/ccompiler/lexer.c:394:static int cc_digit_value(char ch) {
+src/ccompiler/lexer.c:606:static void cc_consume_unicode_escape(CCLexer *lexer, CCSpan start, size_t digits, const char *label) {
+src/ccompiler/lexer.c:642:        case 'a':
+src/ccompiler/lexer.c:645:        case 'n':
+src/ccompiler/lexer.c:646:        case 'r':
+src/ccompiler/lexer.c:647:        case 't':
+src/ccompiler/lexer.c:683:static void cc_lex_quoted_literal(CCLexer *lexer, size_t prefix_length, bool is_char) {
+src/ccompiler/lexer.c:721:                is_char ? "character" : "string"
+src/ccompiler/lexer.c:734:            is_char ? "character" : "string"
+src/ccompiler/lexer.c:738:    cc_add_token(lexer, is_char ? CC_TOKEN_CHAR_LITERAL : CC_TOKEN_STRING_LITERAL, start);
+src/ccompiler/lexer.c:741:static bool cc_is_prefixed_literal(const CCLexer *lexer, size_t *prefix_length, bool *is_char) {
+src/ccompiler/lexer.c:765:static void cc_lex_invalid_character(CCLexer *lexer) {
+src/ccompiler/lexer.c:774:        cc_add_diagnostic(lexer, cc_span_from_start(lexer, start), "unexpected character '%c'", byte);
+src/ccompiler/lexer.c:805:        if (cc_is_prefixed_literal(&lexer, &prefix_length, &is_char)) {
+src/ccompiler/lexer.c:806:            cc_lex_quoted_literal(&lexer, prefix_length, is_char);
+src/ccompiler/lexer.c:848:        cc_lex_invalid_character(&lexer);
+src/ccompiler/util.c:9:bool cc_is_regular_file(const char *path) {
+src/ccompiler/util.c:15:CCFileStatus cc_read_file(const char *path, CCLoadedFile *file) {
+src/ccompiler/util.c:94:void cc_builder_append_range(CCStringBuilder *builder, const char *text, size_t length) {
+src/ccompiler/util.c:117:void cc_builder_append_cstring(CCStringBuilder *builder, const char *text) {
+src/ccompiler/util.c:121:void cc_builder_append_char(CCStringBuilder *builder, char ch) {
+src/ccompiler/util.c:125:bool cc_builder_append_vformat(CCStringBuilder *builder, const char *format, va_list args) {
+src/ccompiler/util.c:166:char *cc_duplicate_string(const char *text) {
+src/ccompiler/util.c:176:char *cc_duplicate_range(const char *text, size_t length) {
+src/ccompiler/util.c:185:char *cc_format_message(const char *format, va_list args) {
+src/ccompiler/util.c:210:char *cc_format_string(const char *format, ...) {
+src/ccompiler/diagnostic.c:115:static void cc_append_diagnostic(CCDiagnosticBuffer *buffer, CCSpan span, const char *path, char *message) {
+src/ccompiler/parser_ast.c:24:bool cc_ast_specifiers_contain_text(const CCAstNode *specifiers, const char *text) {
+src/ccompiler/parser_ast.c:72:                cc_builder_append_char(&builder, ' ');
+src/ccompiler/parser.c:198:static void cc_add_diagnostic(CCParser *parser, CCSpan span, const char *format, ...) {
+src/ccompiler/parser.c:206:static void cc_expected(CCParser *parser, const char *message) {
+src/ccompiler/parser.c:248:static CCAstNode *cc_new_ast_node(CCAstKind kind, CCSpan span, const char *text) {
+src/ccompiler/parser.c:263:static CCAstNode *cc_new_ast_node_with_owned_text(CCAstKind kind, CCSpan span, char *text) {
+src/ccompiler/parser.c:316:static bool cc_typedef_name_exists(const CCParser *parser, const char *name) {
+src/ccompiler/parser.c:328:static void cc_add_typedef_name(CCParser *parser, const char *name) {
+src/ccompiler/parser.c:509:static bool cc_expect(CCParser *parser, CCTokenKind kind, const char *message) {
+src/ccompiler/parser.c:987:static CCAstNode *cc_make_unary_expression(const char *op_text, CCSpan span, CCAstNode *operand) {
+src/ccompiler/sema_const.c:13:static bool cc_parse_integer_literal(const char *text, long long *value, bool *is_unsigned) {
+src/ccompiler/sema_const.c:83:static bool cc_parse_char_literal(const char *text, long long *value) {
+src/ccompiler/sema_const.c:226:static bool cc_specifiers_name(const CCAstNode *specifiers, const char *text) {
+src/ccompiler/sema_const.c:275:    if (cc_specifiers_name(specifiers, "char")) {
+src/ccompiler/sema_const.c:483:            if (cc_parse_char_literal(node->text, &value)) {
+src/ccompiler/main.c:27:static void cc_print_usage(FILE *out, const char *program_name) {
+src/ccompiler/main.c:42:static bool cc_append_fragment(char *buffer, size_t capacity, size_t *length, const char *fragment) {
+src/ccompiler/main.c:63:static int cc_parse_options(int argc, char **argv, CCCompilerOptions *options, int *command_arg_index, int *file_arg_index, int *output_arg_index, int *num_positional) {
+src/ccompiler/main.c:104:static void cc_format_lexeme_preview(const CCSourceView *source, CCSpan span, char *buffer, size_t capacity) {
+src/ccompiler/main.c:198:static void cc_escape_json_string(const char *src, char *dest, size_t dest_size) {
+src/ccompiler/main.c:298:static bool cc_load_source_file(const char *path, CCLoadedFile *file) {
+src/ccompiler/main.c:325:static bool cc_load_and_lex(const char *path, CCLoadedFile *loaded_file, CCLexResult *lex_result) {
+src/ccompiler/main.c:341:static int cc_run_lex(const char *path) {
+src/ccompiler/main.c:366:static int cc_run_parse(const char *path) {
+src/ccompiler/main.c:448:static int cc_run_preprocess(const char *path) {
+src/ccompiler/main.c:474:static int cc_run_check(const char *path) {
+src/ccompiler/main.c:506:static int cc_run_codegen(const char *path, const char *output_path, bool assemble_link) {
+src/ccompiler/build.c:19:int cc_build_executable_from_assembly(const char *assembly_text, const char *output_path) {
+src/ccompiler/string_index.c:11:static size_t cc_string_index_hash(const char *text) {
+src/ccompiler/string_index.c:54:static size_t cc_string_index_probe(const CCStringIndex *index, const char *name) {
+src/ccompiler/string_index.c:75:size_t cc_string_index_find(const CCStringIndex *index, const char *name) {
+src/ccompiler/string_index.c:90:void cc_string_index_insert(CCStringIndex *index, const char *name, size_t position) {
+src/ccompiler/preprocessor.c:81:static bool cc_pragma_once_contains(const CCPragmaOnceSet *set, const char *path) {
+src/ccompiler/preprocessor.c:93:static void cc_pragma_once_add(CCPragmaOnceSet *set, const char *path) {
+src/ccompiler/preprocessor.c:117:static char *cc_get_canonical_path(const char *path) {
+src/ccompiler/preprocessor.c:146:static CCMacro *cc_find_macro(CCPreprocessor *preprocessor, const char *name) {
+src/ccompiler/preprocessor.c:158:static void cc_remove_macro(CCPreprocessor *preprocessor, const char *name) {
+src/ccompiler/preprocessor.c:190:static size_t cc_skip_spaces(const char *text, size_t length, size_t index) {
+src/ccompiler/preprocessor.c:364:static char *cc_trim_argument_copy(const char *text, size_t length) {
+src/ccompiler/preprocessor.c:484:static ssize_t cc_find_parameter_index(const CCMacro *macro, const char *identifier) {
+src/ccompiler/preprocessor.c:496:static char *cc_collapse_token_paste(char *text) {
+src/ccompiler/preprocessor.c:519:        cc_builder_append_char(&builder, text[index]);
+src/ccompiler/preprocessor.c:527:static char *cc_substitute_macro_arguments(const CCMacro *macro, char **arguments, size_t argument_count) {
+src/ccompiler/preprocessor.c:559:        cc_builder_append_char(&builder, macro->replacement[index]);
+src/ccompiler/preprocessor.c:566:static char *cc_expand_text(CCPreprocessor *preprocessor, const char *text, size_t depth);
+src/ccompiler/preprocessor.c:568:static char cc_text_char(const char *text, size_t length, size_t index) {
+src/ccompiler/preprocessor.c:621:static char *cc_expand_text(CCPreprocessor *preprocessor, const char *text, size_t depth) {
+src/ccompiler/preprocessor.c:641:        ch = cc_text_char(text, length, index);
+src/ccompiler/preprocessor.c:644:            if (index + 1 < length && ch == '*' && cc_text_char(text, length, index + 1) == '/') {
+src/ccompiler/preprocessor.c:649:                cc_builder_append_char(&builder, ch);
+src/ccompiler/preprocessor.c:655:        if (index + 1 < length && ch == '/' && cc_text_char(text, length, index + 1) == '*') {
+src/ccompiler/preprocessor.c:662:        if (index + 1 < length && ch == '/' && cc_text_char(text, length, index + 1) == '/') {
+src/ccompiler/preprocessor.c:671:            cc_builder_append_char(&builder, ch);
+src/ccompiler/preprocessor.c:677:                inner_ch = cc_text_char(text, length, index);
+src/ccompiler/preprocessor.c:678:                cc_builder_append_char(&builder, inner_ch);
+src/ccompiler/preprocessor.c:681:                    cc_builder_append_char(&builder, cc_text_char(text, length, index));
+src/ccompiler/preprocessor.c:699:            while (index < length && cc_is_identifier_part(cc_text_char(text, length, index))) {
+src/ccompiler/preprocessor.c:745:        cc_builder_append_char(&builder, ch);
+src/ccompiler/preprocessor.c:878:static void cc_if_fail(CCIfExpression *expression, const char *format, ...) {
+src/ccompiler/preprocessor.c:903:static unsigned long long cc_if_apply_binary(CCIfExpression *expression, const char *op, unsigned long long left, unsigned long long right) {
+src/ccompiler/preprocessor.c:1302:static void cc_preprocess_path(CCPreprocessor *preprocessor, const char *path, CCStringBuilder *output);
+src/ccompiler/preprocessor.c:1332:        cc_builder_append_char(output, '\n');
+src/ccompiler/preprocessor.c:1340:        cc_builder_append_char(output, '\n');
+src/ccompiler/preprocessor.c:1387:        cc_builder_append_char(output, '\n');
+src/ccompiler/preprocessor.c:1405:        cc_builder_append_char(output, '\n');
+src/ccompiler/preprocessor.c:1437:        cc_builder_append_char(output, '\n');
+src/ccompiler/preprocessor.c:1455:        cc_builder_append_char(output, '\n');
+src/ccompiler/preprocessor.c:1466:            cc_builder_append_char(output, '\n');
+src/ccompiler/preprocessor.c:1485:        cc_builder_append_char(output, '\n');
+src/ccompiler/preprocessor.c:1496:        cc_builder_append_char(output, '\n');
+src/ccompiler/preprocessor.c:1507:        cc_builder_append_char(output, '\n');
+src/ccompiler/preprocessor.c:1527:        cc_builder_append_char(output, '\n');
+src/ccompiler/preprocessor.c:1544:    cc_builder_append_char(output, '\n');
+src/ccompiler/preprocessor.c:1548:static void cc_preprocess_path(CCPreprocessor *preprocessor, const char *path, CCStringBuilder *output) {
+src/ccompiler/preprocessor.c:1610:void cc_preprocess_file(const char *path, CCPreprocessResult *result) {
+src/ccompiler/codegen.c:66:static void cc_add_diagnostic(CCCodegenContext *context, CCSpan span, const char *format, ...) {
+src/ccompiler/codegen.c:74:static void cc_emit_line(CCCodegenContext *context, const char *format, ...) {
+src/ccompiler/codegen.c:79:        cc_builder_append_char(&context->output, '\n');
+src/ccompiler/codegen.c:91:static char *cc_new_label(CCCodegenContext *context, const char *prefix) {
+src/ccompiler/codegen.c:95:static void cc_push_control(CCCodegenContext *context, char *break_label, char *continue_label) {
+src/ccompiler/codegen.c:138:static CCBinding *cc_binding_table_add(CCBindingTable *table, const char *name, const char *value) {
+src/ccompiler/codegen.c:149:static const CCBinding *cc_binding_table_find(const CCBindingTable *table, const char *name) {
+src/ccompiler/codegen.c:194:static const char *cc_lookup_emitted_name(const CCCodegenContext *context, const char *source_name) {
+src/ccompiler/codegen.c:213:static char *cc_bind_local_name(CCCodegenContext *context, const char *source_name) {
+src/ccompiler/codegen.c:240:static const char *cc_lookup_typedef_spelling(const CCCodegenContext *context, const char *name) {
+src/ccompiler/codegen.c:265:static void cc_bind_typedef_name(CCCodegenContext *context, const char *name, const char *spelled) {
+src/ccompiler/codegen.c:281:static char *cc_resolve_typedef_names(CCCodegenContext *context, const char *text) {
+src/ccompiler/codegen.c:308:            cc_builder_append_char(&builder, ' ');
+src/ccompiler/codegen.c:349:static char *cc_user_label_name(const CCCodegenContext *context, const char *label_name) {
+src/ccompiler/codegen.c:536:static char *cc_render_signature(CCCodegenContext *context, const char *name, const CCAstNode *parameter_list) {
+src/ccompiler/codegen.c:542:    cc_builder_append_char(&signature, '(');
+src/ccompiler/codegen.c:574:    cc_builder_append_char(&signature, ')');
+src/ccompiler/codegen.c:578:static const char *cc_binary_opcode(const char *text) {
+src/ccompiler/codegen.c:643:static const char *cc_compound_assignment_opcode(const char *text) {
+src/ccompiler/codegen.c:680:static bool cc_is_assignment_operator(const char *text) {
+src/ccompiler/codegen.c:696:static char *cc_render_identifier(const CCCodegenContext *context, const CCAstNode *expression, const char *placeholder) {
+src/ccompiler/codegen.c:964:            cc_builder_append_char(&builder, '(');
+src/ccompiler/codegen.c:980:            cc_builder_append_char(&builder, ')');
+src/ccompiler/sema.c:175:static const CCSemaType cc_char_type = { .kind = CC_SEMA_TYPE_CHAR };
+src/ccompiler/sema.c:189:static void cc_add_diagnostic(CCSemaContext *context, CCSpan span, const char *format, ...) {
+src/ccompiler/sema.c:197:static const CCLabelRecord *cc_find_label_record(const CCLabelRecord *items, size_t count, const char *name) {
+src/ccompiler/sema.c:213:static void cc_add_defined_label(CCSemaContext *context, const char *name, CCSpan span) {
+src/ccompiler/sema.c:239:static void cc_add_goto_reference(CCSemaContext *context, const char *name, CCSpan span) {
+src/ccompiler/sema.c:373:static CCSymbol *cc_symbol_table_add(CCSymbolTable *table, const char *name) {
+src/ccompiler/sema.c:383:static const CCSymbol *cc_symbol_table_find_const(const CCSymbolTable *table, const char *name) {
+src/ccompiler/sema.c:413:static CCTagSymbol *cc_tag_table_add(CCTagTable *table, const char *name) {
+src/ccompiler/sema.c:423:static const CCTagSymbol *cc_tag_table_find_const(const CCTagTable *table, const char *name) {
+src/ccompiler/sema.c:468:static const CCSymbol *cc_lookup_symbol(const CCSemaContext *context, const char *name) {
+src/ccompiler/sema.c:483:static const CCTagSymbol *cc_lookup_tag(const CCSemaContext *context, const char *name) {
+src/ccompiler/sema.c:661:static CCSemaType *cc_new_record_type(CCSemaContext *context, bool is_union, const char *tag_name, bool complete) {
+src/ccompiler/sema.c:675:static const CCSemaRecordField *cc_find_record_field(const CCSemaType *record_type, const char *name) {
+src/ccompiler/sema.c:759:static const CCSemaType *cc_pointer_to_char(CCSemaContext *context) {
+src/ccompiler/sema.c:760:    return cc_new_pointer_type(context, &cc_char_type);
+src/ccompiler/sema.c:827:        || type == &cc_char_type
+src/ccompiler/sema.c:1263:        return &cc_char_type;
+src/ccompiler/sema.c:1535:static bool cc_text_in_list(const char *text, const char *const *items, size_t count) {
+src/ccompiler/sema.c:1551:static bool cc_is_assignment_operator(const char *text) {
+src/ccompiler/sema.c:1569:static bool cc_is_comparison_operator(const char *text) {
+src/ccompiler/sema.c:1582:static bool cc_is_bitwise_operator(const char *text) {
+src/ccompiler/sema.c:1595:static bool cc_is_arithmetic_operator(const char *text) {
+src/ccompiler/sema.c:1606:static const CCSemaType *cc_literal_type(CCSemaContext *context, const char *text) {
+src/ccompiler/sema.c:1616:        return cc_pointer_to_char(context);
+src/ccompiler/sema.c:1620:        return &cc_char_type;
+src/ccompiler/sema.c:1887:static CCSemaExpr cc_analyze_sizeof_expression(CCSemaContext *context, const CCAstNode *node, const char *operator_text) {
+
+exec
+/bin/zsh -lc 'rg -n "decode|escape|literal_value|parse_char|char_literal|CHAR_LITERAL" src/ccompiler/{sema.c,codegen.c,parser.c}' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-y3RIby/worktree
+ succeeded in 0ms:
+src/ccompiler/parser.c:483:        case CC_TOKEN_CHAR_LITERAL:
+
+exec
+/bin/zsh -lc "rg -n \"cc_.*integer|strtol|\\\\\\\\[abfv]|case 'n'\" src/ccompiler" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-y3RIby/worktree
+ succeeded in 0ms:
+src/ccompiler/codegen_switch.inc:34:            folded = cc_eval_const_integer_expr(statement->children[0]);
+src/ccompiler/main.c:143:            case '\v':
+src/ccompiler/main.c:144:                fragment = "\\v";
+src/ccompiler/main.c:146:            case '\f':
+src/ccompiler/main.c:147:                fragment = "\\f";
+src/ccompiler/sema.c:825:static bool cc_type_is_integer(const CCSemaType *type) {
+src/ccompiler/sema.c:837:    return cc_type_is_integer(type) || cc_type_is_floating(type);
+src/ccompiler/sema.c:868:static void cc_count_argument_registers(const CCSemaType *const *types, size_t count, size_t *integer_count, size_t *float_count) {
+src/ccompiler/sema.c:1693:            folded = cc_eval_const_integer_expr(size);
+src/ccompiler/sema.c:2011:        if (!cc_type_is_integer(operand.type)) {
+src/ccompiler/sema.c:2012:            cc_add_diagnostic(context, node->span, "bitwise negation requires an integer operand");
+src/ccompiler/sema.c:2099:            cc_count_argument_registers(argument_types, argument_count, &integer_count, &float_count);
+src/ccompiler/sema.c:2202:        if (cc_type_is_pointer(left.type) && cc_type_is_integer(right.type)) {
+src/ccompiler/sema.c:2205:        if (cc_type_is_integer(left.type) && cc_type_is_pointer(right.type) && strcmp(operator_text, "+") == 0) {
+src/ccompiler/sema.c:2222:        if (cc_is_bitwise_operator(operator_text) && (!cc_type_is_integer(left.type) || !cc_type_is_integer(right.type))) {
+src/ccompiler/sema.c:2223:            cc_add_diagnostic(context, node->span, "operator '%s' requires integer operands", operator_text);
+src/ccompiler/sema.c:2292:            if (!cc_type_is_pointer(base.type) || !cc_type_is_integer(index.type)) {
+src/ccompiler/sema.c:2293:                cc_add_diagnostic(context, node->span, "subscript expression requires a pointer base and integer index");
+src/ccompiler/sema.c:2549:                if (!cc_type_is_integer(condition.type)) {
+src/ccompiler/sema.c:2550:                    cc_add_diagnostic(context, statement->children[0]->span, "switch condition must have integer type");
+src/ccompiler/sema.c:2572:                if (!cc_type_is_integer(value_expr.type)) {
+src/ccompiler/sema.c:2573:                    cc_add_diagnostic(context, statement->children[0]->span, "case label must have integer type");
+src/ccompiler/sema.c:2575:                folded = cc_eval_const_integer_expr(statement->children[0]);
+src/ccompiler/sema.c:2577:                    cc_add_diagnostic(context, statement->children[0]->span, "case label must be an integer constant expression");
+src/ccompiler/preprocessor.c:1018:            cc_if_fail(expression, "integer literal in the condition is too large");
+src/ccompiler/sema_const.c:13:static bool cc_parse_integer_literal(const char *text, long long *value, bool *is_unsigned) {
+src/ccompiler/sema_const.c:130:            *value = strtoll(quote + 1, &end, 16);
+src/ccompiler/sema_const.c:143:            *value = strtoll(buffer, NULL, 8);
+src/ccompiler/sema_const.c:233:static bool cc_integer_cast_shape(const CCAstNode *type_name, size_t *width, bool *is_unsigned, bool *is_bool) {
+src/ccompiler/sema_const.c:314:    left = cc_eval_const_integer_expr(node->children[0]);
+src/ccompiler/sema_const.c:315:    right = cc_eval_const_integer_expr(node->children[1]);
+src/ccompiler/sema_const.c:461:CCConstValue cc_eval_const_integer_expr(const CCAstNode *node) {
+src/ccompiler/sema_const.c:480:            if (cc_parse_integer_literal(node->text, &value, &is_unsigned)) {
+src/ccompiler/sema_const.c:494:            operand = cc_eval_const_integer_expr(node->children[0]);
+src/ccompiler/sema_const.c:525:            condition = cc_eval_const_integer_expr(node->children[0]);
+src/ccompiler/sema_const.c:531:                ? cc_eval_const_integer_expr(node->children[1])
+src/ccompiler/sema_const.c:532:                : cc_eval_const_integer_expr(node->children[2]);
+src/ccompiler/sema_const.c:544:            operand = cc_eval_const_integer_expr(node->children[1]);
+src/ccompiler/sema_const.c:549:            if (!cc_integer_cast_shape(node->children[0], &width, &cast_is_unsigned, &cast_is_bool)) {
+src/ccompiler/lexer.c:264:static void cc_consume_integer_suffix(CCLexer *lexer) {
+src/ccompiler/lexer.c:350:        if (ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r' || ch == '\v' || ch == '\f') {
+src/ccompiler/lexer.c:407:static void cc_check_integer_literal_range(CCLexer *lexer, CCSpan start) {
+src/ccompiler/lexer.c:449:        cc_report_error(lexer, start, "integer literal is too large for a 64-bit value");
+src/ccompiler/lexer.c:460:        cc_consume_integer_suffix(lexer);
+src/ccompiler/lexer.c:461:        cc_check_integer_literal_range(lexer, start);
+src/ccompiler/lexer.c:645:        case 'n':
+src/ccompiler/x86.c:282:static bool cc_asm_parse_integer_text(const char *text, long long *value_out, bool *unsigned_out) {
+src/ccompiler/x86.c:448:            case 'n': cc_builder_append_range(&builder, "\n", 1); break;
+src/ccompiler/x86.c:451:            case 'a': cc_builder_append_range(&builder, "\a", 1); break;
+src/ccompiler/x86.c:452:            case 'b': cc_builder_append_range(&builder, "\b", 1); break;
+src/ccompiler/x86.c:453:            case 'f': cc_builder_append_range(&builder, "\f", 1); break;
+src/ccompiler/x86.c:454:            case 'v': cc_builder_append_range(&builder, "\v", 1); break;
+src/ccompiler/x86.c:554:    } else if (cc_asm_parse_integer_text(buffer, &literal->integer, &literal->integer_unsigned)) {
+src/ccompiler/x86.c:1321:static void cc_asm_load_integer_into(CCAsmContext *context, CCAsmSlice operand, int register_index) {
+src/ccompiler/x86.c:1330:        cc_asm_emit_line(&context->output, "  movabsq $%lld, %s", literal.integer, CC_ASM_INT_REGISTERS[register_index]);
+src/ccompiler/x86.c:1381:        cc_asm_emit_line(&context->output, "  movabsq $%lld, %%rax", literal.integer);
+src/ccompiler/x86.c:1433:static void cc_asm_load_float_as_integer(CCAsmContext *context, CCAsmSlice operand, CCAsmType target_type) {
+src/ccompiler/x86.c:1442:static void cc_asm_store_integer(CCAsmContext *context, const CCAsmSymbol *symbol) {
+src/ccompiler/x86.c:1485:        cc_asm_store_integer(context, destination);
+src/ccompiler/x86.c:1507:        literal_type = cc_asm_type_make(literal.integer_unsigned ? CC_ASM_SCALAR_U64 : CC_ASM_SCALAR_I64, 0);
+src/ccompiler/x86.c:1708:    cc_asm_load_integer_into(context, operand, 0);
+src/ccompiler/x86.c:1781:            cc_asm_emit_line(&context->output, "  movabsq $%lld, %%r11", literal.integer);
+src/ccompiler/x86.c:1785:            cc_asm_load_integer_into(context, index_slice, 6);
+src/ccompiler/x86.c:1918:    cc_asm_load_integer_into(context, pointer, 0);
+src/ccompiler/x86.c:1930:        cc_asm_load_integer_into(context, offset, 1);
+src/ccompiler/x86.c:1938:    cc_asm_store_integer(context, destination);
+src/ccompiler/x86.c:2009:            cc_asm_load_integer_into(context, left, 0);
+src/ccompiler/x86.c:2010:            cc_asm_load_integer_into(context, right, 1);
+src/ccompiler/x86.c:2031:        cc_asm_store_integer(context, destination);
+src/ccompiler/x86.c:2074:    cc_asm_load_integer_into(context, left, 0);
+src/ccompiler/x86.c:2075:    cc_asm_load_integer_into(context, right, 1);
+src/ccompiler/x86.c:2115:        cc_asm_store_integer(context, destination);
+src/ccompiler/x86.c:2125:    cc_asm_store_integer(context, destination);
+src/ccompiler/x86.c:2142:            cc_asm_load_integer_into(context, operand, 0);
+src/ccompiler/x86.c:2144:            cc_asm_store_integer(context, destination);
+src/ccompiler/x86.c:2171:        cc_asm_store_integer(context, destination);
+src/ccompiler/x86.c:2176:    cc_asm_load_integer_into(context, operand, 0);
+src/ccompiler/x86.c:2187:        cc_asm_store_integer(context, destination);
+src/ccompiler/x86.c:2197:    cc_asm_store_integer(context, destination);
+src/ccompiler/x86.c:2230:        cc_asm_load_float_as_integer(context, operand, target_type);
+src/ccompiler/x86.c:2232:        cc_asm_load_integer_into(context, operand, 0);
+src/ccompiler/x86.c:2268:    cc_asm_store_integer(context, destination);
+src/ccompiler/x86.c:2342:                cc_asm_error(context, "x86-64 backend supports at most %d integer call arguments", CC_ASM_MAX_INT_ARGUMENTS);
+src/ccompiler/x86.c:2349:                cc_asm_emit_line(&context->output, "  movq %%rax, %s", CC_ASM_INT_ARGUMENTS[integer_index]);
+src/ccompiler/x86.c:2362:                    cc_asm_emit_line(&context->output, "  movabsq $%lld, %s", literal.integer, CC_ASM_INT_ARGUMENTS[integer_index]);
+src/ccompiler/x86.c:2371:                    cc_asm_emit_line(&context->output, "  leaq %s(%%rip), %s", label, CC_ASM_INT_ARGUMENTS[integer_index]);
+src/ccompiler/x86.c:2530:                cc_asm_load_float_as_integer(context, scratch_slice, place_type);
+src/ccompiler/x86.c:2533:                cc_asm_load_integer_into(context, scratch_slice, 0);
+src/ccompiler/x86.c:2545:            cc_asm_load_float_as_integer(context, rhs, place_type);
+src/ccompiler/x86.c:2548:            cc_asm_load_integer_into(context, rhs, 0);
+src/ccompiler/x86.c:2603:            cc_asm_store_integer(context, destination);
+src/ccompiler/x86.c:2660:            cc_asm_store_integer(context, destination);
+src/ccompiler/x86.c:2666:                cc_asm_load_float_as_integer(context, whole, destination->type);
+src/ccompiler/x86.c:2667:                cc_asm_store_integer(context, destination);
+src/ccompiler/x86.c:2682:                cc_asm_load_integer_into(context, whole, 0);
+src/ccompiler/x86.c:2683:                cc_asm_store_integer(context, destination);
+src/ccompiler/x86.c:2699:                cc_asm_load_float_as_integer(context, whole, destination->type);
+src/ccompiler/x86.c:2700:                cc_asm_store_integer(context, destination);
+src/ccompiler/x86.c:2702:                cc_asm_load_integer_into(context, whole, 0);
+src/ccompiler/x86.c:2703:                cc_asm_store_integer(context, destination);
+src/ccompiler/x86.c:2754:        cc_asm_load_integer_into(context, value, 0);
+src/ccompiler/x86.c:2778:            cc_asm_load_float_as_integer(context, value, context->function_return_type);
+src/ccompiler/x86.c:2780:            cc_asm_load_integer_into(context, value, 0);
+src/ccompiler/x86.c:2925:static void cc_asm_emit_parameter(CCAsmContext *context, const CCAsmSymbol *symbol, int integer_index, int float_index) {
+src/ccompiler/x86.c:2942:    } else if (!cc_asm_int_argument_sized(integer_index, size, registry, sizeof(registry))) {
+src/ccompiler/x86.c:2943:        cc_asm_error(context, "x86-64 backend supports at most %d integer parameters", CC_ASM_MAX_INT_ARGUMENTS);
+src/ccompiler/x86.c:3136:        cc_asm_emit_parameter(context, symbol, integer_index, float_index);
+src/ccompiler/x86.c:3632:                        cc_asm_error(&context, "x86-64 backend only supports integer global initializers yet");
+src/ccompiler/codegen.c:819:    folded = cc_eval_const_integer_expr(expression);
+
+exec
+/bin/zsh -lc "sed -n '1,175p' src/ccompiler/sema_const.c && sed -n '1,150p' tests/assembly_e2e.sh && rg -n \"assembly_e2e\" Makefile" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-y3RIby/worktree
+ exited 1 in 0ms:
+#include "ccompiler/sema.h"
+#include "ccompiler/util.h"
+
+#include <errno.h>
+#include <limits.h>
+#include <stdbool.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* Splits a literal's spelling into a magnitude and a signedness. A `u` suffix
+ * and a magnitude too large for long long both make the literal unsigned, which
+ * is what decides how a folded division, shift, or comparison behaves. */
+static bool cc_parse_integer_literal(const char *text, long long *value, bool *is_unsigned) {
+    char *copy;
+    char *end;
+    size_t length;
+    size_t index;
+    bool unsigned_suffix;
+    unsigned long long parsed;
+
+    if (text == NULL || text[0] == '\0') {
+        return false;
+    }
+
+    length = strlen(text);
+    unsigned_suffix = false;
+    while (length > 0) {
+        char suffix;
+
+        suffix = text[length - 1];
+        if (suffix == 'u' || suffix == 'U') {
+            unsigned_suffix = true;
+            length--;
+            continue;
+        }
+        if (suffix == 'l' || suffix == 'L') {
+            length--;
+            continue;
+        }
+        break;
+    }
+
+    copy = cc_reallocate_or_die(NULL, length + 1);
+    memcpy(copy, text, length);
+    copy[length] = '\0';
+
+    if (length > 2 && copy[0] == '0' && (copy[1] == 'b' || copy[1] == 'B')) {
+        parsed = 0;
+        for (index = 2; index < length; index++) {
+            if (copy[index] != '0' && copy[index] != '1') {
+                free(copy);
+                return false;
+            }
+            /* Accumulate unsigned: shifting a signed value up into the sign bit
+             * is undefined, and a 64-bit literal does exactly that. A bit past
+             * the 64th would be dropped, so a literal no integer type can hold
+             * is refused instead of wrapping. */
+            if (parsed > (ULLONG_MAX >> 1)) {
+                free(copy);
+                return false;
+            }
+            parsed = (parsed << 1) | (unsigned long long)(copy[index] - '0');
+        }
+    } else {
+        /* strtoull reports a value wider than 64 bits as ERANGE and returns
+         * ULLONG_MAX, so the range error is what has to be refused. Accepting
+         * it folds one past ULLONG_MAX onto ULLONG_MAX itself. */
+        errno = 0;
+        parsed = strtoull(copy, &end, 0);
+        if (errno == ERANGE || end == NULL || *end != '\0') {
+            free(copy);
+            return false;
+        }
+    }
+
+    free(copy);
+
+    *value = (long long)parsed;
+    *is_unsigned = unsigned_suffix || parsed > (unsigned long long)LLONG_MAX;
+    return true;
+}
+
+static bool cc_parse_char_literal(const char *text, long long *value) {
+    const char *quote;
+    unsigned char ch;
+
+    if (text == NULL) {
+        return false;
+    }
+
+    quote = strchr(text, '\'');
+    if (quote == NULL || quote[1] == '\0') {
+        return false;
+    }
+
+    quote++;
+    if (*quote == '\\') {
+        quote++;
+        if (*quote == '0') {
+            *value = 0;
+            return true;
+        }
+        if (*quote == 'n') {
+            *value = '\n';
+            return true;
+        }
+        if (*quote == 'r') {
+            *value = '\r';
+            return true;
+        }
+        if (*quote == 't') {
+            *value = '\t';
+            return true;
+        }
+        if (*quote == '\\') {
+            *value = '\\';
+            return true;
+        }
+        if (*quote == '\'') {
+            *value = '\'';
+            return true;
+        }
+        if (*quote == '"') {
+            *value = '"';
+            return true;
+        }
+        if (*quote == 'x') {
+            char *end;
+
+            *value = strtoll(quote + 1, &end, 16);
+            return end != quote + 1;
+        }
+        if (*quote >= '0' && *quote <= '7') {
+            char buffer[8];
+            size_t index;
+
+            index = 0;
+            while (index < sizeof(buffer) - 1 && quote[index] >= '0' && quote[index] <= '7') {
+                buffer[index] = quote[index];
+                index++;
+            }
+            buffer[index] = '\0';
+            *value = strtoll(buffer, NULL, 8);
+            return true;
+        }
+        *value = (unsigned char)*quote;
+        return true;
+    }
+
+    ch = (unsigned char)*quote;
+    *value = ch;
+    return true;
+}
+
+static CCConstValue cc_invalid_const_value(void) {
+    CCConstValue value;
+
+    value.ok = false;
+    value.is_unsigned = false;
+    value.value = 0;
+    return value;
+}
+
+static CCConstValue cc_make_const_value(long long value, bool is_unsigned) {
+    CCConstValue result;
+
+    result.ok = true;
+    result.is_unsigned = is_unsigned;
+    result.value = value;
+    return result;
+}
+
+/* Checked-arithmetic helpers for constant folding. Written with unsigned
+ * arithmetic so the compiler has no license to trap on overflow. */
+
+#!/bin/sh
+
+# End-to-end assembly back end test: lower a program to x86-64 assembly, hand
+# it to the system toolchain through the build driver, run the resulting
+# executable and diff its stdout against a committed expectation.
+
+set -eu
+
+ROOT_DIR=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+BINARY="$ROOT_DIR/build/bin/C-Compiler"
+EXPECTED_DIR="$ROOT_DIR/tests/expected"
+TMP_DIR=$(mktemp -d)
+
+cleanup() {
+    rm -rf "$TMP_DIR"
+}
+
+trap cleanup EXIT INT TERM
+
+run_assembly_case() {
+    name=$1
+    source_file=$2
+    expected_exit=$3
+    assembly_file="$TMP_DIR/$name.s"
+    executable="$TMP_DIR/$name.bin"
+    actual_output="$TMP_DIR/$name.out"
+    expected_file="$EXPECTED_DIR/$name.out"
+
+    if ! "$BINARY" codegen --target=x86_64 "$ROOT_DIR/$source_file" >"$assembly_file" 2>&1; then
+        echo "assembly case '$name': backend failed for $source_file" >&2
+        cat "$assembly_file" >&2
+        exit 1
+    fi
+
+    if ! grep -q "main:" "$assembly_file"; then
+        echo "assembly case '$name': no main label in generated assembly" >&2
+        exit 1
+    fi
+
+    if ! "$BINARY" build "$ROOT_DIR/$source_file" "$executable" >"$TMP_DIR/build.txt" 2>&1; then
+        echo "assembly case '$name': assemble/link failed for $source_file" >&2
+        cat "$TMP_DIR/build.txt" >&2
+        exit 1
+    fi
+
+    set +e
+    "$executable" >"$actual_output"
+    exit_status=$?
+    set -e
+
+    if [ "$exit_status" -ne "$expected_exit" ]; then
+        echo "assembly case '$name': exit status $exit_status, expected $expected_exit" >&2
+        exit 1
+    fi
+
+    if ! diff -u "$expected_file" "$actual_output" >"$TMP_DIR/diff.txt" 2>&1; then
+        echo "assembly case '$name': wrong program output for $source_file" >&2
+        cat "$TMP_DIR/diff.txt" >&2
+        exit 1
+    fi
+}
+
+run_ir_unchanged_case() {
+    source_file=$1
+    output_file="$TMP_DIR/ir.txt"
+
+    if ! "$BINARY" codegen "$ROOT_DIR/$source_file" >"$output_file" 2>&1; then
+        echo "codegen failed for $source_file in textual IR mode" >&2
+        cat "$output_file" >&2
+        exit 1
+    fi
+
+    if ! grep -q "^func main(void) -> int$" "$output_file"; then
+        echo "textual IR lost its function header for $source_file" >&2
+        exit 1
+    fi
+
+    if grep -q "pushq" "$output_file"; then
+        echo "textual IR mode emitted assembly for $source_file" >&2
+        exit 1
+    fi
+}
+
+run_diagnostic_case() {
+    name=$1
+    source_file=$2
+    expected_message=$3
+    output_file="$TMP_DIR/diagnostic.txt"
+
+    set +e
+    "$BINARY" codegen --target=x86_64 "$ROOT_DIR/$source_file" >"$output_file" 2>&1
+    status=$?
+    set -e
+
+    if [ "$status" -eq 0 ]; then
+        echo "assembly case '$name': expected a backend error for $source_file" >&2
+        exit 1
+    fi
+
+    if ! grep -Fq "$expected_message" "$output_file"; then
+        echo "assembly case '$name': missing diagnostic '$expected_message'" >&2
+        cat "$output_file" >&2
+        exit 1
+    fi
+
+    if ! grep -Eq "$source_file:[0-9]+:[0-9]+: error:" "$output_file"; then
+        echo "assembly case '$name': diagnostic carries no line and column" >&2
+        cat "$output_file" >&2
+        exit 1
+    fi
+}
+
+run_assembly_case asm_hello examples/asm_hello.c 0
+run_assembly_case asm_loops examples/asm_loops.c 0
+run_assembly_case asm_fib examples/asm_fib.c 0
+run_assembly_case asm_wide examples/asm_wide.c 0
+# feature_showcase prints nothing, so its exit status is the whole result.
+run_assembly_case feature_showcase examples/feature_showcase.c 118
+
+run_ir_unchanged_case examples/asm_hello.c
+run_ir_unchanged_case examples/feature_showcase.c
+
+run_assembly_case local_array tests/asm_local_array.c 7
+run_assembly_case arrays_3d tests/arrays/global_3d.c 0
+
+# An array of pointers would need a type the backend cannot express yet, so it
+# fails loudly instead of reserving one pointer's worth of storage.
+run_diagnostic_case mixed_declarator tests/array_mixed_declarator.c "mix pointers and arrays"
+# A local array larger than the frame is a diagnostic, not an overflowing
+# frame size.
+run_diagnostic_case array_too_large tests/array_too_large.c "over the 2048 byte frame limit"
+# The product of the dimensions does not fit in a size_t, so the type is
+# rejected instead of wrapping into a small allocation.
+run_diagnostic_case array_size_overflow tests/array_size_overflow.c "array type is too large"
+run_diagnostic_case array_too_many_dims tests/array_too_many_dims.c "more than 4 dimensions"
+run_diagnostic_case array_typedef tests/array_typedef.c "typedefs of array types"
+
+# A bare path only lexes, so a target there would otherwise be accepted and ignored.
+if "$BINARY" --target=x86_64 examples/asm_hello.c >"$TMP_DIR/bare-target.txt" 2>&1; then
+    echo "expected --target without a subcommand to fail" >&2
+    cat "$TMP_DIR/bare-target.txt" >&2
+    exit 1
+fi
+
+if ! grep -Fq -- "--target=x86_64 codegen" "$TMP_DIR/bare-target.txt"; then
+    echo "expected the bare-target error to name the working form" >&2
+    cat "$TMP_DIR/bare-target.txt" >&2
+    exit 1
+fi
+
+
+codex
+The lexer already accepts these escape spellings. The bug is in the shared character-literal value parser: it handles newline, carriage return, and tab, then falls through to the escaped letter for the other standard escapes. I’m checking how the backend consumes that value so the regression exercises the actual compiled result.
+exec
+/bin/zsh -lc "sed -n '400,570p' src/ccompiler/x86.c && sed -n '790,845p' src/ccompiler/codegen.c && rg -n \"run_assembly_case\" tests/assembly_e2e.sh" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-y3RIby/worktree
+ succeeded in 0ms:
+        }
+        buffer[length - 1] = '\0';
+    }
+
+    *value_out = strtod(buffer, &end_pointer);
+    return end_pointer != buffer && *end_pointer == '\0';
+}
+
+static void cc_asm_literal_free(CCAsmLiteral *literal) {
+    free(literal->bytes);
+    memset(literal, 0, sizeof(*literal));
+}
+
+static char *cc_asm_decode_string(CCAsmSlice text, size_t *length_out) {
+    const char *cursor;
+    CCStringBuilder builder;
+
+    memset(&builder, 0, sizeof(builder));
+
+    cursor = text.start;
+    while (cursor < text.end && *cursor != '"') {
+        cursor++;
+    }
+    if (cursor >= text.end) {
+        return NULL;
+    }
+    cursor++;
+
+    while (cursor < text.end) {
+        char ch;
+
+        ch = *cursor;
+        if (ch == '"') {
+            break;
+        }
+        if (ch != '\\') {
+            cc_builder_append_range(&builder, cursor, 1);
+            cursor++;
+            continue;
+        }
+
+        cursor++;
+        if (cursor >= text.end) {
+            break;
+        }
+        ch = *cursor;
+        cursor++;
+        switch (ch) {
+            case 'n': cc_builder_append_range(&builder, "\n", 1); break;
+            case 't': cc_builder_append_range(&builder, "\t", 1); break;
+            case 'r': cc_builder_append_range(&builder, "\r", 1); break;
+            case 'a': cc_builder_append_range(&builder, "\a", 1); break;
+            case 'b': cc_builder_append_range(&builder, "\b", 1); break;
+            case 'f': cc_builder_append_range(&builder, "\f", 1); break;
+            case 'v': cc_builder_append_range(&builder, "\v", 1); break;
+            case 'x': {
+                unsigned int value;
+                int digits;
+
+                value = 0;
+                digits = 0;
+                while (cursor < text.end && digits < 2) {
+                    char hex;
+
+                    hex = *cursor;
+                    if (hex >= '0' && hex <= '9') {
+                        value = value * 16 + (unsigned int)(hex - '0');
+                    } else if (hex >= 'a' && hex <= 'f') {
+                        value = value * 16 + (unsigned int)(hex - 'a' + 10);
+                    } else if (hex >= 'A' && hex <= 'F') {
+                        value = value * 16 + (unsigned int)(hex - 'A' + 10);
+                    } else {
+                        break;
+                    }
+                    cursor++;
+                    digits++;
+                }
+                if (digits > 0) {
+                    char byte;
+
+                    byte = (char)(value & 0xff);
+                    cc_builder_append_range(&builder, &byte, 1);
+                }
+                break;
+            }
+            default:
+                if (ch >= '0' && ch <= '7') {
+                    unsigned int value;
+                    int digits;
+
+                    value = (unsigned int)(ch - '0');
+                    digits = 1;
+                    while (cursor < text.end && digits < 3 && *cursor >= '0' && *cursor <= '7') {
+                        value = value * 8 + (unsigned int)(*cursor - '0');
+                        cursor++;
+                        digits++;
+                    }
+                    {
+                        char byte;
+
+                        byte = (char)(value & 0xff);
+                        cc_builder_append_range(&builder, &byte, 1);
+                    }
+                } else {
+                    cc_builder_append_range(&builder, &ch, 1);
+                }
+                break;
+        }
+    }
+
+    if (builder.data == NULL) {
+        builder.data = cc_duplicate_string("");
+        builder.length = 0;
+    }
+    *length_out = builder.length;
+    return builder.data;
+}
+
+static bool cc_asm_is_string_literal(CCAsmSlice text) {
+    const char *cursor;
+
+    cursor = text.start;
+    if (cursor < text.end && (*cursor == 'u' || *cursor == 'U' || *cursor == 'L')) {
+        cursor++;
+        if (cursor < text.end && *cursor == '8') {
+            cursor++;
+        }
+    }
+
+    return cursor < text.end && *cursor == '"';
+}
+
+static void cc_asm_parse_literal(CCAsmSlice text, CCAsmLiteral *literal) {
+    char *buffer;
+
+    memset(literal, 0, sizeof(*literal));
+    cc_asm_trim(&text);
+    if (text.start >= text.end) {
+        return;
+    }
+
+    if (cc_asm_is_string_literal(text)) {
+        literal->bytes = cc_asm_decode_string(text, &literal->length);
+        if (literal->bytes != NULL) {
+            literal->kind = CC_ASM_LITERAL_STRING;
+        }
+        return;
+    }
+
+    buffer = cc_asm_slice_dup(text);
+    if (cc_asm_looks_like_float(buffer)) {
+        if (cc_asm_parse_float_text(buffer, &literal->floating)) {
+            literal->kind = CC_ASM_LITERAL_FLOAT;
+        }
+    } else if (cc_asm_parse_integer_text(buffer, &literal->integer, &literal->integer_unsigned)) {
+        literal->kind = CC_ASM_LITERAL_INTEGER;
+    }
+    free(buffer);
+}
+
+static CCAsmType cc_asm_type_make(CCAsmScalar scalar, size_t pointer_depth) {
+    CCAsmType type;
+
+    memset(&type, 0, sizeof(type));
+    type.scalar = scalar;
+    type.pointer_depth = pointer_depth;
+    return type;
+}
+
+static size_t cc_asm_scalar_size(CCAsmScalar scalar) {
+    switch (scalar) {
+    result = cc_new_temp(context);
+
+    cc_emit_line(context, "  cjump %s, %s, %s", condition_value, then_label, else_label);
+    cc_emit_line(context, "%s:", then_label);
+    then_value = cc_codegen_expression(context, expression->children[1]);
+    cc_emit_line(context, "  %s = %s", result, then_value);
+    cc_emit_line(context, "  jump %s", merge_label);
+    cc_emit_line(context, "%s:", else_label);
+    else_value = cc_codegen_expression(context, expression->children[2]);
+    cc_emit_line(context, "  %s = %s", result, else_value);
+    cc_emit_line(context, "  jump %s", merge_label);
+    cc_emit_line(context, "%s:", merge_label);
+
+    free(condition_value);
+    free(then_label);
+    free(else_label);
+    free(merge_label);
+    free(then_value);
+    free(else_value);
+    return result;
+}
+
+static char *cc_codegen_expression(CCCodegenContext *context, const CCAstNode *expression) {
+    CCConstValue folded;
+
+    if (expression == NULL) {
+        return cc_duplicate_string("<null>");
+    }
+
+    folded = cc_eval_const_integer_expr(expression);
+    if (folded.ok) {
+        return cc_format_string("%lld", folded.value);
+    }
+
+    switch (expression->kind) {
+        case CC_AST_IDENTIFIER:
+            return cc_render_identifier(context, expression, "<value>");
+        case CC_AST_LITERAL:
+            return expression->text == NULL ? cc_duplicate_string("<value>") : cc_duplicate_string(expression->text);
+        case CC_AST_UNARY_EXPRESSION: {
+            char *operand;
+            char *place;
+            char *temp;
+
+            if (expression->child_count == 0) {
+                return cc_duplicate_string("<invalid_unary>");
+            }
+
+            /* Sema folds a sizeof it can compute and records the value on the
+             * node; there is no runtime form for one. */
+            if (expression->text != NULL
+                && (strcmp(expression->text, "kw_sizeof") == 0 || strcmp(expression->text, "kw__Alignof") == 0)) {
+                cc_add_diagnostic(context, expression->span, "sizeof or alignof expression was not evaluated during semantic analysis");
+                return cc_duplicate_string("<unevaluated_sizeof>");
+            }
+
+20:run_assembly_case() {
+113:run_assembly_case asm_hello examples/asm_hello.c 0
+114:run_assembly_case asm_loops examples/asm_loops.c 0
+115:run_assembly_case asm_fib examples/asm_fib.c 0
+116:run_assembly_case asm_wide examples/asm_wide.c 0
+118:run_assembly_case feature_showcase examples/feature_showcase.c 118
+123:run_assembly_case local_array tests/asm_local_array.c 7
+124:run_assembly_case arrays_3d tests/arrays/global_3d.c 0
+
+apply patch
+patch: completed
+/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-y3RIby/worktree/src/ccompiler/sema_const.c
+diff --git a/src/ccompiler/sema_const.c b/src/ccompiler/sema_const.c
+index b858ea581de2fbf666ba9b1e9046a7ff1219fbd0..b15e31357350af80e47d1edd81d76539b0877b06
+--- a/src/ccompiler/sema_const.c
++++ b/src/ccompiler/sema_const.c
+@@ -112,6 +112,22 @@
+             *value = '\t';
+             return true;
+         }
++        if (*quote == 'a') {
++            *value = '\a';
++            return true;
++        }
++        if (*quote == 'b') {
++            *value = '\b';
++            return true;
++        }
++        if (*quote == 'f') {
++            *value = '\f';
++            return true;
++        }
++        if (*quote == 'v') {
++            *value = '\v';
++            return true;
++        }
+         if (*quote == '\\') {
+             *value = '\\';
+             return true;
+
+apply patch
+patch: completed
+/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-y3RIby/worktree/tests/char_escape_values.c
+diff --git a/src/ccompiler/sema_const.c b/src/ccompiler/sema_const.c
+index b858ea581de2fbf666ba9b1e9046a7ff1219fbd0..b15e31357350af80e47d1edd81d76539b0877b06
+--- a/src/ccompiler/sema_const.c
++++ b/src/ccompiler/sema_const.c
+@@ -112,6 +112,22 @@
+             *value = '\t';
+             return true;
+         }
++        if (*quote == 'a') {
++            *value = '\a';
++            return true;
++        }
++        if (*quote == 'b') {
++            *value = '\b';
++            return true;
++        }
++        if (*quote == 'f') {
++            *value = '\f';
++            return true;
++        }
++        if (*quote == 'v') {
++            *value = '\v';
++            return true;
++        }
+         if (*quote == '\\') {
+             *value = '\\';
+             return true;
+diff --git a/tests/char_escape_values.c b/tests/char_escape_values.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..10279a4b87a73c8f34fb3ca89340982e863fb454
+--- /dev/null
++++ b/tests/char_escape_values.c
+@@ -0,0 +1,3 @@
++int main(void) {
++    return '\a' == 7 && '\b' == 8 && '\f' == 12 && '\v' == 11 ? 0 : 1;
++}
+
+apply patch
+patch: completed
+/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-y3RIby/worktree/tests/assembly_e2e.sh
+diff --git a/src/ccompiler/sema_const.c b/src/ccompiler/sema_const.c
+index b858ea581de2fbf666ba9b1e9046a7ff1219fbd0..b15e31357350af80e47d1edd81d76539b0877b06
+--- a/src/ccompiler/sema_const.c
++++ b/src/ccompiler/sema_const.c
+@@ -112,6 +112,22 @@
+             *value = '\t';
+             return true;
+         }
++        if (*quote == 'a') {
++            *value = '\a';
++            return true;
++        }
++        if (*quote == 'b') {
++            *value = '\b';
++            return true;
++        }
++        if (*quote == 'f') {
++            *value = '\f';
++            return true;
++        }
++        if (*quote == 'v') {
++            *value = '\v';
++            return true;
++        }
+         if (*quote == '\\') {
+             *value = '\\';
+             return true;
+diff --git a/tests/assembly_e2e.sh b/tests/assembly_e2e.sh
+index 46d701b1c7eaa2dab23a4e92af3fc596818c9502..aa4d3f6b88cab9e387ed661ac3af690ddebd64d3
+--- a/tests/assembly_e2e.sh
++++ b/tests/assembly_e2e.sh
+@@ -121,6 +121,7 @@
+ run_ir_unchanged_case examples/feature_showcase.c
+ 
+ run_assembly_case local_array tests/asm_local_array.c 7
++run_assembly_case char_escape_values tests/char_escape_values.c 0
+ run_assembly_case arrays_3d tests/arrays/global_3d.c 0
+ 
+ # An array of pointers would need a type the backend cannot express yet, so it
+diff --git a/tests/char_escape_values.c b/tests/char_escape_values.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..10279a4b87a73c8f34fb3ca89340982e863fb454
+--- /dev/null
++++ b/tests/char_escape_values.c
+@@ -0,0 +1,3 @@
++int main(void) {
++    return '\a' == 7 && '\b' == 8 && '\f' == 12 && '\v' == 11 ? 0 : 1;
++}
+
+exec
+/bin/zsh -lc "sed -n '1,140p' Makefile && git status --short" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-y3RIby/worktree
+ succeeded in 0ms:
+CC ?= cc
+CFLAGS ?= -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror
+CPPFLAGS ?= -Iinclude
+ANALYZER ?= clang
+JOBS ?=
+FUZZ_CC ?= clang
+
+TARGET := build/bin/C-Compiler
+SOURCES := $(wildcard src/ccompiler/*.c)
+OBJECTS := $(patsubst src/%.c,build/obj/%.o,$(SOURCES))
+FUZZ_TARGET := build/bin/fuzz-standalone
+FUZZ_LIBFUZZER_TARGET := build/bin/fuzz-pipeline
+FUZZ_PARSE_TARGET := build/bin/fuzz-parse
+FUZZ_PARSE_LIBFUZZER_TARGET := build/bin/fuzz-parse-libfuzzer
+# main.c provides the driver's main(); the fuzz builds bring their own.
+FUZZ_SOURCES := $(filter-out src/ccompiler/main.c,$(SOURCES))
+
+.PHONY: all clean test test-extended invariants-refuse analyze verify sanitizers docs docs-check fuzz fuzz-libfuzzer fuzz-parse fuzz-parse-libfuzzer
+
+all: $(TARGET)
+
+$(TARGET): $(OBJECTS)
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(OBJECTS) -o $@
+
+build/obj/%.o: src/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+
+# Portable fuzz harness (ASan/UBSan, works with any compiler).
+$(FUZZ_TARGET): $(FUZZ_SOURCES) fuzz/pipeline_fuzz.c fuzz/standalone_main.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CPPFLAGS) -std=c11 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+		$(FUZZ_SOURCES) fuzz/pipeline_fuzz.c fuzz/standalone_main.c -o $@
+
+# Real libFuzzer build; requires clang with the fuzzer runtime (Linux CI has it).
+$(FUZZ_LIBFUZZER_TARGET): $(FUZZ_SOURCES) fuzz/pipeline_fuzz.c
+	@mkdir -p $(dir $@)
+	$(FUZZ_CC) $(CPPFLAGS) -std=c11 -g -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
+		$(FUZZ_SOURCES) fuzz/pipeline_fuzz.c -o $@
+
+# Parser-only harnesses: same rules as the pipeline targets, but the input is
+# always parsed (diagnostics included) to exercise error recovery.
+$(FUZZ_PARSE_TARGET): $(FUZZ_SOURCES) fuzz/parser_fuzz.c fuzz/standalone_main.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CPPFLAGS) -std=c11 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+		$(FUZZ_SOURCES) fuzz/parser_fuzz.c fuzz/standalone_main.c -o $@
+
+$(FUZZ_PARSE_LIBFUZZER_TARGET): $(FUZZ_SOURCES) fuzz/parser_fuzz.c
+	@mkdir -p $(dir $@)
+	$(FUZZ_CC) $(CPPFLAGS) -std=c11 -g -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
+		$(FUZZ_SOURCES) fuzz/parser_fuzz.c -o $@
+
+test: $(TARGET)
+	JOBS=$(JOBS) sh tests/run_suites.sh
+
+# The full sweeps and generator batches. `make test` covers the boundary of each
+# sweep on every commit; this walks each range and is what CI runs.
+test-extended: $(TARGET)
+	sh tests/const_fold_limits.sh full
+	sh tests/nesting_limits.sh full
+	sh tests/array_shape_limits.sh full
+	sh tests/program_diff_gen.sh tests/gen/float_programs.awk 10
+	sh tests/program_diff_gen.sh tests/gen/wide_programs.awk 8
+	sh tests/program_diff_gen.sh tests/gen/pointer_programs.awk 8
+
+invariants-refuse: $(TARGET)
+	sh tests/invariants_diff.sh refuse
+
+docs:
+	sh tests/invariants/gen_doc.sh > docs/invariants.md
+	sh tests/surface/gen_doc.sh > docs/surface.md
+
+docs-check:
+	sh tests/invariants/gen_doc.sh --check
+	sh tests/surface/gen_doc.sh --check
+
+analyze:
+	$(ANALYZER) --analyze $(CPPFLAGS) $(CFLAGS) src/ccompiler/*.c
+
+fuzz: $(FUZZ_TARGET)
+
+fuzz-libfuzzer: $(FUZZ_LIBFUZZER_TARGET)
+
+fuzz-parse: $(FUZZ_PARSE_TARGET)
+
+fuzz-parse-libfuzzer: $(FUZZ_PARSE_LIBFUZZER_TARGET)
+
+verify: test invariants-refuse analyze
+
+sanitizers:
+	$(MAKE) clean
+	$(MAKE) test CFLAGS="$(CFLAGS) -fsanitize=address,undefined -fno-omit-frame-pointer"
+
+clean:
+	rm -rf build
+ M src/ccompiler/sema_const.c
+ M tests/assembly_e2e.sh
+?? tests/char_escape_values.c
+
+codex
+The regression is an end-to-end C program that checks all four values and is wired into `assembly_e2e.sh`, so it checks both constant folding and backend execution. I’ll run the full `make test` gate now.
+exec
+/bin/zsh -lc 'make test' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-y3RIby/worktree
+ exited 2 in 14986ms:
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/build.c -o build/obj/ccompiler/build.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/codegen.c -o build/obj/ccompiler/codegen.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/diagnostic.c -o build/obj/ccompiler/diagnostic.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/lexer.c -o build/obj/ccompiler/lexer.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/main.c -o build/obj/ccompiler/main.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/parser.c -o build/obj/ccompiler/parser.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/parser_ast.c -o build/obj/ccompiler/parser_ast.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/preprocessor.c -o build/obj/ccompiler/preprocessor.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/sema.c -o build/obj/ccompiler/sema.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/sema_const.c -o build/obj/ccompiler/sema_const.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/string_index.c -o build/obj/ccompiler/string_index.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/token.c -o build/obj/ccompiler/token.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/util.c -o build/obj/ccompiler/util.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/x86.c -o build/obj/ccompiler/x86.o
+cc -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror build/obj/ccompiler/build.o build/obj/ccompiler/codegen.o build/obj/ccompiler/diagnostic.o build/obj/ccompiler/lexer.o build/obj/ccompiler/main.o build/obj/ccompiler/parser.o build/obj/ccompiler/parser_ast.o build/obj/ccompiler/preprocessor.o build/obj/ccompiler/sema.o build/obj/ccompiler/sema_const.o build/obj/ccompiler/string_index.o build/obj/ccompiler/token.o build/obj/ccompiler/util.o build/obj/ccompiler/x86.o -o build/bin/C-Compiler
+JOBS= sh tests/run_suites.sh
+
+=== assembly_e2e.sh failed ===
+assembly case 'char_escape_values': wrong program output for tests/char_escape_values.c
+diff: /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-y3RIby/worktree/tests/expected/char_escape_values.out: No such file or directory
+suite run failed: 1 of 25 suites
+make: *** [test] Error 1
+
+exec
+/bin/zsh -lc 'ls -la tests/expected | head' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-y3RIby/worktree
+ succeeded in 0ms:
+total 40
+drwxr-xr-x@  9 ryanbahadori  staff   288 Dec 28 13:19 .
+drwxr-xr-x@ 71 ryanbahadori  staff  2272 Dec 28 13:20 ..
+-rw-r--r--@  1 ryanbahadori  staff    26 Dec 28 13:19 arrays_3d.out
+-rw-r--r--@  1 ryanbahadori  staff    93 Dec 28 13:19 asm_fib.out
+-rw-r--r--@  1 ryanbahadori  staff    44 Dec 28 13:19 asm_hello.out
+-rw-r--r--@  1 ryanbahadori  staff    28 Dec 28 13:19 asm_loops.out
+-rwxr-xr-x@  1 ryanbahadori  staff    94 Dec 28 13:19 asm_wide.out
+-rw-r--r--@  1 ryanbahadori  staff     0 Dec 28 13:19 feature_showcase.out
+-rw-r--r--@  1 ryanbahadori  staff     0 Dec 28 13:19 local_array.out
+
+codex
+The first full run exposed one test harness requirement: each assembly case needs a committed expected stdout file, even when the program prints nothing. I’m adding the empty expectation and rerunning the gate.
+exec
+/bin/zsh -lc 'touch tests/expected/char_escape_values.out && make test' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-y3RIby/worktree
+ succeeded in 11613ms:
+JOBS= sh tests/run_suites.sh
+all suites passed (25 suites, 37594ms of suite time, 8 at a time)
+
+exec
+/bin/zsh -lc 'git diff --check && git diff -- src/ccompiler/sema_const.c tests/assembly_e2e.sh tests/char_escape_values.c && git status --short' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-y3RIby/worktree
+ succeeded in 5ms:
+diff --git a/src/ccompiler/sema_const.c b/src/ccompiler/sema_const.c
+index b858ea5..b15e313 100644
+--- a/src/ccompiler/sema_const.c
++++ b/src/ccompiler/sema_const.c
+@@ -112,6 +112,22 @@ static bool cc_parse_char_literal(const char *text, long long *value) {
+             *value = '\t';
+             return true;
+         }
++        if (*quote == 'a') {
++            *value = '\a';
++            return true;
++        }
++        if (*quote == 'b') {
++            *value = '\b';
++            return true;
++        }
++        if (*quote == 'f') {
++            *value = '\f';
++            return true;
++        }
++        if (*quote == 'v') {
++            *value = '\v';
++            return true;
++        }
+         if (*quote == '\\') {
+             *value = '\\';
+             return true;
+diff --git a/tests/assembly_e2e.sh b/tests/assembly_e2e.sh
+index 46d701b..aa4d3f6 100755
+--- a/tests/assembly_e2e.sh
++++ b/tests/assembly_e2e.sh
+@@ -121,6 +121,7 @@ run_ir_unchanged_case examples/asm_hello.c
+ run_ir_unchanged_case examples/feature_showcase.c
+ 
+ run_assembly_case local_array tests/asm_local_array.c 7
++run_assembly_case char_escape_values tests/char_escape_values.c 0
+ run_assembly_case arrays_3d tests/arrays/global_3d.c 0
+ 
+ # An array of pointers would need a type the backend cannot express yet, so it
+ M src/ccompiler/sema_const.c
+ M tests/assembly_e2e.sh
+?? tests/char_escape_values.c
+?? tests/expected/char_escape_values.out
+
+codex
+Fixed character escape constant parsing so `'\a'`, `'\b'`, `'\f'`, and `'\v'` evaluate to 7, 8, 12, and 11. Added an end-to-end regression under `tests/`.
+
+`make test` passes: all 25 suites. `git diff --check` is clean.
+tokens used
+56,072

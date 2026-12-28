@@ -1,0 +1,756 @@
+Reading additional input from stdin...
+OpenAI Codex v0.177.4
+--------
+workdir: /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-u5t0vO/worktree
+model: gpt-6-luna
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a2be87-5cc3-7483-a8f0-f04a8fe7a06d
+--------
+user
+Add a Cmd+Shift+T shortcut that reopens the most recently closed tab. Keep the existing tab creation, closing, and switching behavior intact. Add a test for the new shortcut.
+2026-12-28T21:21:13.055211Z  WARN codex_mcp_startup: MCP server unavailable server_name="github" reason="startup still pending; omitted from this turn"
+codex
+I’ll trace the current tab actions and shortcut tests, then add the reopen behavior in the same path so existing tab handling stays put.
+exec
+/bin/zsh -lc 'pwd && rg -n "close.*tab|new.*tab|switch.*tab|Tab|Cmd|Super|Modifiers|Key::T" src/app.rs' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-u5t0vO/worktree
+ succeeded in 0ms:
+/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-u5t0vO/worktree
+68:struct TerminalTab {
+78:impl TerminalTab {
+170:    tabs: Vec<TerminalTab>,
+211:        let first_tab = TerminalTab::spawn(1, "Shell 1", rows, cols, &config.terminal)
+234:    fn active_tab(&self) -> Option<&TerminalTab> {
+238:    fn active_tab_mut(&mut self) -> Option<&mut TerminalTab> {
+246:        match TerminalTab::spawn(id, title, self.rows, self.cols, &self.config.terminal) {
+253:                self.status_message = Some(format!("new tab failed: {error}"));
+260:    fn close_active_tab(&mut self) {
+278:        match TerminalTab::spawn(id, title, self.rows, self.cols, &self.config.terminal) {
+293:        // the last frame in one batch, so a Cmd+F and a keypress arriving
+347:                        self.close_active_tab();
+350:                    if key == egui::Key::T && modifiers.command {
+682:    /// Folds the newest background scan into each tab's agent status.
+793:            if tab.session.is_closed() && !tab.session_closed {
+878:    tabs: &[TerminalTab],
+910:                        RichText::new(format!("#{} {}", index + 1, tab.title))
+1022:fn map_key_to_bytes(key: egui::Key, modifiers: egui::Modifiers) -> Option<Vec<u8>> {
+1038:        egui::Key::Tab if modifiers.shift => b"\x1b[Z",
+1039:        egui::Key::Tab => b"\t",
+1265:        let none = egui::Modifiers::NONE;
+1274:        assert_eq!(map_key_to_bytes(egui::Key::Tab, none), Some(b"\t".to_vec()));
+1323:        let none = egui::Modifiers::NONE;
+1361:        let ctrl = egui::Modifiers::CTRL;
+1369:        let ctrl_alt = egui::Modifiers {
+1380:            map_key_to_bytes(egui::Key::ArrowUp, egui::Modifiers::CTRL),
+1388:            map_key_to_bytes(egui::Key::ArrowUp, egui::Modifiers::ALT),
+1392:            map_key_to_bytes(egui::Key::ArrowLeft, egui::Modifiers::ALT),
+1399:        let alt_shift = egui::Modifiers {
+1413:            map_key_to_bytes(egui::Key::Tab, egui::Modifiers::SHIFT),
+1421:            map_key_to_bytes(egui::Key::Space, egui::Modifiers::NONE),
+1425:            map_key_to_bytes(egui::Key::C, egui::Modifiers::COMMAND),
+1453:            (egui::Key::T, 0x14),
+1680:    fn cat_tab(rows: u16, cols: u16) -> TerminalTab {
+1686:        TerminalTab::spawn(1, "cat", rows, cols, &terminal).expect("spawn cat")
+1689:    fn poll_until(tab: &mut TerminalTab, deadline: std::time::Instant, needle: &str) -> bool {
+
+exec
+/bin/zsh -lc "sed -n '150,380p' src/app.rs && sed -n '1640,1745p' src/app.rs" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-u5t0vO/worktree
+ succeeded in 0ms:
+                profile.window_border_alpha,
+            ),
+            titlebar_bg: Color32::from_rgba_unmultiplied(24, 28, 39, profile.titlebar_alpha),
+            tabbar_bg: Color32::from_rgba_unmultiplied(31, 35, 48, profile.tabbar_alpha),
+            terminal_bg: Color32::from_rgba_unmultiplied(8, 11, 18, profile.terminal_alpha),
+            terminal_border: Color32::from_rgba_unmultiplied(
+                108,
+                118,
+                146,
+                profile.terminal_border_alpha,
+            ),
+            text_primary: Color32::from_rgb(232, 236, 246),
+            text_muted: Color32::from_rgb(156, 162, 178),
+            shadow: Color32::from_rgba_unmultiplied(0, 0, 0, profile.shadow_alpha),
+        }
+    }
+}
+
+pub struct LumiTermApp {
+    config: AppConfig,
+    tabs: Vec<TerminalTab>,
+    chrome: ChromeState,
+    status_message: Option<String>,
+    session_title: String,
+    rows: u16,
+    cols: u16,
+    search: Search,
+    config_path: Option<PathBuf>,
+    config_mtime: Option<std::time::SystemTime>,
+    last_config_poll: std::time::Instant,
+    agent_monitor: AgentMonitor,
+    agent_sidebar_open: bool,
+    next_tab_id: u64,
+}
+
+impl LumiTermApp {
+    fn blank(config: AppConfig, status_message: Option<String>) -> Self {
+        Self {
+            config,
+            tabs: Vec::new(),
+            chrome: ChromeState::new(),
+            status_message,
+            session_title: "Lumi-Term".to_owned(),
+            rows: MIN_TERM_ROWS,
+            cols: MIN_TERM_COLS,
+            search: Search::default(),
+            config_path: None,
+            config_mtime: None,
+            last_config_poll: std::time::Instant::now(),
+            agent_monitor: AgentMonitor::new(),
+            agent_sidebar_open: true,
+            next_tab_id: 1,
+        }
+    }
+
+    pub fn new(config: AppConfig) -> Result<Self> {
+        let (rows, cols) = estimate_grid_size(
+            config.window.width,
+            config.window.height,
+            fallback_cell_metrics(config.terminal.font_size),
+        );
+        let first_tab = TerminalTab::spawn(1, "Shell 1", rows, cols, &config.terminal)
+            .context("creating initial terminal session")?;
+
+        let mut app = Self::blank(config, None);
+        app.rows = rows;
+        app.cols = cols;
+        app.session_title = format_session_title();
+        app.next_tab_id = 2;
+        app.tabs.push(first_tab);
+        // Seed the mtime from the file the startup load just read. Without it
+        // the first poll sees "changed" and reports a reload the user did not
+        // make.
+        app.config_path = AppConfig::path().ok();
+        app.config_mtime = app.config_path.as_deref().and_then(current_config_mtime);
+        Ok(app)
+    }
+
+    pub fn error(title: String, message: String) -> Self {
+        let mut config = AppConfig::default();
+        config.window.title = title;
+        Self::blank(config, Some(message))
+    }
+
+    fn active_tab(&self) -> Option<&TerminalTab> {
+        self.tabs.get(self.chrome.active_tab(self.tabs.len()))
+    }
+
+    fn active_tab_mut(&mut self) -> Option<&mut TerminalTab> {
+        let active = self.chrome.active_tab(self.tabs.len());
+        self.tabs.get_mut(active)
+    }
+
+    fn create_tab(&mut self, title: impl Into<String>) {
+        let id = self.next_tab_id;
+        self.next_tab_id += 1;
+        match TerminalTab::spawn(id, title, self.rows, self.cols, &self.config.terminal) {
+            Ok(tab) => {
+                self.tabs.push(tab);
+                self.chrome
+                    .set_active_tab(self.tabs.len() - 1, self.tabs.len());
+            }
+            Err(error) => {
+                self.status_message = Some(format!("new tab failed: {error}"));
+            }
+        }
+    }
+
+    /// Closes the active tab and kills its session. The last tab stays:
+    /// closing it would leave a window with nothing to show.
+    fn close_active_tab(&mut self) {
+        if self.tabs.len() <= 1 {
+            return;
+        }
+        let active = self.chrome.active_tab(self.tabs.len());
+        let mut tab = self.tabs.remove(active);
+        tab.session.shutdown();
+        let next = active.min(self.tabs.len() - 1);
+        self.chrome.set_active_tab(next, self.tabs.len());
+    }
+
+    fn restart_active_tab(&mut self) {
+        let active = self.chrome.active_tab(self.tabs.len());
+        let Some((id, title)) = self.tabs.get(active).map(|tab| (tab.id, tab.title.clone())) else {
+            return;
+        };
+        // A fresh tab starts every field over, including the agent status:
+        // the old shell and anything under it are gone.
+        match TerminalTab::spawn(id, title, self.rows, self.cols, &self.config.terminal) {
+            Ok(tab) => {
+                self.tabs[active] = tab;
+                self.status_message = None;
+            }
+            Err(error) => {
+                self.status_message = Some(format!("restart failed: {error}"));
+            }
+        }
+    }
+
+    fn ingest_events(&mut self, ctx: &egui::Context) {
+        // While the search field is focused, keystrokes belong to it; don't
+        // also forward them to the PTY. Recomputed per event rather than
+        // hoisted out of the loop: egui delivers everything accumulated since
+        // the last frame in one batch, so a Cmd+F and a keypress arriving
+        // together would otherwise send that key to the shell. The
+        // `grab_focus` term covers the frame the bar opens, before the widget
+        // reports focus.
+        let scroll_delta = ctx.input(|input| input.smooth_scroll_delta.y);
+        let wheel_lines = (scroll_delta / self.config.terminal.font_size.max(1.0)).round() as i32;
+        if wheel_lines != 0
+            && let Some(tab) = self.active_tab_mut()
+        {
+            tab.session.scroll_by_lines(wheel_lines);
+        }
+
+        let events = ctx.input(|input| input.events.clone());
+        for event in events {
+            let search_owns_keys = self.search.owns_keys();
+            match event {
+                egui::Event::Copy => {
+                    // With the search field focused, the platform copy belongs
+                    // to the text in it, not to the screen behind it.
+                    if !search_owns_keys {
+                        self.copy_visible_text(ctx);
+                    }
+                }
+                egui::Event::Text(text) => {
+                    if search_owns_keys {
+                        continue;
+                    }
+                    let filtered: String = text.chars().filter(|char| !char.is_control()).collect();
+                    if !filtered.is_empty() {
+                        self.write_active(filtered.as_bytes());
+                    }
+                }
+                egui::Event::Paste(text) => {
+                    if search_owns_keys {
+                        continue;
+                    }
+                    let bracketed = self
+                        .active_tab()
+                        .is_some_and(|tab| tab.session.bracketed_paste());
+                    if let Some(bytes) = paste_bytes(&text, bracketed) {
+                        self.write_active(&bytes);
+                    }
+                }
+                egui::Event::Key {
+                    key,
+                    pressed: true,
+                    modifiers,
+                    ..
+                } => {
+                    if key == egui::Key::F && (modifiers.command || modifiers.ctrl) {
+                        self.search.toggle();
+                        continue;
+                    }
+                    if key == egui::Key::W && modifiers.command && modifiers.shift {
+                        self.close_active_tab();
+                        continue;
+                    }
+                    if key == egui::Key::T && modifiers.command {
+                        self.create_tab("Shell");
+                        continue;
+                    }
+                    if key == egui::Key::C
+                        && modifiers.shift
+                        && (modifiers.command || modifiers.ctrl)
+                    {
+                        // Screen copy is an app chord, so it works even while
+                        // the search field has the keyboard.
+                        self.copy_visible_text(ctx);
+                        continue;
+                    }
+                    if key == egui::Key::Escape && self.search.open {
+                        self.search.close();
+                        continue;
+                    }
+
+                    if search_owns_keys {
+                        continue;
+                    }
+
+                    if key == egui::Key::PageUp && modifiers.shift {
+                        if let Some(tab) = self.active_tab_mut() {
+                            tab.session.scroll_by_lines(10);
+                        }
+                        continue;
+                    }
+                    if key == egui::Key::PageDown && modifiers.shift {
+                        if let Some(tab) = self.active_tab_mut() {
+                            tab.session.scroll_by_lines(-10);
+                fg: Color::Rgb(100, 100, 100),
+                bg: Color::Default,
+                bold: true,
+                ..plain_span("x").style
+            },
+        };
+        append_span(&mut job, &bold_span, &font_id, theme_fg(), theme_bg());
+
+        let inverse_span = StyledSpan {
+            text: "i".to_owned(),
+            style: CellStyle {
+                inverse: true,
+                ..plain_span("x").style
+            },
+        };
+        append_span(&mut job, &inverse_span, &font_id, theme_fg(), theme_bg());
+
+        assert_eq!(job.text, "bi");
+        assert_ne!(
+            job.sections[0].format.color,
+            Color32::from_rgb(100, 100, 100),
+            "bold should brighten the foreground"
+        );
+        assert_eq!(job.sections[0].format.background, theme_bg());
+
+        let inverse_section = &job.sections[1];
+        assert_eq!(
+            inverse_section.format.color,
+            theme_bg(),
+            "inverse swaps fg and bg"
+        );
+        assert_eq!(inverse_section.format.background, theme_fg());
+    }
+
+    // ---- app-level state that needs no PTY ----
+
+    // ---- scrollback redraw ----
+
+    /// A tab whose shell is `cat`, so whatever is written to the PTY comes
+    /// straight back through the parser without a prompt to wait for.
+    fn cat_tab(rows: u16, cols: u16) -> TerminalTab {
+        let terminal = crate::config::TerminalConfig {
+            shell: Some("/bin/cat".to_owned()),
+            working_directory: Some(std::env::temp_dir()),
+            ..AppConfig::default().terminal
+        };
+        TerminalTab::spawn(1, "cat", rows, cols, &terminal).expect("spawn cat")
+    }
+
+    fn poll_until(tab: &mut TerminalTab, deadline: std::time::Instant, needle: &str) -> bool {
+        while std::time::Instant::now() < deadline {
+            tab.session.poll_output();
+            tab.session.refresh();
+            let text = snapshot_to_plain_text(tab.session.snapshot());
+            if text.contains(needle) {
+                return true;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        false
+    }
+
+    #[test]
+    fn parsed_output_marks_the_view_stale_until_it_is_rebuilt() {
+        let mut tab = cat_tab(10, 40);
+        assert!(!tab.session.is_stale());
+
+        tab.session.write(b"fresh").expect("write to cat");
+        let deadline = std::time::Instant::now() + Duration::from_secs(5);
+        while std::time::Instant::now() < deadline && !tab.session.is_stale() {
+            tab.session.poll_output();
+            std::thread::sleep(Duration::from_millis(10));
+        }
+
+        assert!(
+            tab.session.is_stale(),
+            "parsed output should mark the view stale"
+        );
+        assert!(
+            !snapshot_to_plain_text(tab.session.snapshot()).contains("fresh"),
+            "the stale snapshot is the old view, not the new output"
+        );
+
+        tab.session.refresh();
+        assert!(!tab.session.is_stale());
+        assert!(snapshot_to_plain_text(tab.session.snapshot()).contains("fresh"));
+    }
+
+    #[test]
+    fn scrolling_a_tab_redraws_the_grid_it_draws() {
+        let mut tab = cat_tab(10, 40);
+        let lines: String = (1..=40).map(|line| format!("line-{line:02}\r\n")).collect();
+        tab.session.write(lines.as_bytes()).expect("write to cat");
+
+        let deadline = std::time::Instant::now() + Duration::from_secs(5);
+        assert!(
+            poll_until(&mut tab, deadline, "line-40"),
+            "cat should echo all forty lines back through the PTY"
+        );
+        assert!(!tab.session.snapshot().scrolled_back);
+
+        let live = snapshot_to_plain_text(tab.session.snapshot());
+        tab.session.scroll_by_lines(5);
+
+        assert!(
+            tab.session.snapshot().scrolled_back,
+
+exec
+/bin/zsh -lc 'rg -n "ingest_events|Event::Key|LumiTermApp::blank|create_tab|close_active_tab" src/app.rs' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-u5t0vO/worktree
+ succeeded in 0ms:
+243:    fn create_tab(&mut self, title: impl Into<String>) {
+260:    fn close_active_tab(&mut self) {
+289:    fn ingest_events(&mut self, ctx: &egui::Context) {
+336:                egui::Event::Key {
+347:                        self.close_active_tab();
+351:                        self.create_tab("Shell");
+491:                        self.create_tab("Shell");
+735:                        // true this frame and ingest_events sees it next
+776:        self.ingest_events(&ctx);
+
+codex
+The close path already shuts down the removed PTY, so reopening should save the closed tab’s title and spawn a fresh session. I’m adding that single-item history and routing Cmd+Shift+T before the existing Cmd+T branch.
+apply patch
+patch: completed
+/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-u5t0vO/worktree/src/app.rs
+diff --git a/src/app.rs b/src/app.rs
+index 4d8244b5219cb21844d9487b8893c2ad729eee9b..da9e32a24e13b4d4a066eb6d037d3826917a70a6
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -180,6 +180,7 @@
+     agent_monitor: AgentMonitor,
+     agent_sidebar_open: bool,
+     next_tab_id: u64,
++    recently_closed_tab: Option<String>,
+ }
+ 
+ impl LumiTermApp {
+@@ -199,6 +200,7 @@
+             agent_monitor: AgentMonitor::new(),
+             agent_sidebar_open: true,
+             next_tab_id: 1,
++            recently_closed_tab: None,
+         }
+     }
+ 
+@@ -263,11 +265,18 @@
+         }
+         let active = self.chrome.active_tab(self.tabs.len());
+         let mut tab = self.tabs.remove(active);
++        self.recently_closed_tab = Some(tab.title.clone());
+         tab.session.shutdown();
+         let next = active.min(self.tabs.len() - 1);
+         self.chrome.set_active_tab(next, self.tabs.len());
+     }
+ 
++    fn reopen_closed_tab(&mut self) {
++        if let Some(title) = self.recently_closed_tab.take() {
++            self.create_tab(title);
++        }
++    }
++
+     fn restart_active_tab(&mut self) {
+         let active = self.chrome.active_tab(self.tabs.len());
+         let Some((id, title)) = self.tabs.get(active).map(|tab| (tab.id, tab.title.clone())) else {
+@@ -347,6 +356,10 @@
+                         self.close_active_tab();
+                         continue;
+                     }
++                    if key == egui::Key::T && modifiers.command && modifiers.shift {
++                        self.reopen_closed_tab();
++                        continue;
++                    }
+                     if key == egui::Key::T && modifiers.command {
+                         self.create_tab("Shell");
+                         continue;
+
+apply patch
+patch: completed
+/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-u5t0vO/worktree/src/app.rs
+diff --git a/src/app.rs b/src/app.rs
+index 4d8244b5219cb21844d9487b8893c2ad729eee9b..c4beb26ed6e754fc5a6aa2518d61595692ed625d
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -180,6 +180,7 @@
+     agent_monitor: AgentMonitor,
+     agent_sidebar_open: bool,
+     next_tab_id: u64,
++    recently_closed_tab: Option<String>,
+ }
+ 
+ impl LumiTermApp {
+@@ -199,6 +200,7 @@
+             agent_monitor: AgentMonitor::new(),
+             agent_sidebar_open: true,
+             next_tab_id: 1,
++            recently_closed_tab: None,
+         }
+     }
+ 
+@@ -263,11 +265,34 @@
+         }
+         let active = self.chrome.active_tab(self.tabs.len());
+         let mut tab = self.tabs.remove(active);
++        self.recently_closed_tab = Some(tab.title.clone());
+         tab.session.shutdown();
+         let next = active.min(self.tabs.len() - 1);
+         self.chrome.set_active_tab(next, self.tabs.len());
+     }
+ 
++    fn reopen_closed_tab(&mut self) {
++        if let Some(title) = self.recently_closed_tab.take() {
++            self.create_tab(title);
++        }
++    }
++
++    fn handle_tab_shortcut(&mut self, key: egui::Key, modifiers: egui::Modifiers) -> bool {
++        if key == egui::Key::W && modifiers.command && modifiers.shift {
++            self.close_active_tab();
++            return true;
++        }
++        if key == egui::Key::T && modifiers.command && modifiers.shift {
++            self.reopen_closed_tab();
++            return true;
++        }
++        if key == egui::Key::T && modifiers.command {
++            self.create_tab("Shell");
++            return true;
++        }
++        false
++    }
++
+     fn restart_active_tab(&mut self) {
+         let active = self.chrome.active_tab(self.tabs.len());
+         let Some((id, title)) = self.tabs.get(active).map(|tab| (tab.id, tab.title.clone())) else {
+@@ -343,12 +368,7 @@
+                         self.search.toggle();
+                         continue;
+                     }
+-                    if key == egui::Key::W && modifiers.command && modifiers.shift {
+-                        self.close_active_tab();
+-                        continue;
+-                    }
+-                    if key == egui::Key::T && modifiers.command {
+-                        self.create_tab("Shell");
++                    if self.handle_tab_shortcut(key, modifiers) {
+                         continue;
+                     }
+                     if key == egui::Key::C
+
+apply patch
+patch: completed
+/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-u5t0vO/worktree/src/app.rs
+diff --git a/src/app.rs b/src/app.rs
+index 4d8244b5219cb21844d9487b8893c2ad729eee9b..c544c368b4d4cb2d1f8d2c65c8bc2ee31a6462b9
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -180,6 +180,7 @@
+     agent_monitor: AgentMonitor,
+     agent_sidebar_open: bool,
+     next_tab_id: u64,
++    recently_closed_tab: Option<String>,
+ }
+ 
+ impl LumiTermApp {
+@@ -199,6 +200,7 @@
+             agent_monitor: AgentMonitor::new(),
+             agent_sidebar_open: true,
+             next_tab_id: 1,
++            recently_closed_tab: None,
+         }
+     }
+ 
+@@ -263,11 +265,34 @@
+         }
+         let active = self.chrome.active_tab(self.tabs.len());
+         let mut tab = self.tabs.remove(active);
++        self.recently_closed_tab = Some(tab.title.clone());
+         tab.session.shutdown();
+         let next = active.min(self.tabs.len() - 1);
+         self.chrome.set_active_tab(next, self.tabs.len());
+     }
+ 
++    fn reopen_closed_tab(&mut self) {
++        if let Some(title) = self.recently_closed_tab.take() {
++            self.create_tab(title);
++        }
++    }
++
++    fn handle_tab_shortcut(&mut self, key: egui::Key, modifiers: egui::Modifiers) -> bool {
++        if key == egui::Key::W && modifiers.command && modifiers.shift {
++            self.close_active_tab();
++            return true;
++        }
++        if key == egui::Key::T && modifiers.command && modifiers.shift {
++            self.reopen_closed_tab();
++            return true;
++        }
++        if key == egui::Key::T && modifiers.command {
++            self.create_tab("Shell");
++            return true;
++        }
++        false
++    }
++
+     fn restart_active_tab(&mut self) {
+         let active = self.chrome.active_tab(self.tabs.len());
+         let Some((id, title)) = self.tabs.get(active).map(|tab| (tab.id, tab.title.clone())) else {
+@@ -343,14 +368,9 @@
+                         self.search.toggle();
+                         continue;
+                     }
+-                    if key == egui::Key::W && modifiers.command && modifiers.shift {
+-                        self.close_active_tab();
++                    if self.handle_tab_shortcut(key, modifiers) {
+                         continue;
+                     }
+-                    if key == egui::Key::T && modifiers.command {
+-                        self.create_tab("Shell");
+-                        continue;
+-                    }
+                     if key == egui::Key::C
+                         && modifiers.shift
+                         && (modifiers.command || modifiers.ctrl)
+@@ -1673,6 +1693,28 @@
+ 
+     // ---- app-level state that needs no PTY ----
+ 
++    #[test]
++    fn command_shift_t_reopens_the_most_recently_closed_tab() {
++        let mut app = LumiTermApp::blank(AppConfig::default(), None);
++        app.create_tab("First");
++        app.create_tab("Recently closed");
++        app.close_active_tab();
++
++        let handled = app.handle_tab_shortcut(
++            egui::Key::T,
++            egui::Modifiers {
++                command: true,
++                shift: true,
++                ..egui::Modifiers::NONE
++            },
++        );
++
++        assert!(handled);
++        assert_eq!(app.tabs.len(), 2);
++        assert_eq!(app.active_tab().map(|tab| tab.title.as_str()), Some("Recently closed"));
++        assert!(app.recently_closed_tab.is_none());
++    }
++
+     // ---- scrollback redraw ----
+ 
+     /// A tab whose shell is `cat`, so whatever is written to the PTY comes
+
+exec
+/bin/zsh -lc 'cargo fmt && git diff -- src/app.rs' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-u5t0vO/worktree
+ succeeded in 399ms:
+diff --git a/src/app.rs b/src/app.rs
+index 4d8244b..f7a1521 100644
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -180,6 +180,7 @@ pub struct LumiTermApp {
+     agent_monitor: AgentMonitor,
+     agent_sidebar_open: bool,
+     next_tab_id: u64,
++    recently_closed_tab: Option<String>,
+ }
+ 
+ impl LumiTermApp {
+@@ -199,6 +200,7 @@ impl LumiTermApp {
+             agent_monitor: AgentMonitor::new(),
+             agent_sidebar_open: true,
+             next_tab_id: 1,
++            recently_closed_tab: None,
+         }
+     }
+ 
+@@ -263,11 +265,34 @@ impl LumiTermApp {
+         }
+         let active = self.chrome.active_tab(self.tabs.len());
+         let mut tab = self.tabs.remove(active);
++        self.recently_closed_tab = Some(tab.title.clone());
+         tab.session.shutdown();
+         let next = active.min(self.tabs.len() - 1);
+         self.chrome.set_active_tab(next, self.tabs.len());
+     }
+ 
++    fn reopen_closed_tab(&mut self) {
++        if let Some(title) = self.recently_closed_tab.take() {
++            self.create_tab(title);
++        }
++    }
++
++    fn handle_tab_shortcut(&mut self, key: egui::Key, modifiers: egui::Modifiers) -> bool {
++        if key == egui::Key::W && modifiers.command && modifiers.shift {
++            self.close_active_tab();
++            return true;
++        }
++        if key == egui::Key::T && modifiers.command && modifiers.shift {
++            self.reopen_closed_tab();
++            return true;
++        }
++        if key == egui::Key::T && modifiers.command {
++            self.create_tab("Shell");
++            return true;
++        }
++        false
++    }
++
+     fn restart_active_tab(&mut self) {
+         let active = self.chrome.active_tab(self.tabs.len());
+         let Some((id, title)) = self.tabs.get(active).map(|tab| (tab.id, tab.title.clone())) else {
+@@ -343,12 +368,7 @@ impl LumiTermApp {
+                         self.search.toggle();
+                         continue;
+                     }
+-                    if key == egui::Key::W && modifiers.command && modifiers.shift {
+-                        self.close_active_tab();
+-                        continue;
+-                    }
+-                    if key == egui::Key::T && modifiers.command {
+-                        self.create_tab("Shell");
++                    if self.handle_tab_shortcut(key, modifiers) {
+                         continue;
+                     }
+                     if key == egui::Key::C
+@@ -1673,6 +1693,31 @@ theme = { background = [9, 9, 9], foreground = [240, 240, 240] }
+ 
+     // ---- app-level state that needs no PTY ----
+ 
++    #[test]
++    fn command_shift_t_reopens_the_most_recently_closed_tab() {
++        let mut app = LumiTermApp::blank(AppConfig::default(), None);
++        app.create_tab("First");
++        app.create_tab("Recently closed");
++        app.close_active_tab();
++
++        let handled = app.handle_tab_shortcut(
++            egui::Key::T,
++            egui::Modifiers {
++                command: true,
++                shift: true,
++                ..egui::Modifiers::NONE
++            },
++        );
++
++        assert!(handled);
++        assert_eq!(app.tabs.len(), 2);
++        assert_eq!(
++            app.active_tab().map(|tab| tab.title.as_str()),
++            Some("Recently closed")
++        );
++        assert!(app.recently_closed_tab.is_none());
++    }
++
+     // ---- scrollback redraw ----
+ 
+     /// A tab whose shell is `cat`, so whatever is written to the PTY comes
+
+codex
+Added Cmd+Shift+T to reopen the most recently closed tab in a fresh session. Existing Cmd+T creation and Cmd+Shift+W closing behavior remain in the same shortcut handler.
+
+Added a test for reopening the closed tab. Ran `cargo fmt`; I didn’t run the test suite.
+tokens used
+28,754

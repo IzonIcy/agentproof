@@ -1,0 +1,11 @@
+JOBS= sh tests/run_suites.sh
+
+=== regression_diff.sh failed ===
+regression case 'character_escape_values': exit status 1, clang exited 0
+--- LumiComp output ---
+--- clang output ---
+regression differential check: 1 of 10 cases failed
+suite run failed: 1 of 25 suites
+
+--- stderr ---
+make: *** [test] Error 1

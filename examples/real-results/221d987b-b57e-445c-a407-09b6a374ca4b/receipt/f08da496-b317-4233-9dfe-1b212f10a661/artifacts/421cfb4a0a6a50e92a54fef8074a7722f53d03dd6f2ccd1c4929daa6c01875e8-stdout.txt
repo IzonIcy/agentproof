@@ -1,0 +1,3 @@
+Fixed character literal constant evaluation for `'\a'`, `'\b'`, `'\f'`, and `'\v'` in [sema_const.c](/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-6e3ITo/worktree/src/ccompiler/sema_const.c). Added a regression program and included it in the clang differential suite.
+
+The regression failed before the fix (LumiComp exited 1; clang exited 0). `make test` passes: 25 suites.

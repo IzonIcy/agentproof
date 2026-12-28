@@ -67,9 +67,25 @@ The receipt directory:
   replay.json
 ```
 
+### Try it
+
+```sh
+receipt demo --out /tmp/receipt-demo
+receipt list
+receipt open
+```
+
+`receipt demo` writes a complete example receipt and opens the proof page. `receipt list` prints every session under `~/.receipt/sessions` and `.receipt/`. `receipt open` opens the newest receipt's HTML page.
+
+### GitHub Action
+
+`packages/receipt/action.yml` verifies receipts in CI. The workflow in `.github/workflows/verify-receipts.yml` verifies the example session, every Taskrun receipt, and any `.receipt` directory on each pull request and push to `main`.
+
 ## Taskrun
 
 Taskrun runs a coding agent on a real task, grades the result, and writes a receipt. The leaderboard ranks models by pass rate, then median time, and shows a task matrix so you can see which model passes which task.
+
+Repeated runs report pass^k: the share of runs that pass all k repeats, so a model that passes once in three scores lower than one that passes three times. Every run writes a manifest with the task hash, base commit, model, harness version, OS, and Node version. `taskrun compare` renders a Markdown, JSON, or HTML diff between two result sets.
 
 ![Taskrun leaderboard](docs/leaderboard.png)
 
@@ -78,8 +94,9 @@ taskrun run --task tasks/lumiterm-add-feature.yaml \
   --harness codex --model gpt-6-luna --repeat 3
 
 taskrun report results --format markdown
+taskrun report results --format json
 taskrun report results --format html --out results/leaderboard.html
-taskrun compare results/baseline results/candidate
+taskrun compare results/baseline results/candidate --format html --out results/compare.html
 ```
 
 A task file:
@@ -99,7 +116,7 @@ timeoutSeconds: 900
 
 Harnesses: `generic` (with `--agent-cmd`), `codex`, `opencode`, and `t3`. The `generic` harness runs `sh -c <agent-cmd>` with `TASKRUN_PROMPT` set to the prompt.
 
-The leaderboard has a standings table, a task matrix, a runs table with receipt links, and a "Run your own" block. It adapts to light and dark. The real leaderboard from the five tasks is in `examples/real-results/`.
+The leaderboard has a standings table, a task matrix, a runs table with receipt links, and a "Run your own" block. It adapts to light and dark. The real leaderboard in `examples/real-results/` runs the five tasks across three models with three repeats each.
 
 ![Taskrun leaderboard light](docs/leaderboard-light.png)
 
@@ -130,7 +147,7 @@ Muster reads:
 }
 ```
 
-Click a row to focus the terminal tab by TTY, open the T3 Code thread, or open the receipt. No network, no account, no telemetry.
+Click a row to focus the terminal tab by TTY, open the T3 Code thread, or open the receipt. A waiting Receipt session appears under Needs attention with its title and repo, and Jump opens its `receipt.html` proof page. No network, no account, no telemetry.
 
 ![Muster empty](docs/agentbar-empty.png)
 
@@ -185,12 +202,14 @@ agentproof/
       Sources/Agentbar/
         AgentbarApp.swift
         MenuBarView.swift
-        Models/AgentSession.swift
+        Models/
+          AgentSession.swift
         Sources/
           ProcessSource.swift
           ReceiptSource.swift
-          T3CodeSource.swift
+          SessionSource.swift
           SessionStore.swift
+          T3CodeSource.swift
         Actions/
           FocusTerminal.swift
           OpenT3Thread.swift
@@ -205,6 +224,7 @@ agentproof/
   tasks/
   examples/
   docs/
+  .github/workflows/verify-receipts.yml
 ```
 
 ## Tests
@@ -217,14 +237,6 @@ cd packages/agentbar && swift test
 
 The suite covers canonical JSON and hashing, the receipt recorder, verification and tamper checks, Markdown and HTML rendering, the badge, replay, the T3 Code adapter, Taskrun task loading, running, grading, standings, the task matrix, reports, comparison, and the Muster parsers and merge logic.
 
-## Constraints
-
-- No posting, no PRs, no comments, no launches. Everything stays local until Ryan says so.
-- Free Capy models only for review. No Codex reviewer, no paid models.
-- Do not touch Maya.
-- No new Captains. One build Captain, Lauren, owns the build threads.
-- No Linux box.
-
 ## Status
 
-Receipt, Taskrun, and Muster are built and tested. The five Taskrun tasks have run end to end with one model, and Receipt has a real wrapped session. Next: run the five tasks across more models, and use Muster for a week. Then pick the one with the most pull.
+Receipt, Taskrun, and Muster are built and tested. The five Taskrun tasks have run across three models with three repeats each: gpt-5.6-luna leads at 93% pass rate and 80% pass all three repeats, gpt-6-luna is at 73% and 60%, and google/gemini-3.1-flash-lite is at 60% and 60%. Receipt has a real wrapped session, and Muster shows Receipt sessions next to terminal and T3 Code sessions. Next: use Muster for a week, then pick the one with the most pull.

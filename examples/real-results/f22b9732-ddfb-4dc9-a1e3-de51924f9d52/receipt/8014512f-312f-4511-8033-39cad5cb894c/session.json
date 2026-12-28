@@ -1,0 +1,15 @@
+{
+  "id": "8014512f-312f-4511-8033-39cad5cb894c",
+  "createdAt": "2026-12-28T23:06:22.156Z",
+  "cwd": "/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-O0aCHH/worktree",
+  "title": "test the agent sidebar idle transition",
+  "task": {
+    "prompt": "Add a test in src/agent_status.rs that covers the transition from Running to Idle after 10 seconds of silence. The test should fail if the idle threshold is wrong. Keep the existing tests green.",
+    "repo": "~/Developer/GitHub/Lumi-Term",
+    "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c"
+  },
+  "agent": {
+    "harness": "opencode",
+    "model": "google/gemini-3.1-flash-lite"
+  }
+}

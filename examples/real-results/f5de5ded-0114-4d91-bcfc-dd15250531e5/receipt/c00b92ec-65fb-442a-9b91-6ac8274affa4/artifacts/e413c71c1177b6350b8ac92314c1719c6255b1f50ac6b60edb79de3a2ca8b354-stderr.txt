@@ -1,0 +1,1195 @@
+Reading additional input from stdin...
+OpenAI Codex v0.177.4
+--------
+workdir: /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree
+model: gpt-6-luna
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a2be82-55e5-7163-88bc-b77769d45a2b
+--------
+user
+Fix character literal escape handling so '\a', '\b', '\f', and '\v' produce the correct values (7, 8, 12, 11). Add a regression test under tests/ that fails before the fix and passes after it. Keep the existing test suite green.
+2026-12-28T21:15:43.616760Z  WARN codex_mcp_startup: MCP server unavailable server_name="github" reason="startup still pending; omitted from this turn"
+codex
+I’ll trace the lexer’s character escape path, add a focused regression case, then make the smallest fix and run the project’s test gate.
+exec
+/bin/zsh -lc "git log --oneline -15 && rg -n \"\\\\\\\\[abfv]|character literal|escape\" src tests" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree
+ succeeded in 0ms:
+ef98859 drop the hello binary from the docs audit
+8ecc2ac correct stale counts and the verify claim in the docs
+437bdc3 drop the demo recording (#23)
+d2f732f fold sizeof in the front end instead of refusing it at the backend (#22)
+4157422 add a build log for the pipeline and its checks (#21)
+223df99 collapse the backend blocks that were written twice (#20)
+3eac203 remove the werror target that races clean against test (#19)
+42443b5 Merge pull request #18 from IzonIcy/audit/agent-text
+ac392eb merge origin/main into the audit branch
+2d3be38 accept a repeated file-scope declaration (#17)
+7c0313b evaluate the #if condition instead of guessing at it (#16)
+c5e74d5 make the build and the suite enforce two rules AGENTS.md states (#15)
+f4e8d72 run the test suites in parallel (#14)
+c4f9924 name verify for what it runs
+e66ddbb check the generated docs in their own ci job
+src/ccompiler/x86.c:451:            case 'a': cc_builder_append_range(&builder, "\a", 1); break;
+src/ccompiler/x86.c:452:            case 'b': cc_builder_append_range(&builder, "\b", 1); break;
+src/ccompiler/x86.c:453:            case 'f': cc_builder_append_range(&builder, "\f", 1); break;
+src/ccompiler/x86.c:454:            case 'v': cc_builder_append_range(&builder, "\v", 1); break;
+src/ccompiler/main.c:124:        char escaped[8];
+src/ccompiler/main.c:143:            case '\v':
+src/ccompiler/main.c:144:                fragment = "\\v";
+src/ccompiler/main.c:146:            case '\f':
+src/ccompiler/main.c:147:                fragment = "\\f";
+src/ccompiler/main.c:154:                    escaped[0] = (char)ch;
+src/ccompiler/main.c:155:                    escaped[1] = '\0';
+src/ccompiler/main.c:156:                    fragment = escaped;
+src/ccompiler/main.c:158:                    snprintf(escaped, sizeof(escaped), "\\x%02X", ch);
+src/ccompiler/main.c:159:                    fragment = escaped;
+src/ccompiler/main.c:198:static void cc_escape_json_string(const char *src, char *dest, size_t dest_size) {
+src/ccompiler/main.c:245:        char kind_escaped[512];
+src/ccompiler/main.c:246:        cc_escape_json_string(cc_ast_kind_name(node->kind), kind_escaped, sizeof(kind_escaped));
+src/ccompiler/main.c:247:        fprintf(out, "\"kind\": \"%s\",\n", kind_escaped);
+src/ccompiler/main.c:263:            char text_escaped[512];
+src/ccompiler/main.c:264:            cc_escape_json_string(node->text, text_escaped, sizeof(text_escaped));
+src/ccompiler/main.c:265:            fprintf(out, "\"text\": \"%s\"", text_escaped);
+tests/invariants/manifest.tsv:18:# \n in a stdout cell is a newline and is the only escape. An empty cell means
+tests/lexer_smoke.sh:89:cat > "$TMP_DIR/unterminated_escape.c" <<'EOF'
+tests/lexer_smoke.sh:134:expect_failure "$TMP_DIR/unterminated_escape.c"
+src/ccompiler/lexer.c:350:        if (ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r' || ch == '\v' || ch == '\f') {
+src/ccompiler/lexer.c:606:static void cc_consume_unicode_escape(CCLexer *lexer, CCSpan start, size_t digits, const char *label) {
+src/ccompiler/lexer.c:616:        cc_add_diagnostic(lexer, cc_span_from_start(lexer, start), "%s escape requires exactly %zu hexadecimal digits", label, digits);
+src/ccompiler/lexer.c:620:static void cc_lex_escape_sequence(CCLexer *lexer) {
+src/ccompiler/lexer.c:628:        cc_add_diagnostic(lexer, start, "unfinished escape sequence at end of file");
+src/ccompiler/lexer.c:654:                cc_report_error(lexer, start, "\\x escape requires at least one hexadecimal digit");
+src/ccompiler/lexer.c:659:            cc_consume_unicode_escape(lexer, start, 4, "\\u");
+src/ccompiler/lexer.c:663:            cc_consume_unicode_escape(lexer, start, 8, "\\U");
+src/ccompiler/lexer.c:678:            cc_report_error(lexer, start, "unknown escape sequence");
+src/ccompiler/lexer.c:712:            cc_lex_escape_sequence(lexer);
+
+exec
+/bin/zsh -lc "sed -n '580,690p' src/ccompiler/lexer.c && sed -n '1,190p' tests/lexer_smoke.sh && rg -n \"char.*literal|character|\\\\\\\\n|\\\\\\\\t\" tests" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree
+ succeeded in 0ms:
+    }
+
+    cc_finish_number(lexer, start, is_float, invalid_octal);
+    cc_add_token(lexer, is_float ? CC_TOKEN_FLOAT_LITERAL : CC_TOKEN_INTEGER_LITERAL, start);
+}
+
+static void cc_lex_number(CCLexer *lexer, bool starts_with_dot) {
+    CCSpan start;
+
+    start = cc_begin_span(lexer);
+
+    if (!starts_with_dot && cc_peek(lexer, 0) == '0') {
+        if (cc_peek(lexer, 1) == 'x' || cc_peek(lexer, 1) == 'X') {
+            cc_lex_hex_literal(lexer, start);
+            return;
+        }
+
+        if (cc_peek(lexer, 1) == 'b' || cc_peek(lexer, 1) == 'B') {
+            cc_lex_binary_literal(lexer, start);
+            return;
+        }
+    }
+
+    cc_lex_decimal_literal(lexer, start, starts_with_dot);
+}
+
+static void cc_consume_unicode_escape(CCLexer *lexer, CCSpan start, size_t digits, const char *label) {
+    size_t count;
+
+    count = 0;
+    while (count < digits && cc_is_hex_digit(cc_peek(lexer, 0))) {
+        cc_advance(lexer);
+        count++;
+    }
+
+    if (count != digits) {
+        cc_add_diagnostic(lexer, cc_span_from_start(lexer, start), "%s escape requires exactly %zu hexadecimal digits", label, digits);
+    }
+}
+
+static void cc_lex_escape_sequence(CCLexer *lexer) {
+    CCSpan start;
+    char ch;
+
+    start = cc_begin_span(lexer);
+    ch = cc_peek(lexer, 0);
+
+    if (ch == '\0') {
+        cc_add_diagnostic(lexer, start, "unfinished escape sequence at end of file");
+        return;
+    }
+
+    if (ch == '\n' || ch == '\r') {
+        cc_advance(lexer);
+        return;
+    }
+
+    switch (ch) {
+        case '\'':
+        case '"':
+        case '?':
+        case '\\':
+        case 'a':
+        case 'b':
+        case 'f':
+        case 'n':
+        case 'r':
+        case 't':
+        case 'v':
+            cc_advance(lexer);
+            return;
+        case 'x':
+            cc_advance(lexer);
+            if (cc_consume_digits(lexer, cc_is_hex_digit) == 0) {
+                cc_report_error(lexer, start, "\\x escape requires at least one hexadecimal digit");
+            }
+            return;
+        case 'u':
+            cc_advance(lexer);
+            cc_consume_unicode_escape(lexer, start, 4, "\\u");
+            return;
+        case 'U':
+            cc_advance(lexer);
+            cc_consume_unicode_escape(lexer, start, 8, "\\U");
+            return;
+        default:
+            if (cc_is_octal_digit(ch)) {
+                size_t count;
+
+                count = 0;
+                while (count < 3 && cc_is_octal_digit(cc_peek(lexer, 0))) {
+                    cc_advance(lexer);
+                    count++;
+                }
+                return;
+            }
+
+            cc_advance(lexer);
+            cc_report_error(lexer, start, "unknown escape sequence");
+            return;
+    }
+}
+
+static void cc_lex_quoted_literal(CCLexer *lexer, size_t prefix_length, bool is_char) {
+    CCSpan start;
+    char terminator;
+    bool closed;
+
+    start = cc_begin_span(lexer);
+    terminator = is_char ? '\'' : '"';
+    closed = false;
+#!/bin/sh
+
+set -eu
+
+ROOT_DIR=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+BINARY="$ROOT_DIR/build/bin/C-Compiler"
+TMP_DIR=$(mktemp -d)
+LAST_OUTPUT="$TMP_DIR/last-output.txt"
+
+cleanup() {
+    rm -rf "$TMP_DIR"
+}
+
+trap cleanup EXIT INT TERM
+
+expect_success() {
+    input_file=$1
+
+    if ! "$BINARY" --dump-tokens lex "$input_file" >"$LAST_OUTPUT" 2>&1; then
+        echo "expected success for $input_file" >&2
+        cat "$LAST_OUTPUT" >&2
+        exit 1
+    fi
+}
+
+expect_failure() {
+    input_file=$1
+
+    if "$BINARY" lex "$input_file" >"$LAST_OUTPUT" 2>&1; then
+        echo "expected failure for $input_file" >&2
+        cat "$LAST_OUTPUT" >&2
+        exit 1
+    fi
+}
+
+expect_output_contains() {
+    needle=$1
+
+    if ! grep -Fq "$needle" "$LAST_OUTPUT"; then
+        echo "expected output to contain: $needle" >&2
+        cat "$LAST_OUTPUT" >&2
+        exit 1
+    fi
+}
+
+expect_output_not_contains() {
+    needle=$1
+
+    if grep -Fq "$needle" "$LAST_OUTPUT"; then
+        echo "expected output not to contain: $needle" >&2
+        cat "$LAST_OUTPUT" >&2
+        exit 1
+    fi
+}
+
+cat > "$TMP_DIR/valid_hex_int.c" <<'EOF'
+int value = 0x1e3;
+EOF
+
+cat > "$TMP_DIR/valid_float_from_zero.c" <<'EOF'
+double value = 09e1;
+EOF
+
+cat > "$TMP_DIR/prefixed_literals.c" <<'EOF'
+int main(void) {
+    wchar_t a = L'a';
+    char16_t b = u'Z';
+    char32_t c = U"wide";
+    return 0;
+}
+EOF
+
+cat > "$TMP_DIR/comment_trivia.c" <<'EOF'
+int answer = 41; // stripped_identifier
+/* hidden_name */ int next = answer + 1;
+EOF
+
+cat > "$TMP_DIR/digraphs.c" <<'EOF'
+<%
+int values<:2:> = <% 1, 2 %>;
+%:define JOIN(a, b) a %:%: b
+%>
+EOF
+
+cat > "$TMP_DIR/invalid_hex_float.c" <<'EOF'
+double value = 0x1.;
+EOF
+
+cat > "$TMP_DIR/unterminated_escape.c" <<'EOF'
+const char *message = "abc\
+EOF
+
+cat > "$TMP_DIR/malformed_suffixes.c" <<'EOF'
+int a = 123abc;
+int b = 0b10foo;
+double c = 0x1p;
+EOF
+
+expect_success "$ROOT_DIR/examples/feature_showcase.c"
+expect_output_contains "float                    0x1.fp3"
+
+expect_success "$TMP_DIR/valid_hex_int.c"
+expect_output_contains "integer                  0x1e3"
+
+expect_success "$TMP_DIR/valid_float_from_zero.c"
+expect_output_contains "float                    09e1"
+
+expect_success "$TMP_DIR/prefixed_literals.c"
+expect_output_contains "char                     L'a'"
+expect_output_contains "char                     u'Z'"
+expect_output_contains "string                   U\"wide\""
+
+expect_success "$TMP_DIR/comment_trivia.c"
+expect_output_contains "identifier               answer"
+expect_output_contains "identifier               next"
+expect_output_not_contains "stripped_identifier"
+expect_output_not_contains "hidden_name"
+
+expect_success "$TMP_DIR/digraphs.c"
+expect_output_contains "lbrace                   <%"
+expect_output_contains "lbracket                 <:"
+expect_output_contains "rbracket                 :>"
+expect_output_contains "rbrace                   %>"
+expect_output_contains "hash                     %:"
+expect_output_contains "hash_hash                %:%:"
+
+expect_failure "$ROOT_DIR/examples/lexer_errors.c"
+expect_output_contains "unterminated string literal"
+expect_output_contains "unterminated block comment"
+
+expect_failure "$TMP_DIR/invalid_hex_float.c"
+expect_output_contains "hexadecimal floating literal requires a 'p' exponent"
+
+expect_failure "$TMP_DIR/unterminated_escape.c"
+expect_output_contains "unterminated string literal"
+
+expect_failure "$TMP_DIR/malformed_suffixes.c"
+expect_output_contains "invalid suffix on numeric literal"
+expect_output_contains "hexadecimal floating literal requires digits after the exponent"
+tests/arrays/global_1d.c:12:    printf("squares=%d %d %d\n", squares[0], squares[3], squares[5]);
+tests/gen/pointer_programs.awk:19:        printf "int printf(const char *format, ...);\n\n" > path
+tests/gen/pointer_programs.awk:20:        printf "int main(void) {\n" >> path
+tests/gen/pointer_programs.awk:21:        printf "    int arr[8];\n" >> path
+tests/gen/pointer_programs.awk:22:        printf "    int *p;\n" >> path
+tests/gen/pointer_programs.awk:25:            printf "    arr[%d] = %d;\n", slot, values[slot + 1] >> path
+tests/gen/pointer_programs.awk:36:                printf "    p = arr + %d;\n", base >> path
+tests/gen/pointer_programs.awk:37:                printf "    printf(\"case%d deref=%%d\\n\", *(p + %d));\n", step, offset >> path
+tests/gen/pointer_programs.awk:39:                printf "    p = arr + %d;\n", base >> path
+tests/gen/pointer_programs.awk:40:                printf "    printf(\"case%d sub=%%d\\n\", p[%d]);\n", step, offset >> path
+tests/gen/pointer_programs.awk:42:                printf "    *(arr + %d) = %d;\n", base + offset, value >> path
+tests/gen/pointer_programs.awk:43:                printf "    printf(\"case%d write=%%d\\n\", arr[%d]);\n", step, base + offset >> path
+tests/gen/pointer_programs.awk:45:                printf "    p = &arr[%d];\n", base >> path
+tests/gen/pointer_programs.awk:46:                printf "    *(p + %d) = %d;\n", offset, value >> path
+tests/gen/pointer_programs.awk:47:                printf "    printf(\"case%d store=%%d\\n\", arr[%d]);\n", step, base + offset >> path
+tests/gen/pointer_programs.awk:49:                printf "    arr[%d] = %d;\n", base, value >> path
+tests/gen/pointer_programs.awk:50:                printf "    printf(\"case%d read=%%d\\n\", *(arr + %d));\n", step, base >> path
+tests/gen/pointer_programs.awk:52:                printf "    p = arr;\n" >> path
+tests/gen/pointer_programs.awk:53:                printf "    p = p + %d;\n", base >> path
+tests/gen/pointer_programs.awk:54:                printf "    printf(\"case%d moved=%%d\\n\", *p);\n", step >> path
+tests/gen/pointer_programs.awk:58:        printf "    return 0;\n" >> path
+tests/gen/pointer_programs.awk:59:        printf "}\n" >> path
+tests/array_shape_limits.sh:89:    printf 'int printf(const char *format, ...);\nint box%s;\nint main(void) {\n    box%s = 7;\n    printf("%%d\\n", box%s);\n    return 0;\n}\n' \
+tests/array_shape_limits.sh:118:        printf 'int printf(const char *format, ...);\nint main(void) {\n    %s shelf[%d];\n    shelf[0] = 7;\n    shelf[%d] = 1;\n    printf("%%d\\n", (int)shelf[0] + (int)shelf[%d]);\n    return 0;\n}\n' \
+tests/array_shape_limits.sh:169:    printf 'int printf(const char *format, ...);\nint main(void) {\n    char shelf[%d];\n    shelf[0] = 7;\n    shelf[%d] = 1;\n    printf("%%d\\n", (int)shelf[0] + (int)shelf[%d]);\n    return 0;\n}\n' \
+tests/array_shape_limits.sh:205:    printf 'int printf(const char *format, ...);\nint cube%s;\nint main(void) {\n    cube%s = 1;\n    printf("%%d\\n", 1);\n    return 0;\n}\n' \
+tests/array_shape_limits.sh:218:printf 'char byte_cube[65536][65536][65536][32767];\nint main(void) { return 0; }\n' >"$SOURCE"
+tests/array_shape_limits.sh:231:printf 'typedef int row[4];\nrow values[2];\nint main(void) {\n    values[0][1] = 3;\n    return values[0][1];\n}\n' >"$SOURCE"
+tests/array_shape_limits.sh:239:printf 'typedef int row[4];\nint main(void) {\n    row local;\n    local[2] = 9;\n    return local[2];\n}\n' >"$SOURCE"
+tests/array_shape_limits.sh:248:printf 'int printf(const char *format, ...);\ntypedef int *int_pointer;\nint main(void) {\n    int value = 7;\n    int_pointer pointer = &value;\n    printf("%%d\\n", *pointer);\n    return 0;\n}\n' >"$SOURCE"
+tests/run_suites.sh:39:        printf '%s\t%s\t%s\t%s\n' "$verdict" "$index" "$entry" "$(( $(now_ms) - began ))" >>"$WORK/results"
+tests/run_suites.sh:95:    printf '\n=== %s failed ===\n' "$entry"
+tests/nesting_limits.sh:197:    printf "return 0; }\n"
+tests/arrays/decay_to_pointer.c:29:    printf("row0=%d row2=%d second=%d %d\n", sum_row(table[0], 4), sum_row(table[2], 4), second[0], second[3]);
+tests/gen/wide_programs.awk:21:        printf "int printf(const char *format, ...);\n\n" > path
+tests/gen/wide_programs.awk:22:        printf "long long g_scaled(int seed) { return 4294967296 * (long long)seed + 7; }\n" >> path
+tests/gen/wide_programs.awk:23:        printf "unsigned int g_wrapped(unsigned int left, unsigned int right) { return left + right; }\n" >> path
+tests/gen/wide_programs.awk:24:        printf "long long g_product(long long left, long long right) { return left * right; }\n\n" >> path
+tests/gen/wide_programs.awk:26:        printf "int main(void) {\n" >> path
+tests/gen/wide_programs.awk:27:        printf "    long long wide = 0;\n" >> path
+tests/gen/wide_programs.awk:28:        printf "    unsigned long bigger = 0;\n" >> path
+tests/gen/wide_programs.awk:29:        printf "    unsigned int wrapped = 0;\n" >> path
+tests/gen/wide_programs.awk:30:        printf "    int narrow = 0;\n" >> path
+tests/gen/wide_programs.awk:42:                printf "    wide = %su;\n", literal >> path
+tests/gen/wide_programs.awk:43:                printf "    printf(\"case%d wide=%%lld\\n\", wide);\n", step >> path
+tests/gen/wide_programs.awk:45:                printf "    wide = %su;\n", literal >> path
+tests/gen/wide_programs.awk:46:                printf "    printf(\"case%d quot=%%lld\\n\", wide / %d);\n", step, small_positive() >> path
+tests/gen/wide_programs.awk:48:                printf "    printf(\"case%d scaled=%%lld\\n\", g_scaled(%d));\n", step, small_positive() >> path
+tests/gen/wide_programs.awk:50:                printf "    printf(\"case%d scaledcmp=%%d\\n\", g_scaled(2) > 4294967295);\n", step >> path
+tests/gen/wide_programs.awk:52:                printf "    wrapped = %du;\n", posed >> path
+tests/gen/wide_programs.awk:53:                printf "    wrapped = wrapped + %du;\n", spare >> path
+tests/gen/wide_programs.awk:54:                printf "    printf(\"case%d wrapped=%%u\\n\", wrapped);\n", step >> path
+tests/gen/wide_programs.awk:56:                printf "    wrapped = %du;\n", posed >> path
+tests/gen/wide_programs.awk:57:                printf "    printf(\"case%d above=%%d\\n\", wrapped > %du);\n", step, spare >> path
+tests/gen/wide_programs.awk:59:                printf "    wrapped = %du;\n", posed >> path
+tests/gen/wide_programs.awk:60:                printf "    printf(\"case%d shrink=%%d\\n\", (int)(wrapped / 1000000));\n", step >> path
+tests/gen/wide_programs.awk:62:                printf "    narrow = %d;\n", small_literal >> path
+tests/gen/wide_programs.awk:63:                printf "    wide = narrow;\n", "" >> path
+tests/gen/wide_programs.awk:64:                printf "    printf(\"case%d widen=%%lld\\n\", wide * 4294967297);\n", step >> path
+tests/gen/wide_programs.awk:66:                printf "    printf(\"case%d product=%%lld\\n\", g_product(%d, %d));\n", step, small_literal, small_positive() >> path
+tests/gen/wide_programs.awk:68:                printf "    bigger = %su;\n", other >> path
+tests/gen/wide_programs.awk:69:                printf "    printf(\"case%d udiv=%%lu\\n\", bigger / %d);\n", step, small_positive() >> path
+tests/gen/wide_programs.awk:71:                printf "    bigger = %su;\n", other >> path
+tests/gen/wide_programs.awk:72:                printf "    printf(\"case%d ushift=%%lu\\n\", bigger >> %d);\n", step, 1 + rnd(8) >> path
+tests/gen/wide_programs.awk:74:                printf "    printf(\"case%d uret=%%u\\n\", g_wrapped(%du, %du));\n", step, posed, spare >> path
+tests/gen/wide_programs.awk:76:                printf "    wide = %su;\n", literal >> path
+tests/gen/wide_programs.awk:77:                printf "    printf(\"case%d masked=%%lld\\n\", (wide & 4294967295) | %d);\n", step, small_positive() >> path
+tests/gen/wide_programs.awk:79:                printf "    printf(\"case%d ubound=%%d\\n\", %su > %d);\n", step, literal, small_positive() >> path
+tests/gen/wide_programs.awk:83:        printf "    return 0;\n" >> path
+tests/gen/wide_programs.awk:84:        printf "}\n" >> path
+tests/floats/mixed_arithmetic.c:9:    printf("mul=%d\n", (int)(total * 2));
+tests/floats/mixed_arithmetic.c:12:    printf("rmul=%d\n", (int)(total * 2));
+tests/floats/mixed_arithmetic.c:15:    printf("add=%d\n", (int)(total * 2));
+tests/floats/mixed_arithmetic.c:18:    printf("div=%d\n", (int)(total * 2));
+tests/floats/mixed_arithmetic.c:21:    printf("sub=%d\n", (int)(total * 2));
+tests/floats/mixed_arithmetic.c:24:    printf("intmul=%d\n", (int)total);
+tests/arrays/local_array.c:38:    printf("local=%d %d shed=%d %d\n", local[0], alias[3], shed[0][2], shed[1][0]);
+tests/arrays/local_array.c:39:    printf("pairs=%d %d sum=%d\n", pairs[0][0], pairs[2][1], describe(shed[1], 3));
+tests/preprocessor_if_smoke.sh:39:# $1 is the condition, plus any leading directives, with \n for a newline.
+tests/preprocessor_if_smoke.sh:46:    printf '%s\nkeep\n#endif\nint main(void) { return 0; }\n' "$condition" >"$SOURCE"
+tests/preprocessor_if_smoke.sh:73:    printf '%s\nkeep\n#endif\nint main(void) { return 0; }\n' "$condition" >"$SOURCE"
+tests/preprocessor_if_smoke.sh:126:check_condition '#define A 0\n#if !A' 1
+tests/preprocessor_if_smoke.sh:127:check_condition '#define A 5\n#if A > 3' 1
+tests/preprocessor_if_smoke.sh:128:check_condition '#define A (2 + 3)\n#if A == 5' 1
+tests/preprocessor_if_smoke.sh:129:check_condition '#define A 1\n#if !defined(A)' 0
+tests/preprocessor_if_smoke.sh:136:check_refusal '#define F(x) x\n#if F(1)' "function-like macro 'F' is not supported in a condition"
+tests/floats/assign_and_return.c:16:    printf("assign=%d\n", (int)(d * 2));
+tests/floats/assign_and_return.c:19:    printf("literal=%d\n", (int)(d + 0.5));
+tests/floats/assign_and_return.c:22:    printf("truncate=%d\n", i);
+tests/floats/assign_and_return.c:24:    printf("return=%d %d\n", (int)(as_double(9) * 2), as_int(4.9));
+tests/gen/float_programs.awk:21:        printf "int printf(const char *format, ...);\n\n" > path
+tests/gen/float_programs.awk:22:        printf "double g_scale(int pixel, double factor) { return pixel * factor; }\n" >> path
+tests/gen/float_programs.awk:23:        printf "int g_trunc(double amount) { return amount; }\n" >> path
+tests/gen/float_programs.awk:24:        printf "double g_pick(int flag, double left, int right) { if (flag) { return left; } return right; }\n\n" >> path
+tests/gen/float_programs.awk:26:        printf "int main(void) {\n" >> path
+tests/gen/float_programs.awk:27:        printf "    int base = %d;\n", pick_ints() >> path
+tests/gen/float_programs.awk:28:        printf "    unsigned int wide = %du;\n", pick_unsigneds() >> path
+tests/gen/float_programs.awk:29:        printf "    double cell;\n" >> path
+tests/gen/float_programs.awk:30:        printf "    int whole;\n" >> path
+tests/gen/float_programs.awk:31:        printf "    double boxes[3];\n" >> path
+tests/gen/float_programs.awk:47:                printf "    %s = base * %s;\n", cell, factor >> path
+tests/gen/float_programs.awk:48:                printf "    printf(\"case%d mul=%%d\\n\", (int)(%s * 8));\n", step, cell >> path
+tests/gen/float_programs.awk:50:                printf "    %s = %s * base;\n", cell, factor >> path
+tests/gen/float_programs.awk:51:                printf "    printf(\"case%d rsub=%%d\\n\", (int)(%s - base));\n", step, cell >> path
+tests/gen/float_programs.awk:53:                printf "    %s = base / %s;\n", cell, factor >> path
+tests/gen/float_programs.awk:54:                printf "    printf(\"case%d quot=%%d\\n\", (int)(%s * 16));\n", step, cell >> path
+tests/gen/float_programs.awk:56:                printf "    whole = %s;\n", other >> path
+tests/gen/float_programs.awk:57:                printf "    printf(\"case%d trunc=%%d\\n\", whole);\n", step >> path
+tests/gen/float_programs.awk:59:                printf "    %s = base + %s;\n", cell, factor >> path
+tests/gen/float_programs.awk:60:                printf "    %s = %s - base;\n", cell, cell >> path
+tests/gen/float_programs.awk:61:                printf "    printf(\"case%d mixed=%%d\\n\", (int)(%s * 32));\n", step, cell >> path
+tests/gen/float_programs.awk:63:                printf "    printf(\"case%d lt=%%d\\n\", base < %s);\n", step, factor >> path
+tests/gen/float_programs.awk:64:                printf "    printf(\"case%d gt=%%d\\n\", base > %s);\n", step, other >> path
+tests/gen/float_programs.awk:66:                printf "    printf(\"case%d eq=%%d\\n\", base == %s);\n", step, factor >> path
+tests/gen/float_programs.awk:68:                printf "    printf(\"case%d scale=%%d\\n\", (int)(g_scale(base, %s) * 4));\n", step, factor >> path
+tests/gen/float_programs.awk:70:                printf "    printf(\"case%d narrow=%%d\\n\", g_trunc(%s));\n", step, factor >> path
+tests/gen/float_programs.awk:72:                printf "    %s = base;\n", cell >> path
+tests/gen/float_programs.awk:73:                printf "    %s = %s / 4;\n", cell, cell >> path
+tests/gen/float_programs.awk:74:                printf "    printf(\"case%d widen=%%d\\n\", (int)(%s * 64));\n", step, cell >> path
+tests/gen/float_programs.awk:76:                printf "    %s = wide;\n", cell >> path
+tests/gen/float_programs.awk:77:                printf "    printf(\"case%d usigned=%%d\\n\", (int)(%s / 1000000));\n", step, cell >> path
+tests/gen/float_programs.awk:79:                printf "    %s = -base;\n", cell >> path
+tests/gen/float_programs.awk:80:                printf "    %s = %s * %s;\n", cell, cell, factor >> path
+tests/gen/float_programs.awk:81:                printf "    printf(\"case%d negated=%%d\\n\", (int)(%s * 8));\n", step, cell >> path
+tests/gen/float_programs.awk:83:                printf "    printf(\"case%d pick=%%d\\n\", (int)(g_pick(%d, %s, %d) * 2));\n", step, left % 2 + 1, factor, right >> path
+tests/gen/float_programs.awk:85:                printf "    %s = (double)base + (double)%s;\n", cell, right >> path
+tests/gen/float_programs.awk:86:                printf "    printf(\"case%d casts=%%d\\n\", (int)(%s * 8));\n", step, cell >> path
+tests/gen/float_programs.awk:90:        printf "    return 0;\n" >> path
+tests/gen/float_programs.awk:91:        printf "}\n" >> path
+tests/floats/call_arguments.c:12:    printf("scaled=%d\n", (int)(scaled(4) * 2));
+tests/floats/call_arguments.c:13:    printf("halved=%d\n", halved(9.0));
+tests/floats/call_arguments.c:14:    printf("printf=%d\n", (int)(1.5 * 4));
+tests/arrays/global_2d.c:20:    printf("corners=%d %d total=%d\n", grid[0][0], grid[3][4], total);
+tests/golden/feature_showcase.ir:4:  message = u8"lexer demo\n"
+tests/arrays/global_3d.c:20:    printf("cube=%d %d %d total=%d\n", cube[0][0][0], cube[1][2][3], cube[1][0][2], total);
+tests/floats/casts.c:7:    printf("up=%d\n", (int)((double)i * 2));
+tests/floats/casts.c:8:    printf("down=%d\n", (int)d);
+tests/floats/casts.c:9:    printf("long=%d\n", (int)(long)d);
+tests/floats/casts.c:10:    printf("char=%d\n", (int)(char)65);
+tests/floats/casts.c:11:    printf("cond=%d\n", (double)i > 4.5);
+tests/diagnostics_located.sh:36:awk -F"$(printf '\t')" '!/^#/ && $4 ~ /^REFUSE:/ { print $1 }' \
+tests/floats/conversions_wide.c:12:    printf("large=%d\n", (int)(d / 1000000));
+tests/floats/conversions_wide.c:15:    printf("negative=%d\n", (int)(d * 2));
+tests/floats/conversions_wide.c:18:    printf("letter=%d\n", (int)d);
+tests/floats/conversions_wide.c:21:    printf("wide=%d\n", (int)(d / 1000000));
+tests/floats/conversions_wide.c:24:    printf("small=%d\n", (int)small);
+tests/floats/comparisons.c:24:    printf("hits=%d\n", hits);
+tests/regressions/indirect_load_width.c:26:    printf("%d %d %d %ld %f\n", *p, *(p + 0) + *(p + 1), *(p + 2), *wide_pointer, *real_pointer);
+tests/regressions/indirect_load_width.c:27:    printf("%d\n", *bytes);
+tests/invariants/stack_alignment.c:10:    printf("value=%f\n", d);
+tests/sema_smoke.sh:395:    printf("%d %d %d %d %d %d %d\n", 1, 2, 3, 4, 5, 6, 7);
+tests/regressions/invariants.h:23:        printf("%s: observed %g, expected %g\n", expression, observed, expected);
+tests/regressions/invariants.h:25:        printf("%s: observed %g\n", expression, observed);
+tests/invariants/gen_doc.sh:39:    awk -F"$(printf '\t')" '
+tests/invariants/gen_doc.sh:48:            printf "| %s | %s | %s | %s |\n", $1, $3, $2, evidence
+tests/invariants/gen_doc.sh:62:    awk -F"$(printf '\t')" '!/^#/ && NF { print $1 }' "$STATEMENTS" | sort >"$TMP_DIR/numbers"
+tests/invariants/gen_doc.sh:63:    awk -F"$(printf '\t')" '!/^#/ && NF { print $2 }' "$MANIFEST" | sort -u >"$TMP_DIR/used"
+tests/invariants/gen_doc.sh:73:    while IFS="$(printf '\t')" read -r number status_text statement evidence; do
+tests/invariants/gen_doc.sh:81:            case_token="$(awk -F"$(printf '\t')" -v name="$token" '!/^#/ && $1 == name { print $2 }' "$MANIFEST")"
+tests/floats/forward_declaration.c:6:    printf("forward=%d\n", (int)(later(3) * 2));
+tests/regressions/global_store.c:31:    printf("%d %d %ld %d\n", counter, read_counter(), total, flag);
+tests/surface_diff.sh:34:awk -F"$(printf '\t')" -v OFS="$FIELD" '
+tests/surface_diff.sh:38:        printf "surface manifest line %d: %d fields, expected 5\n", FNR, NF > "/dev/stderr"
+tests/floats/array_elements.c:21:    printf("counts=%d %d total=%d\n", counts[0], counts[1], (int)(total * 4));
+tests/invariants/manifest.tsv:18:# \n in a stdout cell is a newline and is the only escape. An empty cell means
+tests/invariants/manifest.tsv:31:stack_alignment	9	0	value=1.500000\n	0	value=1.500000\n	-
+tests/lint_surface_claims.sh:38:awk -F"$(printf '\t')" '!/^#/ && NF { print $4 }' "$MANIFEST" | sort -u >"$TMP_DIR/pinned"
+tests/lint_surface_claims.sh:39:awk -F"$(printf '\t')" '!/^#/ && NF { print $1 }' "$EXEMPT" | sort -u >"$TMP_DIR/exempt"
+tests/const_fold_limits.sh:41:    printf 'int main(void){ switch (0) { case %s: return 1; } return 0; }\n' "$1" >"$SOURCE"
+tests/const_fold_limits.sh:136:        printf 'int printf(const char *format, ...);\nint main(void) {\n    unsigned long u = %s;\n    printf("%%lu\\n", u);\n    printf("%%d\\n", %s > 1);\n    printf("%%lu\\n", (unsigned long)%s / 7);\n    return 0;\n}\n' \
+tests/invariants/cbmc/extract_type_slice.sh:61:    printf '%s\n' "$types"
+tests/invariants/cbmc/extract_type_slice.sh:63:    printf '%s\n' "$defines"
+tests/invariants/cbmc/extract_type_slice.sh:65:    printf '%s\n' "$record"
+tests/invariants/cbmc/extract_type_slice.sh:67:    printf '%s\n' "$type_make"
+tests/invariants/cbmc/extract_type_slice.sh:69:    printf '%s\n' "$scalar_size"
+tests/invariants/cbmc/extract_type_slice.sh:71:    printf '%s\n' "$overflowed"
+tests/invariants/cbmc/extract_type_slice.sh:73:    printf '%s\n' "$type_size"
+tests/invariants/invariants.h:22:        printf("%s: observed %g, expected %g\n", expression, observed, expected);
+tests/invariants/invariants.h:24:        printf("%s: observed %g\n", expression, observed);
+tests/invariants_diff.sh:47:awk -F"$(printf '\t')" -v OFS="$FIELD" '
+tests/invariants_diff.sh:51:        printf "manifest line %d: %d fields, expected 7\n", FNR, NF > "/dev/stderr"
+tests/diagnostic_location.sh:39:                if ! printf '%s\n' "$line" | grep -Eq '^.+\.c:[0-9]+:[0-9]+: error:'; then
+tests/invariants/cbmc/array_size_exhaustive.c:96:                            printf("mismatch scalar=%d dims=%zu,%zu,%zu,%zu size=%zu\n",
+tests/invariants/cbmc/array_size_exhaustive.c:132:                                printf("missed overflow scalar=%d dims=%zu,%zu,%zu,%zu\n",
+tests/invariants/cbmc/array_size_exhaustive.c:143:                                printf("false rejection scalar=%d dims=%zu,%zu,%zu,%zu size=%zu\n",
+tests/invariants/cbmc/array_size_exhaustive.c:154:                            printf("boundary mismatch scalar=%d dims=%zu,%zu,%zu,%zu size=%zu\n",
+tests/invariants/cbmc/array_size_exhaustive.c:167:    printf("array size arithmetic agrees with the exact product in %zu cases\n", checked);
+tests/invariants/cbmc/array_size_exhaustive.c:168:    printf("boundary sweep accepts %zu cases and rejects %zu without a false verdict\n", accepted, rejected);
+tests/string_index_smoke.c:16:        fprintf(stderr, "string index smoke: %s\n", message);
+tests/string_index_smoke.c:108:        fprintf(stderr, "string index smoke: %d failures\n", failures);
+tests/string_index_smoke.c:112:    printf("string index smoke test passed\n");
+tests/surface/gen_doc.sh:41:    awk -F"$(printf '\t')" '
+tests/surface/gen_doc.sh:43:        { printf "| %s | `tests/surface/%s.c` | %s |\n", $2, $1, $4 }
+
+exec
+/bin/zsh -lc "sed -n '420,470p' src/ccompiler/x86.c; rg -n \"case 'n'|case 't'|escape.*value|char.*constant|CHAR_LITERAL|CHAR\" src/ccompiler" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree
+ succeeded in 0ms:
+    while (cursor < text.end && *cursor != '"') {
+        cursor++;
+    }
+    if (cursor >= text.end) {
+        return NULL;
+    }
+    cursor++;
+
+    while (cursor < text.end) {
+        char ch;
+
+        ch = *cursor;
+        if (ch == '"') {
+            break;
+        }
+        if (ch != '\\') {
+            cc_builder_append_range(&builder, cursor, 1);
+            cursor++;
+            continue;
+        }
+
+        cursor++;
+        if (cursor >= text.end) {
+            break;
+        }
+        ch = *cursor;
+        cursor++;
+        switch (ch) {
+            case 'n': cc_builder_append_range(&builder, "\n", 1); break;
+            case 't': cc_builder_append_range(&builder, "\t", 1); break;
+            case 'r': cc_builder_append_range(&builder, "\r", 1); break;
+            case 'a': cc_builder_append_range(&builder, "\a", 1); break;
+            case 'b': cc_builder_append_range(&builder, "\b", 1); break;
+            case 'f': cc_builder_append_range(&builder, "\f", 1); break;
+            case 'v': cc_builder_append_range(&builder, "\v", 1); break;
+            case 'x': {
+                unsigned int value;
+                int digits;
+
+                value = 0;
+                digits = 0;
+                while (cursor < text.end && digits < 2) {
+                    char hex;
+
+                    hex = *cursor;
+                    if (hex >= '0' && hex <= '9') {
+                        value = value * 16 + (unsigned int)(hex - '0');
+                    } else if (hex >= 'a' && hex <= 'f') {
+                        value = value * 16 + (unsigned int)(hex - 'a' + 10);
+                    } else if (hex >= 'A' && hex <= 'F') {
+                        value = value * 16 + (unsigned int)(hex - 'A' + 10);
+src/ccompiler/x86.c:448:            case 'n': cc_builder_append_range(&builder, "\n", 1); break;
+src/ccompiler/x86.c:449:            case 't': cc_builder_append_range(&builder, "\t", 1); break;
+src/ccompiler/token.c:10:    [CC_TOKEN_CHAR_LITERAL] = "char",
+src/ccompiler/token.c:14:    [CC_TOKEN_KW_CHAR] = "kw_char",
+src/ccompiler/parser.c:439:        case CC_TOKEN_KW_CHAR:
+src/ccompiler/parser.c:483:        case CC_TOKEN_CHAR_LITERAL:
+src/ccompiler/lexer.c:39:    {"char", 4, CC_TOKEN_KW_CHAR},
+src/ccompiler/lexer.c:645:        case 'n':
+src/ccompiler/lexer.c:647:        case 't':
+src/ccompiler/lexer.c:738:    cc_add_token(lexer, is_char ? CC_TOKEN_CHAR_LITERAL : CC_TOKEN_STRING_LITERAL, start);
+src/ccompiler/sema.c:30:    CC_SEMA_TYPE_CHAR,
+src/ccompiler/sema.c:175:static const CCSemaType cc_char_type = { .kind = CC_SEMA_TYPE_CHAR };
+src/ccompiler/sema.c:620:        case CC_SEMA_TYPE_CHAR:
+src/ccompiler/sema.c:769:        case CC_SEMA_TYPE_CHAR:
+
+exec
+/bin/zsh -lc 'rg -n "cc_parse.*char|CHAR_LITERAL|literal.*value|decode.*escape" src/ccompiler' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree
+ succeeded in 0ms:
+src/ccompiler/sema_const.c:13:static bool cc_parse_integer_literal(const char *text, long long *value, bool *is_unsigned) {
+src/ccompiler/sema_const.c:83:static bool cc_parse_char_literal(const char *text, long long *value) {
+src/ccompiler/sema_const.c:480:            if (cc_parse_integer_literal(node->text, &value, &is_unsigned)) {
+src/ccompiler/sema_const.c:483:            if (cc_parse_char_literal(node->text, &value)) {
+src/ccompiler/x86.c:2432:/* True when the right hand side is a literal or a single named value, so it
+src/ccompiler/token.c:10:    [CC_TOKEN_CHAR_LITERAL] = "char",
+src/ccompiler/lexer.c:449:        cc_report_error(lexer, start, "integer literal is too large for a 64-bit value");
+src/ccompiler/lexer.c:738:    cc_add_token(lexer, is_char ? CC_TOKEN_CHAR_LITERAL : CC_TOKEN_STRING_LITERAL, start);
+src/ccompiler/parser.c:483:        case CC_TOKEN_CHAR_LITERAL:
+src/ccompiler/main.c:63:static int cc_parse_options(int argc, char **argv, CCCompilerOptions *options, int *command_arg_index, int *file_arg_index, int *output_arg_index, int *num_positional) {
+
+exec
+/bin/zsh -lc "sed -n '1,135p' src/ccompiler/sema_const.c; rg -n \"sema_const\" Makefile tests" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree
+ exited 1 in 0ms:
+#include "ccompiler/sema.h"
+#include "ccompiler/util.h"
+
+#include <errno.h>
+#include <limits.h>
+#include <stdbool.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* Splits a literal's spelling into a magnitude and a signedness. A `u` suffix
+ * and a magnitude too large for long long both make the literal unsigned, which
+ * is what decides how a folded division, shift, or comparison behaves. */
+static bool cc_parse_integer_literal(const char *text, long long *value, bool *is_unsigned) {
+    char *copy;
+    char *end;
+    size_t length;
+    size_t index;
+    bool unsigned_suffix;
+    unsigned long long parsed;
+
+    if (text == NULL || text[0] == '\0') {
+        return false;
+    }
+
+    length = strlen(text);
+    unsigned_suffix = false;
+    while (length > 0) {
+        char suffix;
+
+        suffix = text[length - 1];
+        if (suffix == 'u' || suffix == 'U') {
+            unsigned_suffix = true;
+            length--;
+            continue;
+        }
+        if (suffix == 'l' || suffix == 'L') {
+            length--;
+            continue;
+        }
+        break;
+    }
+
+    copy = cc_reallocate_or_die(NULL, length + 1);
+    memcpy(copy, text, length);
+    copy[length] = '\0';
+
+    if (length > 2 && copy[0] == '0' && (copy[1] == 'b' || copy[1] == 'B')) {
+        parsed = 0;
+        for (index = 2; index < length; index++) {
+            if (copy[index] != '0' && copy[index] != '1') {
+                free(copy);
+                return false;
+            }
+            /* Accumulate unsigned: shifting a signed value up into the sign bit
+             * is undefined, and a 64-bit literal does exactly that. A bit past
+             * the 64th would be dropped, so a literal no integer type can hold
+             * is refused instead of wrapping. */
+            if (parsed > (ULLONG_MAX >> 1)) {
+                free(copy);
+                return false;
+            }
+            parsed = (parsed << 1) | (unsigned long long)(copy[index] - '0');
+        }
+    } else {
+        /* strtoull reports a value wider than 64 bits as ERANGE and returns
+         * ULLONG_MAX, so the range error is what has to be refused. Accepting
+         * it folds one past ULLONG_MAX onto ULLONG_MAX itself. */
+        errno = 0;
+        parsed = strtoull(copy, &end, 0);
+        if (errno == ERANGE || end == NULL || *end != '\0') {
+            free(copy);
+            return false;
+        }
+    }
+
+    free(copy);
+
+    *value = (long long)parsed;
+    *is_unsigned = unsigned_suffix || parsed > (unsigned long long)LLONG_MAX;
+    return true;
+}
+
+static bool cc_parse_char_literal(const char *text, long long *value) {
+    const char *quote;
+    unsigned char ch;
+
+    if (text == NULL) {
+        return false;
+    }
+
+    quote = strchr(text, '\'');
+    if (quote == NULL || quote[1] == '\0') {
+        return false;
+    }
+
+    quote++;
+    if (*quote == '\\') {
+        quote++;
+        if (*quote == '0') {
+            *value = 0;
+            return true;
+        }
+        if (*quote == 'n') {
+            *value = '\n';
+            return true;
+        }
+        if (*quote == 'r') {
+            *value = '\r';
+            return true;
+        }
+        if (*quote == 't') {
+            *value = '\t';
+            return true;
+        }
+        if (*quote == '\\') {
+            *value = '\\';
+            return true;
+        }
+        if (*quote == '\'') {
+            *value = '\'';
+            return true;
+        }
+        if (*quote == '"') {
+            *value = '"';
+            return true;
+        }
+        if (*quote == 'x') {
+            char *end;
+
+            *value = strtoll(quote + 1, &end, 16);
+            return end != quote + 1;
+        }
+        if (*quote >= '0' && *quote <= '7') {
+            char buffer[8];
+            size_t index;
+
+exec
+/bin/zsh -lc "sed -n '135,190p' src/ccompiler/sema_const.c; sed -n '1,140p' tests/regressions/global_store.c; ls tests/regressions; rg -n \"regressions/|test_.*\\.sh|const_fold\" Makefile" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree
+ succeeded in 0ms:
+            size_t index;
+
+            index = 0;
+            while (index < sizeof(buffer) - 1 && quote[index] >= '0' && quote[index] <= '7') {
+                buffer[index] = quote[index];
+                index++;
+            }
+            buffer[index] = '\0';
+            *value = strtoll(buffer, NULL, 8);
+            return true;
+        }
+        *value = (unsigned char)*quote;
+        return true;
+    }
+
+    ch = (unsigned char)*quote;
+    *value = ch;
+    return true;
+}
+
+static CCConstValue cc_invalid_const_value(void) {
+    CCConstValue value;
+
+    value.ok = false;
+    value.is_unsigned = false;
+    value.value = 0;
+    return value;
+}
+
+static CCConstValue cc_make_const_value(long long value, bool is_unsigned) {
+    CCConstValue result;
+
+    result.ok = true;
+    result.is_unsigned = is_unsigned;
+    result.value = value;
+    return result;
+}
+
+/* Checked-arithmetic helpers for constant folding. Written with unsigned
+ * arithmetic so the compiler has no license to trap on overflow. */
+
+static bool cc_add_overflows(long long a, long long b) {
+    return (b > 0) ? (a > LLONG_MAX - b) : (a < LLONG_MIN - b);
+}
+
+static bool cc_sub_overflows(long long a, long long b) {
+    return (b < 0) ? (a > LLONG_MAX + b) : (a < LLONG_MIN + b);
+}
+
+static bool cc_mul_overflows(long long a, long long b) {
+    if (a == 0 || b == 0) {
+        return false;
+    }
+    if (a == -1) {
+        return b == LLONG_MIN;
+    }
+/* Regression: a store to a global variable addresses the global, not a stack
+ * slot that happens to carry its name. The emit-time destination resolver used
+ * to search locals only, so every assignment to a global stored to a fresh slot
+ * that the frame never covered. */
+
+int printf(const char *format, ...);
+
+int counter;
+long total;
+char flag;
+
+int read_counter(void) {
+    return counter;
+}
+
+void set_counter(int value) {
+    counter = value;
+}
+
+void add_total(long value) {
+    total = total + value;
+}
+
+int main(void) {
+    counter = 4;
+    set_counter(9);
+    total = 1;
+    add_total(41);
+    flag = 7;
+
+    printf("%d %d %ld %d\n", counter, read_counter(), total, flag);
+    return counter + (int)total + flag;
+}
+argument_register_clobber.c
+block_scope_typedef.c
+bool_store_canonicalizes.c
+const_fold_narrowing.c
+const_fold_unsigned.c
+global_store.c
+indirect_load_width.c
+invariants.h
+nan_comparison.c
+pointer_arith_scaling.c
+60:	sh tests/const_fold_limits.sh full
+
+exec
+/bin/zsh -lc 'rg -n "regressions|global_store|const_fold_narrowing" tests Makefile' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree
+ succeeded in 0ms:
+tests/regression_diff.sh:3:# Regression differential test: every program under tests/regressions runs
+tests/regression_diff.sh:31:for source_file in "$ROOT_DIR"/tests/regressions/*.c; do
+tests/invariants/statements.tsv:18:4	fixed	A constant expression keeps its operands' signedness and the casts inside it, so a folded value is the value the expression has at run time.	const_fold_unsigned const_fold_narrowing
+tests/invariants/statements.tsv:25:11	fixed	A store to a global writes the global object and never takes a stack slot.	global_store_frame
+tests/invariants/manifest.tsv:27:const_fold_narrowing	4	0		0		medium
+tests/invariants/manifest.tsv:32:global_store_frame	11	0		0		high
+
+exec
+/bin/zsh -lc "cat tests/regression_diff.sh; cat Makefile | sed -n '1,100p';" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree
+ succeeded in 0ms:
+#!/bin/sh
+
+# Regression differential test: every program under tests/regressions runs
+# through the backend and through the host compiler, and the two have to agree
+# on stdout and exit status.
+#
+# Each case here is a miscompile that the suite could not see before, either
+# because nothing executed the program or because no test covered the construct.
+# The program prints one line per failed check and returns the number of
+# failures, so agreement with clang is the whole assertion.
+
+set -eu
+
+ROOT_DIR=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+BINARY="$ROOT_DIR/build/bin/C-Compiler"
+TMP_DIR=$(mktemp -d)
+FAILURES=0
+CASES=0
+
+cleanup() {
+    rm -rf "$TMP_DIR"
+}
+
+trap cleanup EXIT INT TERM
+
+if ! command -v clang >/dev/null 2>&1; then
+    echo "skipping regression differential check (clang not installed)"
+    exit 0
+fi
+
+for source_file in "$ROOT_DIR"/tests/regressions/*.c; do
+    name=$(basename "$source_file" .c)
+    CASES=$((CASES + 1))
+
+    if ! "$BINARY" build "$source_file" "$TMP_DIR/$name.ours" >"$TMP_DIR/$name.build" 2>&1; then
+        echo "regression case '$name': backend failed to build $source_file" >&2
+        cat "$TMP_DIR/$name.build" >&2
+        FAILURES=$((FAILURES + 1))
+        continue
+    fi
+
+    if ! clang -std=c11 -O0 "$source_file" -o "$TMP_DIR/$name.reference" >"$TMP_DIR/$name.clang" 2>&1; then
+        echo "regression case '$name': clang could not build $source_file" >&2
+        cat "$TMP_DIR/$name.clang" >&2
+        FAILURES=$((FAILURES + 1))
+        continue
+    fi
+
+    set +e
+    "$TMP_DIR/$name.ours" >"$TMP_DIR/$name.ours.out"
+    ours_status=$?
+    "$TMP_DIR/$name.reference" >"$TMP_DIR/$name.reference.out"
+    reference_status=$?
+    set -e
+
+    if [ "$ours_status" -ne "$reference_status" ]; then
+        echo "regression case '$name': exit status $ours_status, clang exited $reference_status" >&2
+        echo "--- LumiComp output ---" >&2
+        cat "$TMP_DIR/$name.ours.out" >&2
+        echo "--- clang output ---" >&2
+        cat "$TMP_DIR/$name.reference.out" >&2
+        FAILURES=$((FAILURES + 1))
+        continue
+    fi
+
+    if ! diff -u "$TMP_DIR/$name.reference.out" "$TMP_DIR/$name.ours.out" >"$TMP_DIR/$name.diff" 2>&1; then
+        echo "regression case '$name': stdout differs from clang" >&2
+        cat "$TMP_DIR/$name.diff" >&2
+        FAILURES=$((FAILURES + 1))
+        continue
+    fi
+done
+
+if [ "$FAILURES" -ne 0 ]; then
+    echo "regression differential check: $FAILURES of $CASES cases failed" >&2
+    exit 1
+fi
+
+echo "regression differential check passed ($CASES cases)"
+CC ?= cc
+CFLAGS ?= -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror
+CPPFLAGS ?= -Iinclude
+ANALYZER ?= clang
+JOBS ?=
+FUZZ_CC ?= clang
+
+TARGET := build/bin/C-Compiler
+SOURCES := $(wildcard src/ccompiler/*.c)
+OBJECTS := $(patsubst src/%.c,build/obj/%.o,$(SOURCES))
+FUZZ_TARGET := build/bin/fuzz-standalone
+FUZZ_LIBFUZZER_TARGET := build/bin/fuzz-pipeline
+FUZZ_PARSE_TARGET := build/bin/fuzz-parse
+FUZZ_PARSE_LIBFUZZER_TARGET := build/bin/fuzz-parse-libfuzzer
+# main.c provides the driver's main(); the fuzz builds bring their own.
+FUZZ_SOURCES := $(filter-out src/ccompiler/main.c,$(SOURCES))
+
+.PHONY: all clean test test-extended invariants-refuse analyze verify sanitizers docs docs-check fuzz fuzz-libfuzzer fuzz-parse fuzz-parse-libfuzzer
+
+all: $(TARGET)
+
+$(TARGET): $(OBJECTS)
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(OBJECTS) -o $@
+
+build/obj/%.o: src/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+
+# Portable fuzz harness (ASan/UBSan, works with any compiler).
+$(FUZZ_TARGET): $(FUZZ_SOURCES) fuzz/pipeline_fuzz.c fuzz/standalone_main.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CPPFLAGS) -std=c11 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+		$(FUZZ_SOURCES) fuzz/pipeline_fuzz.c fuzz/standalone_main.c -o $@
+
+# Real libFuzzer build; requires clang with the fuzzer runtime (Linux CI has it).
+$(FUZZ_LIBFUZZER_TARGET): $(FUZZ_SOURCES) fuzz/pipeline_fuzz.c
+	@mkdir -p $(dir $@)
+	$(FUZZ_CC) $(CPPFLAGS) -std=c11 -g -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
+		$(FUZZ_SOURCES) fuzz/pipeline_fuzz.c -o $@
+
+# Parser-only harnesses: same rules as the pipeline targets, but the input is
+# always parsed (diagnostics included) to exercise error recovery.
+$(FUZZ_PARSE_TARGET): $(FUZZ_SOURCES) fuzz/parser_fuzz.c fuzz/standalone_main.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CPPFLAGS) -std=c11 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+		$(FUZZ_SOURCES) fuzz/parser_fuzz.c fuzz/standalone_main.c -o $@
+
+$(FUZZ_PARSE_LIBFUZZER_TARGET): $(FUZZ_SOURCES) fuzz/parser_fuzz.c
+	@mkdir -p $(dir $@)
+	$(FUZZ_CC) $(CPPFLAGS) -std=c11 -g -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
+		$(FUZZ_SOURCES) fuzz/parser_fuzz.c -o $@
+
+test: $(TARGET)
+	JOBS=$(JOBS) sh tests/run_suites.sh
+
+# The full sweeps and generator batches. `make test` covers the boundary of each
+# sweep on every commit; this walks each range and is what CI runs.
+test-extended: $(TARGET)
+	sh tests/const_fold_limits.sh full
+	sh tests/nesting_limits.sh full
+	sh tests/array_shape_limits.sh full
+	sh tests/program_diff_gen.sh tests/gen/float_programs.awk 10
+	sh tests/program_diff_gen.sh tests/gen/wide_programs.awk 8
+	sh tests/program_diff_gen.sh tests/gen/pointer_programs.awk 8
+
+invariants-refuse: $(TARGET)
+	sh tests/invariants_diff.sh refuse
+
+docs:
+	sh tests/invariants/gen_doc.sh > docs/invariants.md
+	sh tests/surface/gen_doc.sh > docs/surface.md
+
+docs-check:
+	sh tests/invariants/gen_doc.sh --check
+	sh tests/surface/gen_doc.sh --check
+
+analyze:
+	$(ANALYZER) --analyze $(CPPFLAGS) $(CFLAGS) src/ccompiler/*.c
+
+fuzz: $(FUZZ_TARGET)
+
+fuzz-libfuzzer: $(FUZZ_LIBFUZZER_TARGET)
+
+fuzz-parse: $(FUZZ_PARSE_TARGET)
+
+fuzz-parse-libfuzzer: $(FUZZ_PARSE_LIBFUZZER_TARGET)
+
+verify: test invariants-refuse analyze
+
+sanitizers:
+	$(MAKE) clean
+	$(MAKE) test CFLAGS="$(CFLAGS) -fsanitize=address,undefined -fno-omit-frame-pointer"
+
+clean:
+	rm -rf build
+
+codex
+The lexer accepts these spellings, but constant folding decodes only a subset of escapes. I’m adding the case to the existing differential regression set so it checks compiled runtime behavior against clang.
+apply patch
+patch: completed
+/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree/tests/regressions/char_escape_values.c
+diff --git a/tests/regressions/char_escape_values.c b/tests/regressions/char_escape_values.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..0d759eeba608ded0317b4d11604734a7cf2156a4
+--- /dev/null
++++ b/tests/regressions/char_escape_values.c
+@@ -0,0 +1,22 @@
++int printf(const char *format, ...);
++
++int main(void) {
++    int failures;
++
++    failures = 0;
++    if ('\a' != 7) {
++        failures++;
++    }
++    if ('\b' != 8) {
++        failures++;
++    }
++    if ('\f' != 12) {
++        failures++;
++    }
++    if ('\v' != 11) {
++        failures++;
++    }
++
++    printf("failures=%d\n", failures);
++    return failures;
++}
+
+exec
+/bin/zsh -lc 'sh tests/regression_diff.sh' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree
+ exited 1 in 18ms:
+regression case 'argument_register_clobber': backend failed to build /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree/tests/regressions/argument_register_clobber.c
+tests/regression_diff.sh: line 35: /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree/build/bin/C-Compiler: No such file or directory
+regression case 'block_scope_typedef': backend failed to build /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree/tests/regressions/block_scope_typedef.c
+tests/regression_diff.sh: line 35: /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree/build/bin/C-Compiler: No such file or directory
+regression case 'bool_store_canonicalizes': backend failed to build /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree/tests/regressions/bool_store_canonicalizes.c
+tests/regression_diff.sh: line 35: /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree/build/bin/C-Compiler: No such file or directory
+regression case 'char_escape_values': backend failed to build /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree/tests/regressions/char_escape_values.c
+tests/regression_diff.sh: line 35: /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree/build/bin/C-Compiler: No such file or directory
+regression case 'const_fold_narrowing': backend failed to build /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree/tests/regressions/const_fold_narrowing.c
+tests/regression_diff.sh: line 35: /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree/build/bin/C-Compiler: No such file or directory
+regression case 'const_fold_unsigned': backend failed to build /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree/tests/regressions/const_fold_unsigned.c
+tests/regression_diff.sh: line 35: /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree/build/bin/C-Compiler: No such file or directory
+regression case 'global_store': backend failed to build /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree/tests/regressions/global_store.c
+tests/regression_diff.sh: line 35: /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree/build/bin/C-Compiler: No such file or directory
+regression case 'indirect_load_width': backend failed to build /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree/tests/regressions/indirect_load_width.c
+tests/regression_diff.sh: line 35: /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree/build/bin/C-Compiler: No such file or directory
+regression case 'nan_comparison': backend failed to build /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree/tests/regressions/nan_comparison.c
+tests/regression_diff.sh: line 35: /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree/build/bin/C-Compiler: No such file or directory
+regression case 'pointer_arith_scaling': backend failed to build /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree/tests/regressions/pointer_arith_scaling.c
+tests/regression_diff.sh: line 35: /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree/build/bin/C-Compiler: No such file or directory
+regression differential check: 10 of 10 cases failed
+
+exec
+/bin/zsh -lc make in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree
+ succeeded in 2582ms:
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/build.c -o build/obj/ccompiler/build.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/codegen.c -o build/obj/ccompiler/codegen.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/diagnostic.c -o build/obj/ccompiler/diagnostic.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/lexer.c -o build/obj/ccompiler/lexer.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/main.c -o build/obj/ccompiler/main.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/parser.c -o build/obj/ccompiler/parser.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/parser_ast.c -o build/obj/ccompiler/parser_ast.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/preprocessor.c -o build/obj/ccompiler/preprocessor.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/sema.c -o build/obj/ccompiler/sema.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/sema_const.c -o build/obj/ccompiler/sema_const.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/string_index.c -o build/obj/ccompiler/string_index.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/token.c -o build/obj/ccompiler/token.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/util.c -o build/obj/ccompiler/util.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/x86.c -o build/obj/ccompiler/x86.o
+cc -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror build/obj/ccompiler/build.o build/obj/ccompiler/codegen.o build/obj/ccompiler/diagnostic.o build/obj/ccompiler/lexer.o build/obj/ccompiler/main.o build/obj/ccompiler/parser.o build/obj/ccompiler/parser_ast.o build/obj/ccompiler/preprocessor.o build/obj/ccompiler/sema.o build/obj/ccompiler/sema_const.o build/obj/ccompiler/string_index.o build/obj/ccompiler/token.o build/obj/ccompiler/util.o build/obj/ccompiler/x86.o -o build/bin/C-Compiler
+
+exec
+/bin/zsh -lc 'sh tests/regression_diff.sh' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree
+ exited 1 in 5402ms:
+regression case 'char_escape_values': exit status 4, clang exited 0
+--- LumiComp output ---
+failures=4
+--- clang output ---
+failures=0
+regression differential check: 1 of 10 cases failed
+
+apply patch
+patch: completed
+/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree/src/ccompiler/sema_const.c
+diff --git a/src/ccompiler/sema_const.c b/src/ccompiler/sema_const.c
+index b858ea581de2fbf666ba9b1e9046a7ff1219fbd0..b15e31357350af80e47d1edd81d76539b0877b06
+--- a/src/ccompiler/sema_const.c
++++ b/src/ccompiler/sema_const.c
+@@ -112,6 +112,22 @@
+             *value = '\t';
+             return true;
+         }
++        if (*quote == 'a') {
++            *value = '\a';
++            return true;
++        }
++        if (*quote == 'b') {
++            *value = '\b';
++            return true;
++        }
++        if (*quote == 'f') {
++            *value = '\f';
++            return true;
++        }
++        if (*quote == 'v') {
++            *value = '\v';
++            return true;
++        }
+         if (*quote == '\\') {
+             *value = '\\';
+             return true;
+diff --git a/tests/regressions/char_escape_values.c b/tests/regressions/char_escape_values.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..0d759eeba608ded0317b4d11604734a7cf2156a4
+--- /dev/null
++++ b/tests/regressions/char_escape_values.c
+@@ -0,0 +1,22 @@
++int printf(const char *format, ...);
++
++int main(void) {
++    int failures;
++
++    failures = 0;
++    if ('\a' != 7) {
++        failures++;
++    }
++    if ('\b' != 8) {
++        failures++;
++    }
++    if ('\f' != 12) {
++        failures++;
++    }
++    if ('\v' != 11) {
++        failures++;
++    }
++
++    printf("failures=%d\n", failures);
++    return failures;
++}
+
+codex
+The new regression reproduced the bug: LumiComp reported four failed comparisons while clang reported none. I’ve added the four missing control-character mappings; now I’m running the full suite.
+exec
+/bin/zsh -lc 'make test' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree
+ succeeded in 14949ms:
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/sema_const.c -o build/obj/ccompiler/sema_const.o
+cc -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror build/obj/ccompiler/build.o build/obj/ccompiler/codegen.o build/obj/ccompiler/diagnostic.o build/obj/ccompiler/lexer.o build/obj/ccompiler/main.o build/obj/ccompiler/parser.o build/obj/ccompiler/parser_ast.o build/obj/ccompiler/preprocessor.o build/obj/ccompiler/sema.o build/obj/ccompiler/sema_const.o build/obj/ccompiler/string_index.o build/obj/ccompiler/token.o build/obj/ccompiler/util.o build/obj/ccompiler/x86.o -o build/bin/C-Compiler
+JOBS= sh tests/run_suites.sh
+all suites passed (25 suites, 47563ms of suite time, 8 at a time)
+
+codex
+Fixed character literal decoding in [sema_const.c](/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree/src/ccompiler/sema_const.c) so `'\a'`, `'\b'`, `'\f'`, and `'\v'` evaluate to 7, 8, 12, and 11. Added a differential regression in [char_escape_values.c](/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree/tests/regressions/char_escape_values.c); it failed before the fix and passes now.
+
+`make test` passed all 25 suites.
+tokens used
+41,046

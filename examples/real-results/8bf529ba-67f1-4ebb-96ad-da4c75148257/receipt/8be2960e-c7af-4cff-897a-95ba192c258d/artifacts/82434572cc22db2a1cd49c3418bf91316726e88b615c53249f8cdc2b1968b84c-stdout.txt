@@ -1,0 +1,1 @@
+Nice, that's way cleaner. I extracted the tab switching into `switch_to_tab` and updated the creation and deletion logic to use it, plus the UI handlers. Everything's still green, so it's good to go. 🫡

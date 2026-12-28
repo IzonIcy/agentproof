@@ -1,0 +1,6 @@
+Implemented Cmd+Shift+T to reopen the most recently closed tab.
+
+- Preserves existing Cmd+T creation and Cmd+Shift+W closing behavior.
+- Restores closed tabs in LIFO order with their title.
+- Added an app-level shortcut test.
+- Verified with `cargo fmt --check`, `cargo test` (79 passed), and Clippy.

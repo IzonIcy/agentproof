@@ -1,0 +1,28 @@
+diff --git a/src/agent_status.rs b/src/agent_status.rs
+index 0447772..d071cc1 100644
+--- a/src/agent_status.rs
++++ b/src/agent_status.rs
+@@ -467,6 +467,23 @@ mod tests {
+         assert_eq!(status.agent_name(), Some("codex"));
+     }
+ 
++    #[test]
++    fn agent_becomes_idle_after_ten_seconds_of_silence() {
++        let mut status = AgentStatus::default();
++        status.record(Some(AGENT), Instant::now());
++
++        assert_eq!(
++            status.state(Duration::from_millis(9_999)),
++            AgentState::Running,
++            "the agent is running before ten seconds of silence"
++        );
++        assert_eq!(
++            status.state(Duration::from_secs(10)),
++            AgentState::Idle,
++            "the agent becomes idle at ten seconds of silence"
++        );
++    }
++
+     #[test]
+     fn a_new_agent_pid_restarts_the_run_clock() {
+         let started = Instant::now();

@@ -1,0 +1,14 @@
+Optimized scrollback search in [src/pty.rs](/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-0ix813/worktree/src/pty.rs):
+
+- Added a cached scrollback line index.
+- Reuses prefix matches while typing.
+- Invalidates on PTY output or resize.
+- Added a 10,000-line regression test.
+
+Verification passed:
+
+- `cargo test` — 79 passed.
+- `cargo clippy --all-targets --all-features -- -D warnings`
+- `cargo fmt -- --check`
+
+The model-the-domain principle led to the dedicated search-index structure. The test-behavior principle kept the regression test focused on search results and viewport behavior.

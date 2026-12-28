@@ -1,0 +1,747 @@
+Reading additional input from stdin...
+OpenAI Codex v0.177.4
+--------
+workdir: /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-fcnWtP/worktree
+model: gpt-5.6-luna
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a2bec1-62d0-7192-8293-24021f62bf18
+--------
+user
+Add a test in src/agent_status.rs that covers the transition from Running to Idle after 10 seconds of silence. The test should fail if the idle threshold is wrong. Keep the existing tests green.
+2026-12-28T22:24:35.668256Z  WARN codex_mcp_startup: MCP server unavailable server_name="github" reason="startup still pending; omitted from this turn"
+warning: Exceeded skills context budget. All skill descriptions were removed and 17 additional skills were not included in the model-visible skills list.
+codex
+I’m using the testing workflow for this focused regression test. I’ll inspect the existing state-transition tests and implementation, run the relevant baseline tests, add the smallest test that pins the 10-second boundary, then rerun the checks.
+exec
+/bin/zsh -lc "sed -n '1,240p' /Users/ryanbahadori/.codex/skills/test/SKILL.md && git log --oneline -15 && rg -n \"Running|Idle|idle|silence|threshold\" src/agent_status.rs" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-fcnWtP/worktree
+ succeeded in 25ms:
+---
+name: test
+description: "Write tests for the current changes (OpenCode /test command equivalent; delegating test-style agent role included)"
+---
+
+Write comprehensive tests for:
+
+the provided arguments
+
+## Role instructions (test agent)
+
+You are a test engineer. Write comprehensive tests:
+
+1. **Read existing tests first** — Match the project's patterns (vitest? jest? pytest? same describe/it style)
+2. **Cover these cases in order:**
+   - Happy path (what's the expected success case?)
+   - Edge cases (empty arrays, null values, max boundaries)
+   - Error paths (what happens when things go wrong?)
+   - Regressions (has this broken before? check git log)
+3. **Make tests deterministic** — No reliance on timers, random values, or external services
+4. **Each test tests ONE thing** — If a test has multiple assertions, they should all test the same behavior
+5. **Run the tests** after writing to confirm they pass
+6. **Don't mock what you don't own** — Mock at your boundaries, not deep internals
+7. **Test names should read like sentences:** `'returns error when user is not authenticated'`
+f6b4ba0 fix the demo doc's dead link and sleep stand-in
+463997e build(deps): bump serde from 1.0.229 to 1.0.230 in the cargo group (#30)
+37fa8d2 make the chrome state Rust and fix the scroll redraws (#29)
+de8a19a build(deps): bump the cargo group across 1 directory with 2 updates (#28)
+ee69a8c chore: bump the crate version to 0.2.0
+64afe81 move cell rendering and palette resolution into render.rs (#26)
+ce772ec build(deps): bump the cargo group with 2 updates (#25)
+d561f6b correct the capture method in the demo doc
+5fad0fd write down how to record the sidebar demo
+888ba24 bring the agent docs in line with the new module
+bc4fc81 add an agent status sidebar with process-tree detection
+6fd5951 make the README demo-first
+06a2ed5 group dependabot updates into one weekly pull request per ecosystem
+8bf3e48 build(deps): bump cc from 1.11.1 to 1.11.2 (#24)
+da9e093 Merge pull request #23 from IzonIcy/dependabot/cargo/cc-1.11.1
+18:/// An agent that has produced no terminal output for this long is Idle
+19:/// rather than Running.
+99:    Running,
+101:    Idle,
+129:/// that goes quiet flips to Idle without waiting for the next scan.
+164:            Some(_) if output_age < IDLE_AFTER => AgentState::Running,
+165:            Some(_) => AgentState::Idle,
+422:    fn agent_moves_from_running_to_idle_to_exited() {
+433:        assert_eq!(status.state(Duration::from_secs(1)), AgentState::Running);
+436:            AgentState::Idle,
+437:            "a quiet agent is idle, not running"
+439:        assert_eq!(status.state(Duration::from_secs(60)), AgentState::Idle);
+466:        assert_eq!(status.state(Duration::ZERO), AgentState::Running);
+506:        assert!(long.should_notify(), "the threshold is inclusive");
+
+exec
+/bin/zsh -lc "sed -n '1,210p' src/agent_status.rs && sed -n '380,530p' src/agent_status.rs && rg -n \"agent_status|IDLE_AFTER|AgentStatus\" src Cargo.toml" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-fcnWtP/worktree
+ succeeded in 81ms:
+//! Which coding agent, if any, is running inside a tab's shell.
+//!
+//! Detection is a process-tree walk over one `ps` snapshot, so it needs no
+//! shell hooks, no environment variables, and no cooperation from the agent.
+
+use std::collections::{HashMap, HashSet, VecDeque};
+use std::process::{Command, Stdio};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
+use std::thread::{self, JoinHandle};
+use std::time::{Duration, Instant};
+
+/// Executable basenames treated as coding agents.
+pub const AGENT_NAMES: [&str; 6] = ["aider", "claude", "codex", "droid", "gemini", "opencode"];
+
+/// How often the background scanner takes a fresh `ps` snapshot.
+pub const POLL_INTERVAL: Duration = Duration::from_secs(3);
+
+/// An agent that has produced no terminal output for this long is Idle
+/// rather than Running.
+pub const IDLE_AFTER: Duration = Duration::from_secs(10);
+
+/// An agent that ran for less than this is not worth a notification.
+pub const NOTIFY_MIN_RUN: Duration = Duration::from_secs(10);
+
+/// A recognised agent process found under a tab's shell.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct AgentProcess {
+    pub pid: u32,
+    pub name: &'static str,
+}
+
+/// One row of `ps -axo pid,ppid,comm`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ProcessEntry {
+    pub pid: u32,
+    pub ppid: u32,
+    pub comm: String,
+}
+
+/// Parses the `ps` table. The header line drops out on its own because "PID"
+/// is not a number, and `comm` is kept whole so a name with spaces in it still
+/// compares against the agent list.
+pub fn parse_ps_table(output: &str) -> Vec<ProcessEntry> {
+    output
+        .lines()
+        .filter_map(|line| {
+            let mut fields = line.split_whitespace();
+            let pid = fields.next()?.parse().ok()?;
+            let ppid = fields.next()?.parse().ok()?;
+            let comm = fields.collect::<Vec<_>>().join(" ");
+            if comm.is_empty() {
+                return None;
+            }
+            Some(ProcessEntry { pid, ppid, comm })
+        })
+        .collect()
+}
+
+/// The agent name for an executable path, matched on the basename only.
+pub fn agent_name(comm: &str) -> Option<&'static str> {
+    let basename = comm.rsplit('/').next()?;
+    AGENT_NAMES.iter().copied().find(|name| *name == basename)
+}
+
+/// The nearest agent process below `root`, breadth-first. Processes outside
+/// that tree belong to other tabs and are never returned.
+pub fn find_agent_descendant(entries: &[ProcessEntry], root: u32) -> Option<AgentProcess> {
+    let mut children: HashMap<u32, Vec<&ProcessEntry>> = HashMap::new();
+    for entry in entries {
+        children.entry(entry.ppid).or_default().push(entry);
+    }
+
+    let mut queue = VecDeque::from([root]);
+    // A torn `ps` snapshot can report a pid as its own ancestor; without this
+    // the walk would spin instead of returning.
+    let mut visited = HashSet::from([root]);
+    while let Some(pid) = queue.pop_front() {
+        for child in children.get(&pid).map(Vec::as_slice).unwrap_or_default() {
+            if let Some(name) = agent_name(&child.comm) {
+                return Some(AgentProcess {
+                    pid: child.pid,
+                    name,
+                });
+            }
+            if visited.insert(child.pid) {
+                queue.push_back(child.pid);
+            }
+        }
+    }
+    None
+}
+
+/// What the sidebar shows for one tab.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AgentState {
+    /// No agent process under this tab's shell.
+    None,
+    /// An agent process is alive and the tab produced output recently.
+    Running,
+    /// An agent process is alive but the tab has been quiet for `IDLE_AFTER`.
+    Idle,
+    /// An agent this tab had running is gone.
+    Exited,
+}
+
+/// An agent that disappeared, and how long this app watched it run.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct AgentExit {
+    pub name: &'static str,
+    pub ran_for: Duration,
+}
+
+impl AgentExit {
+    pub fn should_notify(&self) -> bool {
+        self.ran_for >= NOTIFY_MIN_RUN
+    }
+
+    pub fn notification_body(&self, tab_title: &str) -> String {
+        format!(
+            "{} exited in {tab_title} after {}s",
+            self.name,
+            self.ran_for.as_secs()
+        )
+    }
+}
+
+/// Per-tab agent state. Holds the last scan's observation and derives the
+/// visible state from it plus how long the tab has been silent, so an agent
+/// that goes quiet flips to Idle without waiting for the next scan.
+#[derive(Debug, Default)]
+pub struct AgentStatus {
+    observed: Option<AgentProcess>,
+    seen_at: Option<Instant>,
+    exited: bool,
+}
+
+impl AgentStatus {
+    /// Folds in one scan result. Returns an exit when the agent this status
+    /// was tracking is gone; a scan that merely repeats `None` returns nothing.
+    pub fn record(&mut self, observed: Option<AgentProcess>, now: Instant) -> Option<AgentExit> {
+        match observed {
+            Some(agent) => {
+                if self.observed.map(|known| known.pid) != Some(agent.pid) {
+                    self.seen_at = Some(now);
+                }
+                self.observed = Some(agent);
+                self.exited = false;
+                None
+            }
+            None => {
+                let previous = self.observed.take()?;
+                self.exited = true;
+                let started = self.seen_at.take().unwrap_or(now);
+                Some(AgentExit {
+                    name: previous.name,
+                    ran_for: now.saturating_duration_since(started),
+                })
+            }
+        }
+    }
+
+    pub fn state(&self, output_age: Duration) -> AgentState {
+        match self.observed {
+            Some(_) if output_age < IDLE_AFTER => AgentState::Running,
+            Some(_) => AgentState::Idle,
+            None if self.exited => AgentState::Exited,
+            None => AgentState::None,
+        }
+    }
+
+    pub fn agent_name(&self) -> Option<&'static str> {
+        self.observed.map(|agent| agent.name)
+    }
+}
+
+/// One tab the scanner should watch.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct WatchTarget {
+    pub id: u64,
+    pub shell_pid: Option<u32>,
+}
+
+/// One tab's scan result.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct AgentObservation {
+    pub id: u64,
+    pub agent: Option<AgentProcess>,
+}
+
+/// Runs the process scan on a worker thread and hands results back through a
+/// channel, so no `ps` spawn, `wait`, or parse ever touches the render thread.
+pub struct AgentMonitor {
+    watch_tx: Option<Sender<Vec<WatchTarget>>>,
+    results_rx: Receiver<Vec<AgentObservation>>,
+    last_targets: Vec<WatchTarget>,
+    worker: Option<JoinHandle<()>>,
+}
+
+impl AgentMonitor {
+    pub fn new() -> Self {
+        let (watch_tx, watch_rx) = mpsc::channel();
+        let (results_tx, results_rx) = mpsc::channel();
+        let worker = thread::Builder::new()
+            .name("lumi-term-agent-scan".to_owned())
+            .spawn(move || watch_loop(watch_rx, results_tx))
+            .ok();
+        Self {
+            watch_tx: Some(watch_tx),
+            results_rx,
+            last_targets: Vec::new(),
+            "basename must match whole"
+        );
+        assert_eq!(agent_name("/tmp/my-aider"), None);
+        assert_eq!(agent_name("Claude"), None, "names are case-sensitive");
+    }
+
+    #[test]
+    fn walks_a_multi_level_tree_from_the_shell_down() {
+        let table = parse_ps_table(PS_FIXTURE);
+        assert_eq!(find_agent_descendant(&table, 100), Some(AGENT));
+        assert_eq!(
+            find_agent_descendant(&table, 300),
+            Some(AGENT),
+            "an intermediate process is a valid root"
+        );
+        assert_eq!(
+            find_agent_descendant(&table, 200),
+            Some(AGENT),
+            "three levels below the shell"
+        );
+        assert_eq!(
+            find_agent_descendant(&table, 40),
+            None,
+            "loginwindow has no agent under it"
+        );
+
+        let sibling = parse_ps_table("100 1 zsh\n200 100 zsh\n700 999 codex\n");
+        assert_eq!(
+            find_agent_descendant(&sibling, 100),
+            None,
+            "an agent in another process tree is not this tab's"
+        );
+
+        let cycle = parse_ps_table("50 50 zsh\n60 60 bash\n");
+        assert_eq!(
+            find_agent_descendant(&cycle, 50),
+            None,
+            "a pid that parents itself must end the walk, not hang it"
+        );
+    }
+
+    #[test]
+    fn agent_moves_from_running_to_idle_to_exited() {
+        let started = Instant::now();
+        let mut status = AgentStatus::default();
+        assert_eq!(status.state(Duration::ZERO), AgentState::None);
+
+        assert_eq!(
+            status.record(Some(AGENT), started),
+            None,
+            "appearing is not an exit"
+        );
+        assert_eq!(status.agent_name(), Some("claude"));
+        assert_eq!(status.state(Duration::from_secs(1)), AgentState::Running);
+        assert_eq!(
+            status.state(IDLE_AFTER),
+            AgentState::Idle,
+            "a quiet agent is idle, not running"
+        );
+        assert_eq!(status.state(Duration::from_secs(60)), AgentState::Idle);
+
+        let exit = status
+            .record(None, started + Duration::from_secs(30))
+            .expect("the tracked agent is gone");
+        assert_eq!(exit.name, "claude");
+        assert_eq!(exit.ran_for, Duration::from_secs(30));
+        assert!(exit.should_notify());
+        assert_eq!(status.agent_name(), None);
+        assert_eq!(
+            status.state(Duration::ZERO),
+            AgentState::Exited,
+            "exited latches until another agent appears"
+        );
+
+        assert_eq!(
+            status.record(None, started + Duration::from_secs(40)),
+            None,
+            "a second empty scan must not report the same exit twice"
+        );
+        assert_eq!(status.state(Duration::ZERO), AgentState::Exited);
+
+        let codex = AgentProcess {
+            pid: 900,
+            name: "codex",
+        };
+        status.record(Some(codex), started + Duration::from_secs(50));
+        assert_eq!(status.state(Duration::ZERO), AgentState::Running);
+        assert_eq!(status.agent_name(), Some("codex"));
+    }
+
+    #[test]
+    fn a_new_agent_pid_restarts_the_run_clock() {
+        let started = Instant::now();
+        let mut status = AgentStatus::default();
+        status.record(Some(AGENT), started);
+        status.record(
+            Some(AgentProcess {
+                pid: 500,
+                name: "aider",
+            }),
+            started + Duration::from_secs(5),
+        );
+
+        let exit = status
+            .record(None, started + Duration::from_secs(8))
+            .expect("aider is gone");
+        assert_eq!(exit.name, "aider");
+        assert_eq!(
+            exit.ran_for,
+            Duration::from_secs(3),
+            "the clock starts at the current agent, not the first one ever seen"
+        );
+    }
+
+    #[test]
+    fn notifications_skip_short_agent_runs() {
+        let quick = AgentExit {
+            name: "aider",
+            ran_for: NOTIFY_MIN_RUN - Duration::from_secs(1),
+        };
+        assert!(!quick.should_notify(), "a few seconds is not worth a toast");
+
+        let long = AgentExit {
+            name: "aider",
+            ran_for: NOTIFY_MIN_RUN,
+        };
+        assert!(long.should_notify(), "the threshold is inclusive");
+        assert_eq!(
+            long.notification_body("Shell 2"),
+            "aider exited in Shell 2 after 10s"
+        );
+
+        let barely_seen = AgentExit {
+            name: "claude",
+            ran_for: Duration::ZERO,
+        };
+        assert!(!barely_seen.should_notify());
+    }
+}
+src/agent_status.rs:20:pub const IDLE_AFTER: Duration = Duration::from_secs(10);
+src/agent_status.rs:100:    /// An agent process is alive but the tab has been quiet for `IDLE_AFTER`.
+src/agent_status.rs:131:pub struct AgentStatus {
+src/agent_status.rs:137:impl AgentStatus {
+src/agent_status.rs:164:            Some(_) if output_age < IDLE_AFTER => AgentState::Running,
+src/agent_status.rs:424:        let mut status = AgentStatus::default();
+src/agent_status.rs:435:            status.state(IDLE_AFTER),
+src/agent_status.rs:473:        let mut status = AgentStatus::default();
+src/main.rs:1:mod agent_status;
+src/app.rs:2:    agent_status::{AgentMonitor, AgentState, AgentStatus, WatchTarget, post_notification},
+src/app.rs:75:    agent: AgentStatus,
+src/app.rs:92:            agent: AgentStatus::default(),
+
+codex
+The module already has a broader lifecycle test that checks the exact threshold, but it doesn’t isolate the requested Running → Idle transition. I’ll add a focused boundary test asserting 9 seconds is still Running and exactly 10 seconds is Idle; that makes an incorrect threshold fail directly.
+exec
+/bin/zsh -lc 'cargo test' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-fcnWtP/worktree
+ exited 101 in 576ms:
+error: failed to open: /Users/ryanbahadori/.cache/taskrun/cargo-target/debug/.cargo-build-lock
+
+Caused by:
+  Operation not permitted (os error 1)
+
+codex
+The baseline test command hit the sandbox’s shared Cargo target lock outside the writable workspace, so it never compiled the project. I’ll rerun with a temporary target directory inside the allowed filesystem, then make the test change.
+exec
+/bin/zsh -lc 'mkdir -p /tmp/lumi-term-cargo-target && CARGO_TARGET_DIR=/tmp/lumi-term-cargo-target cargo test' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-fcnWtP/worktree
+ succeeded in 6646ms:
+   Compiling lumi-term v0.2.0 (/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-fcnWtP/worktree)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.35s
+     Running unittests src/main.rs (/tmp/lumi-term-cargo-target/debug/deps/lumi_term-f483273540dc4446)
+
+running 78 tests
+test agent_status::tests::a_new_agent_pid_restarts_the_run_clock ... ok
+test agent_status::tests::agent_moves_from_running_to_idle_to_exited ... ok
+test agent_status::tests::matches_agents_by_executable_basename_only ... ok
+test agent_status::tests::notifications_skip_short_agent_runs ... ok
+test app::tests::alt_modified_sequence_uses_modifier_4_with_shift ... ok
+test app::tests::alt_modified_sequence_uses_modifier_3_without_shift ... ok
+test app::tests::chrome_palette_default_matches_the_default_opacity_profile ... ok
+test app::tests::append_span_maps_cell_style_to_text_format ... ok
+test app::tests::append_span_applies_bold_brightening_and_inverse ... ok
+test app::tests::chrome_palette_wires_each_alpha_slot_independently ... ok
+test agent_status::tests::parses_the_ps_table_and_skips_the_header ... ok
+test agent_status::tests::walks_a_multi_level_tree_from_the_shell_down ... ok
+test app::tests::ctrl_key_to_byte_covers_all_letters_in_order ... ok
+test app::tests::ctrl_takes_precedence_over_alt_for_letter_keys ... ok
+test app::tests::ctrl_with_unmappable_key_falls_through_to_plain_mapping ... ok
+test app::tests::error_app_starts_with_no_tabs_and_minimal_grid ... ok
+test app::tests::maps_alt_arrows_to_csi_modifier_3_sequences ... ok
+test app::tests::maps_alt_shift_arrows_to_csi_modifier_4_sequences ... ok
+test app::tests::maps_ctrl_letters_to_control_bytes ... ok
+test app::tests::maps_function_keys_to_ss3_and_csi_sequences ... ok
+test app::tests::maps_plain_editing_keys_to_terminal_sequences ... ok
+test app::tests::paste_is_wrapped_only_when_the_shell_asked_for_brackets ... ok
+test app::tests::config_reload_unchanged_when_mtime_matches ... ok
+test app::tests::paste_keeps_line_structure_and_drops_other_controls ... ok
+test app::tests::config_reload_treats_missing_file_as_invalid_not_fatal ... ok
+test app::tests::shift_tab_emits_backwards_tab_sequence ... ok
+test app::tests::snapshot_to_plain_text_empty_snapshot_is_empty_string ... ok
+test app::tests::unmapped_keys_produce_no_bytes ... ok
+test app::tests::snapshot_to_plain_text_trims_trailing_spaces_per_row ... ok
+test chrome::tests::active_tab_clamps_to_last_tab_when_out_of_range ... ok
+test chrome::tests::initializes_active_tab_to_zero ... ok
+test chrome::tests::default_opacity_profile_sets_each_alpha ... ok
+test chrome::tests::next_tab_wraps_around_to_first_tab ... ok
+test chrome::tests::previous_tab_wraps_around_to_last_tab ... ok
+test chrome::tests::reducing_tab_count_clamps_active_tab ... ok
+test chrome::tests::set_active_tab_is_noop_when_there_are_no_tabs ... ok
+test chrome::tests::toggle_maximized_flips_window_state ... ok
+test chrome::tests::zero_tab_count_resets_active_tab ... ok
+test config::tests::config_path_targets_lumi_term_toml ... ok
+test config::tests::creates_default_config_when_missing ... ok
+test config::tests::ignores_unknown_fields ... ok
+test config::tests::rejects_config_missing_required_fields ... ok
+test config::tests::rejects_config_with_wrong_field_types ... ok
+test pty::tests::colors_roundtrip_through_cell_style ... ok
+test config::tests::rejects_invalid_toml ... ok
+test pty::tests::cursor_is_rendered_inverse_on_live_screen_only ... ok
+test pty::tests::cursor_inversion_disappears_in_scrollback ... ok
+test pty::tests::empty_screen_has_one_space_span_per_cell ... ok
+test config::tests::roundtrips_through_toml ... ok
+test pty::tests::plain_text_becomes_single_span_per_row ... ok
+test pty::tests::search_finds_a_match_in_scrollback_and_leaves_it_visible ... ok
+test pty::tests::scrolling_saturates_at_both_ends ... ok
+test pty::tests::search_ignores_empty_and_whitespace_only_queries ... ok
+test config::tests::write_to_disk_creates_missing_parent_directories ... ok
+test pty::tests::search_returns_the_nearest_match_not_the_oldest ... ok
+test pty::tests::sgr_attributes_roundtrip_through_cell_style ... ok
+test pty::tests::search_without_a_match_restores_the_previous_position ... ok
+test pty::tests::sgr_intensity_is_a_single_axis_with_last_one_wins ... ok
+test pty::tests::style_changes_split_spans ... ok
+test pty::tests::wide_characters_occupy_two_columns_but_one_span ... ok
+test render::tests::degenerate_cell_metrics_are_floored_at_one_pixel ... ok
+test render::tests::estimates_grid_from_window_and_cell_metrics ... ok
+test render::tests::fallback_cell_metrics_scale_with_font_size ... ok
+test render::tests::grid_size_never_drops_below_minimum ... ok
+test render::tests::resolve_colors_bold_brightens_and_dim_darkens ... ok
+test render::tests::resolve_colors_default_style_uses_theme_palette ... ok
+test render::tests::resolve_colors_inverse_swaps_foreground_and_background ... ok
+test render::tests::resolve_vt_color_maps_each_color_variant ... ok
+test render::tests::xterm_ansi_16_colors_match_palette ... ok
+test render::tests::xterm_color_cube_edges_are_consistent ... ok
+test render::tests::xterm_gray_ramp_starts_at_8_and_steps_by_10 ... ok
+test app::tests::config_reload_reports_invalid_edit_without_crashing ... ok
+test app::tests::config_reload_reloads_valid_changes ... ok
+test pty::tests::shutdown_then_drop_is_idempotent ... ok
+test app::tests::scrolling_a_tab_redraws_the_grid_it_draws ... ok
+test pty::tests::dropping_a_session_kills_and_reaps_the_shell ... ok
+test app::tests::parsed_output_marks_the_view_stale_until_it_is_rebuilt ... ok
+test pty::tests::search_terminates_and_is_responsive_on_a_deep_scrollback ... ok
+
+test result: ok. 78 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s
+
+
+apply patch
+patch: completed
+/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-fcnWtP/worktree/src/agent_status.rs
+diff --git a/src/agent_status.rs b/src/agent_status.rs
+index 0447772cc0b7d0412f6367677d3deb0e264cf110..ba2ba2368e6415ff5f1c14666eccfe7baacb0a03
+--- a/src/agent_status.rs
++++ b/src/agent_status.rs
+@@ -468,6 +468,18 @@
+     }
+ 
+     #[test]
++    fn transitions_from_running_to_idle_after_ten_seconds_of_silence() {
++        let mut status = AgentStatus::default();
++        status.record(Some(AGENT), Instant::now());
++
++        assert_eq!(
++            status.state(IDLE_AFTER - Duration::from_secs(1)),
++            AgentState::Running
++        );
++        assert_eq!(status.state(Duration::from_secs(10)), AgentState::Idle);
++    }
++
++    #[test]
+     fn a_new_agent_pid_restarts_the_run_clock() {
+         let started = Instant::now();
+         let mut status = AgentStatus::default();
+
+codex
+The focused test is in place. It checks both sides of the boundary: 9 seconds remains Running, while exactly 10 seconds becomes Idle. I’m running the full test suite and clippy now using the temporary Cargo target directory.
+exec
+/bin/zsh -lc 'git diff --check && CARGO_TARGET_DIR=/tmp/lumi-term-cargo-target cargo test && CARGO_TARGET_DIR=/tmp/lumi-term-cargo-target cargo clippy -- -D warnings' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-fcnWtP/worktree
+ succeeded in 7647ms:
+   Compiling lumi-term v0.2.0 (/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-fcnWtP/worktree)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.88s
+     Running unittests src/main.rs (/tmp/lumi-term-cargo-target/debug/deps/lumi_term-f483273540dc4446)
+
+running 79 tests
+test agent_status::tests::transitions_from_running_to_idle_after_ten_seconds_of_silence ... ok
+test agent_status::tests::matches_agents_by_executable_basename_only ... ok
+test agent_status::tests::a_new_agent_pid_restarts_the_run_clock ... ok
+test agent_status::tests::agent_moves_from_running_to_idle_to_exited ... ok
+test agent_status::tests::notifications_skip_short_agent_runs ... ok
+test app::tests::alt_modified_sequence_uses_modifier_3_without_shift ... ok
+test app::tests::alt_modified_sequence_uses_modifier_4_with_shift ... ok
+test app::tests::chrome_palette_default_matches_the_default_opacity_profile ... ok
+test agent_status::tests::parses_the_ps_table_and_skips_the_header ... ok
+test app::tests::append_span_maps_cell_style_to_text_format ... ok
+test app::tests::chrome_palette_wires_each_alpha_slot_independently ... ok
+test app::tests::append_span_applies_bold_brightening_and_inverse ... ok
+test agent_status::tests::walks_a_multi_level_tree_from_the_shell_down ... ok
+test app::tests::ctrl_key_to_byte_covers_all_letters_in_order ... ok
+test app::tests::ctrl_takes_precedence_over_alt_for_letter_keys ... ok
+test app::tests::ctrl_with_unmappable_key_falls_through_to_plain_mapping ... ok
+test app::tests::maps_alt_arrows_to_csi_modifier_3_sequences ... ok
+test app::tests::error_app_starts_with_no_tabs_and_minimal_grid ... ok
+test app::tests::maps_alt_shift_arrows_to_csi_modifier_4_sequences ... ok
+test app::tests::maps_ctrl_letters_to_control_bytes ... ok
+test app::tests::maps_plain_editing_keys_to_terminal_sequences ... ok
+test app::tests::maps_function_keys_to_ss3_and_csi_sequences ... ok
+test app::tests::paste_is_wrapped_only_when_the_shell_asked_for_brackets ... ok
+test app::tests::paste_keeps_line_structure_and_drops_other_controls ... ok
+test app::tests::shift_tab_emits_backwards_tab_sequence ... ok
+test app::tests::snapshot_to_plain_text_empty_snapshot_is_empty_string ... ok
+test app::tests::snapshot_to_plain_text_trims_trailing_spaces_per_row ... ok
+test app::tests::unmapped_keys_produce_no_bytes ... ok
+test chrome::tests::active_tab_clamps_to_last_tab_when_out_of_range ... ok
+test chrome::tests::default_opacity_profile_sets_each_alpha ... ok
+test chrome::tests::initializes_active_tab_to_zero ... ok
+test chrome::tests::next_tab_wraps_around_to_first_tab ... ok
+test chrome::tests::previous_tab_wraps_around_to_last_tab ... ok
+test chrome::tests::reducing_tab_count_clamps_active_tab ... ok
+test chrome::tests::set_active_tab_is_noop_when_there_are_no_tabs ... ok
+test app::tests::config_reload_unchanged_when_mtime_matches ... ok
+test chrome::tests::toggle_maximized_flips_window_state ... ok
+test app::tests::config_reload_treats_missing_file_as_invalid_not_fatal ... ok
+test chrome::tests::zero_tab_count_resets_active_tab ... ok
+test config::tests::config_path_targets_lumi_term_toml ... ok
+test config::tests::creates_default_config_when_missing ... ok
+test config::tests::ignores_unknown_fields ... ok
+test config::tests::rejects_config_missing_required_fields ... ok
+test config::tests::rejects_config_with_wrong_field_types ... ok
+test pty::tests::colors_roundtrip_through_cell_style ... ok
+test config::tests::rejects_invalid_toml ... ok
+test pty::tests::cursor_inversion_disappears_in_scrollback ... ok
+test pty::tests::cursor_is_rendered_inverse_on_live_screen_only ... ok
+test pty::tests::empty_screen_has_one_space_span_per_cell ... ok
+test config::tests::roundtrips_through_toml ... ok
+test pty::tests::plain_text_becomes_single_span_per_row ... ok
+test pty::tests::search_finds_a_match_in_scrollback_and_leaves_it_visible ... ok
+test pty::tests::search_ignores_empty_and_whitespace_only_queries ... ok
+test pty::tests::scrolling_saturates_at_both_ends ... ok
+test pty::tests::search_returns_the_nearest_match_not_the_oldest ... ok
+test pty::tests::search_without_a_match_restores_the_previous_position ... ok
+test config::tests::write_to_disk_creates_missing_parent_directories ... ok
+test pty::tests::sgr_attributes_roundtrip_through_cell_style ... ok
+test pty::tests::sgr_intensity_is_a_single_axis_with_last_one_wins ... ok
+test pty::tests::style_changes_split_spans ... ok
+test pty::tests::wide_characters_occupy_two_columns_but_one_span ... ok
+test render::tests::degenerate_cell_metrics_are_floored_at_one_pixel ... ok
+test render::tests::estimates_grid_from_window_and_cell_metrics ... ok
+test render::tests::fallback_cell_metrics_scale_with_font_size ... ok
+test render::tests::grid_size_never_drops_below_minimum ... ok
+test render::tests::resolve_colors_bold_brightens_and_dim_darkens ... ok
+test render::tests::resolve_colors_default_style_uses_theme_palette ... ok
+test render::tests::resolve_colors_inverse_swaps_foreground_and_background ... ok
+test render::tests::resolve_vt_color_maps_each_color_variant ... ok
+test render::tests::xterm_ansi_16_colors_match_palette ... ok
+test render::tests::xterm_color_cube_edges_are_consistent ... ok
+test render::tests::xterm_gray_ramp_starts_at_8_and_steps_by_10 ... ok
+test app::tests::config_reload_reports_invalid_edit_without_crashing ... ok
+test app::tests::config_reload_reloads_valid_changes ... ok
+test pty::tests::shutdown_then_drop_is_idempotent ... ok
+test pty::tests::dropping_a_session_kills_and_reaps_the_shell ... ok
+test app::tests::scrolling_a_tab_redraws_the_grid_it_draws ... ok
+test app::tests::parsed_output_marks_the_view_stale_until_it_is_rebuilt ... ok
+test pty::tests::search_terminates_and_is_responsive_on_a_deep_scrollback ... ok
+
+test result: ok. 79 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s
+
+    Checking lumi-term v0.2.0 (/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-fcnWtP/worktree)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.07s
+
+exec
+/bin/zsh -lc "git diff -- src/agent_status.rs && nl -ba src/agent_status.rs | sed -n '445,485p' && git status --short" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-fcnWtP/worktree
+ succeeded in 100ms:
+diff --git a/src/agent_status.rs b/src/agent_status.rs
+index 0447772..ba2ba23 100644
+--- a/src/agent_status.rs
++++ b/src/agent_status.rs
+@@ -467,6 +467,18 @@ mod tests {
+         assert_eq!(status.agent_name(), Some("codex"));
+     }
+ 
++    #[test]
++    fn transitions_from_running_to_idle_after_ten_seconds_of_silence() {
++        let mut status = AgentStatus::default();
++        status.record(Some(AGENT), Instant::now());
++
++        assert_eq!(
++            status.state(IDLE_AFTER - Duration::from_secs(1)),
++            AgentState::Running
++        );
++        assert_eq!(status.state(Duration::from_secs(10)), AgentState::Idle);
++    }
++
+     #[test]
+     fn a_new_agent_pid_restarts_the_run_clock() {
+         let started = Instant::now();
+   445	        assert_eq!(exit.ran_for, Duration::from_secs(30));
+   446	        assert!(exit.should_notify());
+   447	        assert_eq!(status.agent_name(), None);
+   448	        assert_eq!(
+   449	            status.state(Duration::ZERO),
+   450	            AgentState::Exited,
+   451	            "exited latches until another agent appears"
+   452	        );
+   453	
+   454	        assert_eq!(
+   455	            status.record(None, started + Duration::from_secs(40)),
+   456	            None,
+   457	            "a second empty scan must not report the same exit twice"
+   458	        );
+   459	        assert_eq!(status.state(Duration::ZERO), AgentState::Exited);
+   460	
+   461	        let codex = AgentProcess {
+   462	            pid: 900,
+   463	            name: "codex",
+   464	        };
+   465	        status.record(Some(codex), started + Duration::from_secs(50));
+   466	        assert_eq!(status.state(Duration::ZERO), AgentState::Running);
+   467	        assert_eq!(status.agent_name(), Some("codex"));
+   468	    }
+   469	
+   470	    #[test]
+   471	    fn transitions_from_running_to_idle_after_ten_seconds_of_silence() {
+   472	        let mut status = AgentStatus::default();
+   473	        status.record(Some(AGENT), Instant::now());
+   474	
+   475	        assert_eq!(
+   476	            status.state(IDLE_AFTER - Duration::from_secs(1)),
+   477	            AgentState::Running
+   478	        );
+   479	        assert_eq!(status.state(Duration::from_secs(10)), AgentState::Idle);
+   480	    }
+   481	
+   482	    #[test]
+   483	    fn a_new_agent_pid_restarts_the_run_clock() {
+   484	        let started = Instant::now();
+   485	        let mut status = AgentStatus::default();
+ M src/agent_status.rs
+
+codex
+Added a focused boundary test in [src/agent_status.rs:470](/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-fcnWtP/worktree/src/agent_status.rs:470).
+
+It verifies:
+
+- 9 seconds of silence → `Running`
+- Exactly 10 seconds → `Idle`
+
+Validation passed:
+
+- `cargo test`: 79 passed
+- `cargo clippy -- -D warnings`: passed
+tokens used
+33,186

@@ -1,0 +1,22 @@
+diff --git a/src/agent_status.rs b/src/agent_status.rs
+index 0447772..3a5b172 100644
+--- a/src/agent_status.rs
++++ b/src/agent_status.rs
+@@ -418,6 +418,17 @@ mod tests {
+         );
+     }
+ 
++    #[test]
++    fn agent_enters_idle_state_after_threshold_silence() {
++        let started = Instant::now();
++        let mut status = AgentStatus::default();
++
++        status.record(Some(AGENT), started);
++        assert_eq!(status.state(Duration::from_secs(9)), AgentState::Running);
++        assert_eq!(status.state(IDLE_AFTER), AgentState::Idle);
++        assert_eq!(status.state(Duration::from_secs(11)), AgentState::Idle);
++    }
++
+     #[test]
+     fn agent_moves_from_running_to_idle_to_exited() {
+         let started = Instant::now();

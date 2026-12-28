@@ -1,0 +1,1 @@
+Added the requested test case in `src/agent_status.rs` to verify that an agent correctly transitions from `Running` to `Idle` after exactly 10 seconds of silence. All tests passed. 🫡

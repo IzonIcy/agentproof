@@ -1,0 +1,3 @@
+Fixed character literal decoding in [sema_const.c](/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree/src/ccompiler/sema_const.c) so `'\a'`, `'\b'`, `'\f'`, and `'\v'` evaluate to 7, 8, 12, and 11. Added a differential regression in [char_escape_values.c](/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-60IOio/worktree/tests/regressions/char_escape_values.c); it failed before the fix and passes now.
+
+`make test` passed all 25 suites.

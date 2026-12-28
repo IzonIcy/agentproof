@@ -1,0 +1,8 @@
+Fixed character literal folding for `\a`, `\b`, `\f`, and `\v`, producing 7, 8, 12, and 11.
+
+Added regression coverage in [character_escape_values.c](/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-viuLkn/worktree/tests/regressions/character_escape_values.c:1).
+
+Verification passed:
+
+- `sh tests/regression_diff.sh`
+- `make test` with all 25 suites passing.

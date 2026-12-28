@@ -1,0 +1,52 @@
+diff --git a/src/ccompiler/sema_const.c b/src/ccompiler/sema_const.c
+index b858ea5..33fa27f 100644
+--- a/src/ccompiler/sema_const.c
++++ b/src/ccompiler/sema_const.c
+@@ -100,6 +100,22 @@ static bool cc_parse_char_literal(const char *text, long long *value) {
+             *value = 0;
+             return true;
+         }
++        if (*quote == 'a') {
++            *value = '\a';
++            return true;
++        }
++        if (*quote == 'b') {
++            *value = '\b';
++            return true;
++        }
++        if (*quote == 'f') {
++            *value = '\f';
++            return true;
++        }
++        if (*quote == 'v') {
++            *value = '\v';
++            return true;
++        }
+         if (*quote == 'n') {
+             *value = '\n';
+             return true;
+diff --git a/tests/clang_diff.sh b/tests/clang_diff.sh
+index 1e6a372..35bdac8 100644
+--- a/tests/clang_diff.sh
++++ b/tests/clang_diff.sh
+@@ -146,6 +146,7 @@ done <<'EOF'
+ run tests/typedef_chain_ok.c
+ run tests/pointer_arith_ok.c
+ run tests/cast_ok.c
++run tests/char_escape_values.c
+ # front end only: the backend does not lower struct values by value yet
+ check tests/struct_usage_ok.c
+ # rejected by both compilers
+diff --git a/tests/char_escape_values.c b/tests/char_escape_values.c
+new file mode 100644
+index 0000000..7c6a948
+--- /dev/null
++++ b/tests/char_escape_values.c
+@@ -0,0 +1,7 @@
++int main(void) {
++    if ('\a' != 7) return 1;
++    if ('\b' != 8) return 2;
++    if ('\f' != 12) return 3;
++    if ('\v' != 11) return 4;
++    return 0;
++}

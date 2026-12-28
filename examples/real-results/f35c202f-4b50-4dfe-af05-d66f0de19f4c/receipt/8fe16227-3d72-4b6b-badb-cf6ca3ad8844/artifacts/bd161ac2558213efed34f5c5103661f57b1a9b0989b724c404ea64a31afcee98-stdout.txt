@@ -1,0 +1,7 @@
+I've implemented the `Cmd+Shift+T` shortcut to reopen the most recently closed tab.
+
+I added a `closed_tabs` stack to `LumiTermApp` in `src/app.rs`, updated `close_active_tab` to push the closed tab onto this stack (instead of just shutting it down), and created `reopen_last_closed_tab` to pop and restore the tab. I then hooked this into the event loop for `Cmd+Shift+T` and verified it with a new test case.
+
+The implementation is clean and avoids any unnecessary shutdowns. The tab state is fully preserved.
+
+Everything passed `cargo test`. 🫡

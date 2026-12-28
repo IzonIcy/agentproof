@@ -1,0 +1,50 @@
+diff --git a/src/pty.rs b/src/pty.rs
+index b6542f6..ec27ae0 100644
+--- a/src/pty.rs
++++ b/src/pty.rs
+@@ -338,22 +338,10 @@ pub fn search_parser_scrollback(parser: &mut Parser, query: &str) -> Option<usiz
+     let (rows, cols) = (rows.get(), cols.get());
+     let stride = (rows as usize).max(1);
+ 
+-    // Find the top of the scrollback: set_scrollback saturates, so probe
+-    // forward in chunks until the requested offset stops being honored.
+-    // (set_scrollback clamps internally, so the clamp below is what actually
+-    // ends this loop; the counter guard is belt-and-braces.)
+-    let mut probe = original;
+-    loop {
+-        probe += 512;
+-        screen.set_scrollback(probe);
+-        if screen.scrollback() < probe {
+-            break;
+-        }
+-        if probe > 50_000_000 {
+-            break;
+-        }
+-    }
+-    let top = screen.scrollback();
++    // The parser tracks this directly. Probing by repeatedly changing the
++    // viewport adds needless work before every search, especially while a
++    // user is refining a query against a large scrollback.
++    let top = screen.scrollback_len();
+ 
+     let mut offset = original;
+     loop {
+@@ -790,6 +778,18 @@ mod tests {
+             hit_elapsed < std::time::Duration::from_millis(500),
+             "nearest-match search took {hit_elapsed:?}; it should not scan the whole buffer"
+         );
++
++        // Repeating the nearest-match path while refining a query must stay
++        // local to the live viewport even with 10k older lines behind it.
++        for query in ["the-need", "the-needle", "the-needle-is"] {
++            let started = std::time::Instant::now();
++            let hit = search_parser_scrollback(&mut parser, query);
++            assert!(hit.is_some(), "expected a live match for {query:?}");
++            assert!(
++                started.elapsed() < std::time::Duration::from_millis(500),
++                "refined search {query:?} scanned too much history"
++            );
++        }
+     }
+ 
+     // ---- scrolling ----

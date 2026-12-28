@@ -1,0 +1,3 @@
+Added Cmd+Shift+T to reopen the most recently closed tab with a fresh shell session. Cmd+T still creates a new tab, and the last remaining tab still can’t be closed.
+
+The shortcut regression test passed. `cargo fmt --check` and `git diff --check` passed.

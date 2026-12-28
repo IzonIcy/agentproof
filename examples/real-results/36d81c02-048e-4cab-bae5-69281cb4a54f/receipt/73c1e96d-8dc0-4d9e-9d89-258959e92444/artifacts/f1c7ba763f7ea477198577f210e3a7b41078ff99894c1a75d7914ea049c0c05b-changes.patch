@@ -1,0 +1,45 @@
+diff --git a/src/ccompiler/sema_const.c b/src/ccompiler/sema_const.c
+index b858ea5..b15e313 100644
+--- a/src/ccompiler/sema_const.c
++++ b/src/ccompiler/sema_const.c
+@@ -112,6 +112,22 @@ static bool cc_parse_char_literal(const char *text, long long *value) {
+             *value = '\t';
+             return true;
+         }
++        if (*quote == 'a') {
++            *value = '\a';
++            return true;
++        }
++        if (*quote == 'b') {
++            *value = '\b';
++            return true;
++        }
++        if (*quote == 'f') {
++            *value = '\f';
++            return true;
++        }
++        if (*quote == 'v') {
++            *value = '\v';
++            return true;
++        }
+         if (*quote == '\\') {
+             *value = '\\';
+             return true;
+diff --git a/tests/regressions/character_escape_values.c b/tests/regressions/character_escape_values.c
+new file mode 100644
+index 0000000..d51ff15
+--- /dev/null
++++ b/tests/regressions/character_escape_values.c
+@@ -0,0 +1,12 @@
++/* Regression: the named character escapes must fold to their C values, not
++ * to the letters used in the source spelling. */
++
++#include "invariants.h"
++
++int main(void) {
++    CHECK_EQ('\a', 7, "'\\a'");
++    CHECK_EQ('\b', 8, "'\\b'");
++    CHECK_EQ('\f', 12, "'\\f'");
++    CHECK_EQ('\v', 11, "'\\v'");
++    return invariants_result();
++}

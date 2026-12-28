@@ -1,0 +1,3 @@
+Added `agent_becomes_idle_after_ten_seconds_of_silence` in [src/agent_status.rs](/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-nsC2Tf/worktree/src/agent_status.rs). It checks that the agent is Running at 9 seconds and Idle at 10, so a wrong threshold fails the test.
+
+`cargo test` passes: 79 tests, 0 failures.

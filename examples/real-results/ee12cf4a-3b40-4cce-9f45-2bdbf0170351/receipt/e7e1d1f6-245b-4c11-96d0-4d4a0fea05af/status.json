@@ -1,0 +1,10 @@
+{
+  "id": "e7e1d1f6-245b-4c11-96d0-4d4a0fea05af",
+  "title": "fix char escape values in LumiComp",
+  "state": "done",
+  "needsYou": false,
+  "updatedAt": "2026-12-28T21:21:07.315Z",
+  "cwd": "/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-y3RIby/worktree",
+  "repo": "~/Developer/GitHub/LumiComp",
+  "summary": "Task lumicomp-fix-bug pass on gpt-6-luna"
+}

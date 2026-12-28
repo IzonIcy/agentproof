@@ -1,0 +1,9 @@
+Refactored tab management in [src/app.rs](/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zdpSf4/worktree/src/app.rs:243) to use one `select_tab` helper for creation, closing, and switching.
+
+Verification passed:
+
+- `cargo test`: 78 passed
+- `cargo clippy --all-targets --all-features -- -D warnings`
+- `cargo fmt -- --check`
+
+The change follows the laziness and domain-modeling principles by centralizing the active-tab invariant without adding new abstraction layers.

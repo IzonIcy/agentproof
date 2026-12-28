@@ -1,0 +1,109 @@
+diff --git a/src/app.rs b/src/app.rs
+index 4d8244b..f0af0cf 100644
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -18,6 +18,10 @@ use std::time::Duration;
+ 
+ const AGENT_SIDEBAR_WIDTH: f32 = 188.0;
+ 
++fn is_reopen_tab_shortcut(key: egui::Key, modifiers: egui::Modifiers) -> bool {
++    key == egui::Key::T && modifiers.command && modifiers.shift
++}
++
+ #[derive(Clone, Copy)]
+ struct ChromePalette {
+     desktop_bg: Color32,
+@@ -180,6 +184,7 @@ pub struct LumiTermApp {
+     agent_monitor: AgentMonitor,
+     agent_sidebar_open: bool,
+     next_tab_id: u64,
++    closed_tab_titles: Vec<String>,
+ }
+ 
+ impl LumiTermApp {
+@@ -199,6 +204,7 @@ impl LumiTermApp {
+             agent_monitor: AgentMonitor::new(),
+             agent_sidebar_open: true,
+             next_tab_id: 1,
++            closed_tab_titles: Vec::new(),
+         }
+     }
+ 
+@@ -240,7 +246,7 @@ impl LumiTermApp {
+         self.tabs.get_mut(active)
+     }
+ 
+-    fn create_tab(&mut self, title: impl Into<String>) {
++    fn create_tab(&mut self, title: impl Into<String>) -> bool {
+         let id = self.next_tab_id;
+         self.next_tab_id += 1;
+         match TerminalTab::spawn(id, title, self.rows, self.cols, &self.config.terminal) {
+@@ -248,9 +254,11 @@ impl LumiTermApp {
+                 self.tabs.push(tab);
+                 self.chrome
+                     .set_active_tab(self.tabs.len() - 1, self.tabs.len());
++                true
+             }
+             Err(error) => {
+                 self.status_message = Some(format!("new tab failed: {error}"));
++                false
+             }
+         }
+     }
+@@ -263,11 +271,21 @@ impl LumiTermApp {
+         }
+         let active = self.chrome.active_tab(self.tabs.len());
+         let mut tab = self.tabs.remove(active);
++        self.closed_tab_titles.push(tab.title.clone());
+         tab.session.shutdown();
+         let next = active.min(self.tabs.len() - 1);
+         self.chrome.set_active_tab(next, self.tabs.len());
+     }
+ 
++    fn reopen_closed_tab(&mut self) {
++        let Some(title) = self.closed_tab_titles.pop() else {
++            return;
++        };
++        if !self.create_tab(title.clone()) {
++            self.closed_tab_titles.push(title);
++        }
++    }
++
+     fn restart_active_tab(&mut self) {
+         let active = self.chrome.active_tab(self.tabs.len());
+         let Some((id, title)) = self.tabs.get(active).map(|tab| (tab.id, tab.title.clone())) else {
+@@ -347,6 +365,10 @@ impl LumiTermApp {
+                         self.close_active_tab();
+                         continue;
+                     }
++                    if is_reopen_tab_shortcut(key, modifiers) {
++                        self.reopen_closed_tab();
++                        continue;
++                    }
+                     if key == egui::Key::T && modifiers.command {
+                         self.create_tab("Shell");
+                         continue;
+@@ -1260,6 +1282,23 @@ theme = { background = [9, 9, 9], foreground = [240, 240, 240] }
+ 
+     // ---- key to terminal byte mapping ----
+ 
++    #[test]
++    fn cmd_shift_t_reopens_a_closed_tab_without_changing_cmd_t() {
++        let cmd_shift = egui::Modifiers {
++            command: true,
++            shift: true,
++            ..egui::Modifiers::NONE
++        };
++        let cmd = egui::Modifiers {
++            command: true,
++            ..egui::Modifiers::NONE
++        };
++
++        assert!(is_reopen_tab_shortcut(egui::Key::T, cmd_shift));
++        assert!(!is_reopen_tab_shortcut(egui::Key::T, cmd));
++        assert!(!is_reopen_tab_shortcut(egui::Key::W, cmd_shift));
++    }
++
+     #[test]
+     fn maps_plain_editing_keys_to_terminal_sequences() {
+         let none = egui::Modifiers::NONE;

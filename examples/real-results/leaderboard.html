@@ -98,6 +98,7 @@ tbody tr:hover td { background: color-mix(in srgb, var(--text) 3%, transparent);
 .rate-partial .bar span { background: var(--amber); }
 .rate-0 .bar span { background: var(--red); }
 .pct { font-family: var(--mono); font-size: 11px; font-weight: 700; min-width: 38px; text-align: right; }
+.passk { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--muted); }
 .receipts a { display: inline-block; min-width: 20px; padding: 2px 6px; border-radius: 4px; background: var(--panel-2); border: 1px solid var(--rule); color: var(--text); font-family: var(--mono); font-size: 10px; text-decoration: none; text-align: center; }
 .receipts a:hover { border-color: var(--accent); color: var(--accent); }
 .matrix th { vertical-align: bottom; }
@@ -156,19 +157,22 @@ tbody tr:hover td { background: color-mix(in srgb, var(--text) 3%, transparent);
       <span class="tagline">Reproducible benchmarks for coding agents.</span>
     </div>
     <div class="meta-row">
-      <span>Generated 2026-12-26T01:12:03.131Z</span>
-      <span>5 runs</span>
+      <span>Generated 2026-12-28T23:28:17.253Z</span>
+      <span>45 runs</span>
       <span>5 tasks</span>
-      <span>1 model</span>
+      <span>3 models</span>
+      <span>codex codex-cli 0.177.4</span>
+      <span>opencode opencode v2.6.7</span>
+      <span>darwin 27.3.0</span>
     </div>
   </header>
 
   <section class="summary" aria-label="Summary">
-  <div class="stat"><div class="stat-label">Runs</div><div class="stat-value">5</div></div>
+  <div class="stat"><div class="stat-label">Runs</div><div class="stat-value">45</div></div>
   <div class="stat"><div class="stat-label">Tasks</div><div class="stat-value">5</div></div>
-  <div class="stat"><div class="stat-label">Models</div><div class="stat-value">1</div></div>
-  <div class="stat"><div class="stat-label">Harnesses</div><div class="stat-value">1</div></div>
-  <div class="stat"><div class="stat-label">Pass rate</div><div class="stat-value">100%</div></div>
+  <div class="stat"><div class="stat-label">Models</div><div class="stat-value">3</div></div>
+  <div class="stat"><div class="stat-label">Harnesses</div><div class="stat-value">2</div></div>
+  <div class="stat"><div class="stat-label">Pass rate</div><div class="stat-value">76%</div></div>
   <div class="stat"><div class="stat-label">Total cost</div><div class="stat-value">n/a</div></div>
 </section>
 
@@ -176,19 +180,46 @@ tbody tr:hover td { background: color-mix(in srgb, var(--text) 3%, transparent);
   <div class="block-head"><h2>Standings</h2><span class="block-note">Ranked by pass rate, then median time</span></div>
   <div class="table-scroll">
     <table class="standings">
-      <thead><tr><th>#</th><th>Model</th><th>Harness</th><th>Tasks</th><th>Runs</th><th>Pass rate</th><th>Median time</th><th>Median tokens</th><th>Median cost</th><th>Receipts</th></tr></thead>
+      <thead><tr><th>#</th><th>Model</th><th>Harness</th><th>Tasks</th><th>Runs</th><th>Pass rate</th><th>Pass all</th><th>Median time</th><th>Median tokens</th><th>Median cost</th><th>Receipts</th></tr></thead>
       <tbody>
 <tr>
 <td class="rank rank-1">1</td>
-<td class="model">github-copilot/gpt-5.4-nano</td>
+<td class="model">gpt-5.6-luna</td>
+<td><span class="harness">codex</span></td>
+<td>5</td>
+<td>15</td>
+<td><div class="rate rate-partial"><div class="bar"><span style="width:93%"></span></div><span class="pct">93%</span></div></td>
+<td class="passk" title="Tasks where every run passed">80%</td>
+<td>3m22s</td>
+<td>n/a</td>
+<td>n/a</td>
+<td class="receipts"><a href="0d4d0258-b6cc-490c-9f03-ed70ab3811d2/receipt/ab0f8856-2c34-499a-b496-9c014434f208/receipt.json">1</a> <a href="10e77cf7-5645-4b25-b254-4642400aecbb/receipt/8eb3b314-cfc8-4f00-8c24-3de3619705f1/receipt.json">2</a> <a href="36d81c02-048e-4cab-bae5-69281cb4a54f/receipt/73c1e96d-8dc0-4d9e-9d89-258959e92444/receipt.json">3</a> <a href="37e242aa-88b6-4b26-94bf-d9e6c47b6b66/receipt/cceaa783-72a3-44ed-92fb-aa328f91c941/receipt.json">4</a> <a href="876876c8-7a8d-420d-ab26-bdbfcfa2774e/receipt/2c9c29e7-c727-4966-b569-23d2aeb74a7a/receipt.json">5</a> <a href="965c3f7f-d0c6-4ae5-961d-1924c4580df7/receipt/adc1f85a-62b4-44b0-917c-a1f940302a72/receipt.json">6</a> <a href="98299bbc-2d3d-48a5-aaad-80bf1131b50a/receipt/b3c754a2-3eb2-43a2-b7e9-16a606ce0d7f/receipt.json">7</a> <a href="a6615646-9c53-4a58-a0e1-9fad31da378f/receipt/ab36050d-9a16-4fbb-b5e5-aad7351ddae0/receipt.json">8</a> <a href="a8570a9c-a94c-406d-b9eb-51bde872232e/receipt/112e568a-cc3b-4fdc-98ab-91c7fb6ac47f/receipt.json">9</a> <a href="aac49adf-fd42-4358-b6d5-e3bfd24a3439/receipt/4abdfaf4-a35d-43b0-9c22-26ea86cffb93/receipt.json">10</a> <a href="b60b10e2-6716-4efa-9d69-159005b4ae0a/receipt/3b1aee64-85eb-4135-997c-39f1d10e2232/receipt.json">11</a> <a href="d5cb68c8-8ed2-40c9-abf7-1f80508312e5/receipt/ac111881-d63d-4525-873a-266443f5673d/receipt.json">12</a> <a href="dfe5ed4a-7ab4-49ec-a2ee-f7d5b2c71e4e/receipt/109446b5-7d6d-41f8-bd3a-0fcb1586415b/receipt.json">13</a> <a href="e1638e42-177b-451f-b735-974793a3baa3/receipt/99306f77-f17b-42ac-a361-83ffb8960941/receipt.json">14</a> <a href="ec09dbdd-bff0-4b6b-9fb7-3e5e3e2b3f91/receipt/9c8569c8-6af6-4c73-9de7-b2a1e19b7122/receipt.json">15</a></td>
+</tr>
+<tr>
+<td class="rank ">2</td>
+<td class="model">gpt-6-luna</td>
+<td><span class="harness">codex</span></td>
+<td>5</td>
+<td>15</td>
+<td><div class="rate rate-partial"><div class="bar"><span style="width:73%"></span></div><span class="pct">73%</span></div></td>
+<td class="passk" title="Tasks where every run passed">60%</td>
+<td>53s</td>
+<td>n/a</td>
+<td>n/a</td>
+<td class="receipts"><a href="0676a791-0495-4637-819b-3c4e9ea5b815/receipt/c298afa5-2736-4b3a-be78-603a542dde3b/receipt.json">1</a> <a href="221d987b-b57e-445c-a407-09b6a374ca4b/receipt/f08da496-b317-4233-9dfe-1b212f10a661/receipt.json">2</a> <a href="25900812-0afe-4292-922e-851c05f01665/receipt/8235733c-d9df-4019-9915-51c29cc23531/receipt.json">3</a> <a href="28af7c8e-b0aa-47d7-9408-aed329aa15c4/receipt/271e16ad-f204-4605-863c-e1c4a9e39497/receipt.json">4</a> <a href="2fee6d6a-f4da-4b11-948b-d3a2de3d2b2a/receipt/3a07fd6f-8d0b-4fa9-86a6-4d94a1e46a29/receipt.json">5</a> <a href="4a927297-49ab-452a-857f-3857531810c4/receipt/384e3b4f-305f-4a21-8cc3-d5edd5697f01/receipt.json">6</a> <a href="55366906-5d53-4477-8060-493557faabf2/receipt/ff29143f-41a3-4815-aff4-bd8bf5b8a1ad/receipt.json">7</a> <a href="72787acf-655a-40ac-86fd-69aadc1c4026/receipt/9345a5d6-5a3d-4045-be1e-b34b943b6ae3/receipt.json">8</a> <a href="74d472ed-1617-4bbc-b66b-61568ef89aa9/receipt/b1926e0f-24cc-436f-a797-b3002564a367/receipt.json">9</a> <a href="9640c4bf-9fc8-470f-8878-0d689c3a2301/receipt/cc944072-0c43-4fa0-a613-85619cf6e69b/receipt.json">10</a> <a href="a0f80590-92f4-4494-8679-4328af475f50/receipt/4a5116a8-7828-4de6-94f4-ee284fb4b6eb/receipt.json">11</a> <a href="bc34b3a3-ad9f-4878-9d38-56b8bf3444c9/receipt/792fa4ca-ba18-4306-920e-4bf3540cb894/receipt.json">12</a> <a href="d2ac9db2-9401-4050-8733-d0f8e79b95b8/receipt/b375475e-3c22-4c74-90eb-f30ec20489fa/receipt.json">13</a> <a href="ee12cf4a-3b40-4cce-9f45-2bdbf0170351/receipt/e7e1d1f6-245b-4c11-96d0-4d4a0fea05af/receipt.json">14</a> <a href="f5de5ded-0114-4d91-bcfc-dd15250531e5/receipt/c00b92ec-65fb-442a-9b91-6ac8274affa4/receipt.json">15</a></td>
+</tr>
+<tr>
+<td class="rank ">3</td>
+<td class="model">google/gemini-3.1-flash-lite</td>
 <td><span class="harness">opencode</span></td>
 <td>5</td>
-<td>5</td>
-<td><div class="rate rate-100"><div class="bar"><span style="width:100%"></span></div><span class="pct">100%</span></div></td>
-<td>34s</td>
+<td>15</td>
+<td><div class="rate rate-partial"><div class="bar"><span style="width:60%"></span></div><span class="pct">60%</span></div></td>
+<td class="passk" title="Tasks where every run passed">60%</td>
+<td>1m30s</td>
 <td>n/a</td>
 <td>n/a</td>
-<td class="receipts"><a href="1841a077-81a3-4ad7-b5f0-c118886654f0/receipt/4c325c7a-a44c-4502-8f97-398bb6a454b1/receipt.json">1</a> <a href="26ad9321-895c-4d87-8514-7a6c66325ca0/receipt/0b59e0de-39e4-4367-9901-2f3f4abc6f8e/receipt.json">2</a> <a href="2ae268df-6ba9-4126-b0df-4df7d9777cbe/receipt/e00a4ffc-0bb8-4350-a0dd-ab167566d1a2/receipt.json">3</a> <a href="8ce08ab2-dfb8-4c50-9091-c9a8d3840921/receipt/4e8e5a98-c299-44c0-b65d-405c14e6b977/receipt.json">4</a> <a href="9ae54c51-5fb7-4485-b766-3bade62b22a1/receipt/abacdb1a-8310-4cbd-81bc-f8eb0b732663/receipt.json">5</a></td>
+<td class="receipts"><a href="0dd1fa5e-7a94-4d44-87bf-dcc1b1189660/receipt/37c7b563-7aaa-45c2-a477-dde0d9b8881e/receipt.json">1</a> <a href="235bd56b-9f64-4aea-a9f0-29e12ace8d6d/receipt/a98d5877-562e-43a6-a12d-818006e1bf6c/receipt.json">2</a> <a href="2cb3eb41-434f-4204-a27d-aed096399619/receipt/73d6bf26-455a-4b85-98ab-7f2bbd5770fd/receipt.json">3</a> <a href="702bee4d-5e12-4acc-85c8-9377335be117/receipt/5521fdc2-7aae-4e3d-8815-c8dcd3879e4d/receipt.json">4</a> <a href="860edccf-de3d-487c-9ff9-be8d9138cafd/receipt/49adbf7a-ece8-4e61-ab4e-5664f7be65a5/receipt.json">5</a> <a href="8bf529ba-67f1-4ebb-96ad-da4c75148257/receipt/8be2960e-c7af-4cff-897a-95ba192c258d/receipt.json">6</a> <a href="a647724e-5034-40be-b30f-b1ead2016a11/receipt/ce85ef67-9754-49c5-9d86-b691e1e61f1a/receipt.json">7</a> <a href="b6b4ca2e-b71a-4b0a-85e8-6d2814a598cb/receipt/841006c9-4101-4e7f-bf6d-ad3c58e22edd/receipt.json">8</a> <a href="c2dbb1c8-fae8-4333-b2c4-a1b87cb15b39/receipt/1003dbe6-a6a8-413f-9fc1-bfa9ae87d6c2/receipt.json">9</a> <a href="d2247ed4-34eb-4e72-b84b-da0dd2964e75/receipt/178e6e2b-d141-44ef-8aea-0b1433a91484/receipt.json">10</a> <a href="dc04ef0f-4a74-4672-946c-4a74b616ea69/receipt/d81d1d74-f682-4352-b6da-2a4d7196ae4f/receipt.json">11</a> <a href="ed86bbbb-d3a1-4b2e-b691-9e5dc4ffa5aa/receipt/cfd16a4d-2e36-4d25-b5be-254b7fa71e52/receipt.json">12</a> <a href="f0133a5a-e2a3-4daf-a20e-a1b59f4e1139/receipt/c41d3211-0362-45e4-b781-44b444393391/receipt.json">13</a> <a href="f22b9732-ddfb-4dc9-a1e3-de51924f9d52/receipt/8014512f-312f-4511-8033-39cad5cb894c/receipt.json">14</a> <a href="f35c202f-4b50-4dfe-af05-d66f0de19f4c/receipt/8fe16227-3d72-4b6b-badb-cf6ca3ad8844/receipt.json">15</a></td>
 </tr>
       </tbody>
     </table>
@@ -199,13 +230,13 @@ tbody tr:hover td { background: color-mix(in srgb, var(--text) 3%, transparent);
   <div class="block-head"><h2>Task matrix</h2><span class="block-note">Pass rate by task and model</span></div>
   <div class="table-scroll">
     <table class="matrix">
-      <thead><tr><th>Task</th><th><span class="matrix-model">github-copilot/gpt-5.4-nano</span><span class="matrix-harness">opencode</span></th></tr></thead>
+      <thead><tr><th>Task</th><th><span class="matrix-model">google/gemini-3.1-flash-lite</span><span class="matrix-harness">opencode</span></th><th><span class="matrix-model">gpt-5.6-luna</span><span class="matrix-harness">codex</span></th><th><span class="matrix-model">gpt-6-luna</span><span class="matrix-harness">codex</span></th></tr></thead>
       <tbody>
-<tr><td class="matrix-task">lumicomp-fix-bug</td><td><div class="cell cell-100"><span class="cell-pct">100%</span><span class="cell-runs">1 run</span></div></td></tr>
-<tr><td class="matrix-task">lumiterm-add-feature</td><td><div class="cell cell-100"><span class="cell-pct">100%</span><span class="cell-runs">1 run</span></div></td></tr>
-<tr><td class="matrix-task">lumiterm-optimize</td><td><div class="cell cell-100"><span class="cell-pct">100%</span><span class="cell-runs">1 run</span></div></td></tr>
-<tr><td class="matrix-task">lumiterm-refactor</td><td><div class="cell cell-100"><span class="cell-pct">100%</span><span class="cell-runs">1 run</span></div></td></tr>
-<tr><td class="matrix-task">lumiterm-write-test</td><td><div class="cell cell-100"><span class="cell-pct">100%</span><span class="cell-runs">1 run</span></div></td></tr>
+<tr><td class="matrix-task">lumicomp-fix-bug</td><td><div class="cell cell-0"><span class="cell-pct">0%</span><span class="cell-runs">3 runs</span></div></td><td><div class="cell cell-100"><span class="cell-pct">100%</span><span class="cell-runs">3 runs</span></div></td><td><div class="cell cell-100"><span class="cell-pct">100%</span><span class="cell-runs">3 runs</span></div></td></tr>
+<tr><td class="matrix-task">lumiterm-add-feature</td><td><div class="cell cell-100"><span class="cell-pct">100%</span><span class="cell-runs">3 runs</span></div></td><td><div class="cell cell-100"><span class="cell-pct">100%</span><span class="cell-runs">3 runs</span></div></td><td><div class="cell cell-100"><span class="cell-pct">100%</span><span class="cell-runs">3 runs</span></div></td></tr>
+<tr><td class="matrix-task">lumiterm-optimize</td><td><div class="cell cell-0"><span class="cell-pct">0%</span><span class="cell-runs">3 runs</span></div></td><td><div class="cell cell-partial"><span class="cell-pct">67%</span><span class="cell-runs">3 runs</span></div></td><td><div class="cell cell-0"><span class="cell-pct">0%</span><span class="cell-runs">3 runs</span></div></td></tr>
+<tr><td class="matrix-task">lumiterm-refactor</td><td><div class="cell cell-100"><span class="cell-pct">100%</span><span class="cell-runs">3 runs</span></div></td><td><div class="cell cell-100"><span class="cell-pct">100%</span><span class="cell-runs">3 runs</span></div></td><td><div class="cell cell-100"><span class="cell-pct">100%</span><span class="cell-runs">3 runs</span></div></td></tr>
+<tr><td class="matrix-task">lumiterm-write-test</td><td><div class="cell cell-100"><span class="cell-pct">100%</span><span class="cell-runs">3 runs</span></div></td><td><div class="cell cell-100"><span class="cell-pct">100%</span><span class="cell-runs">3 runs</span></div></td><td><div class="cell cell-partial"><span class="cell-pct">67%</span><span class="cell-runs">3 runs</span></div></td></tr>
       </tbody>
     </table>
   </div>
@@ -219,58 +250,168 @@ tbody tr:hover td { background: color-mix(in srgb, var(--text) 3%, transparent);
       <tbody>
 <tr>
 <td class="task-cell">lumicomp-fix-bug</td>
-<td class="model">github-copilot/gpt-5.4-nano</td>
+<td class="model">google/gemini-3.1-flash-lite</td>
 <td><span class="harness">opencode</span></td>
-<td>1</td>
+<td>3</td>
+<td>0%</td>
+<td>7m14s</td>
+<td>n/a</td>
+<td>n/a</td>
+<td class="receipts"><a href="235bd56b-9f64-4aea-a9f0-29e12ace8d6d/receipt/a98d5877-562e-43a6-a12d-818006e1bf6c/receipt.json">1</a> <a href="2cb3eb41-434f-4204-a27d-aed096399619/receipt/73d6bf26-455a-4b85-98ab-7f2bbd5770fd/receipt.json">2</a> <a href="f0133a5a-e2a3-4daf-a20e-a1b59f4e1139/receipt/c41d3211-0362-45e4-b781-44b444393391/receipt.json">3</a></td>
+</tr>
+<tr>
+<td class="task-cell">lumicomp-fix-bug</td>
+<td class="model">gpt-5.6-luna</td>
+<td><span class="harness">codex</span></td>
+<td>3</td>
 <td>100%</td>
-<td>15s</td>
+<td>2m9s</td>
 <td>n/a</td>
 <td>n/a</td>
-<td class="receipts"><a href="26ad9321-895c-4d87-8514-7a6c66325ca0/receipt/0b59e0de-39e4-4367-9901-2f3f4abc6f8e/receipt.json">1</a></td>
+<td class="receipts"><a href="36d81c02-048e-4cab-bae5-69281cb4a54f/receipt/73c1e96d-8dc0-4d9e-9d89-258959e92444/receipt.json">1</a> <a href="965c3f7f-d0c6-4ae5-961d-1924c4580df7/receipt/adc1f85a-62b4-44b0-917c-a1f940302a72/receipt.json">2</a> <a href="ec09dbdd-bff0-4b6b-9fb7-3e5e3e2b3f91/receipt/9c8569c8-6af6-4c73-9de7-b2a1e19b7122/receipt.json">3</a></td>
+</tr>
+<tr>
+<td class="task-cell">lumicomp-fix-bug</td>
+<td class="model">gpt-6-luna</td>
+<td><span class="harness">codex</span></td>
+<td>3</td>
+<td>100%</td>
+<td>1m46s</td>
+<td>n/a</td>
+<td>n/a</td>
+<td class="receipts"><a href="221d987b-b57e-445c-a407-09b6a374ca4b/receipt/f08da496-b317-4233-9dfe-1b212f10a661/receipt.json">1</a> <a href="ee12cf4a-3b40-4cce-9f45-2bdbf0170351/receipt/e7e1d1f6-245b-4c11-96d0-4d4a0fea05af/receipt.json">2</a> <a href="f5de5ded-0114-4d91-bcfc-dd15250531e5/receipt/c00b92ec-65fb-442a-9b91-6ac8274affa4/receipt.json">3</a></td>
 </tr>
 <tr>
 <td class="task-cell">lumiterm-add-feature</td>
-<td class="model">github-copilot/gpt-5.4-nano</td>
+<td class="model">google/gemini-3.1-flash-lite</td>
 <td><span class="harness">opencode</span></td>
-<td>1</td>
+<td>3</td>
 <td>100%</td>
-<td>34s</td>
+<td>1m58s</td>
 <td>n/a</td>
 <td>n/a</td>
-<td class="receipts"><a href="8ce08ab2-dfb8-4c50-9091-c9a8d3840921/receipt/4e8e5a98-c299-44c0-b65d-405c14e6b977/receipt.json">1</a></td>
+<td class="receipts"><a href="d2247ed4-34eb-4e72-b84b-da0dd2964e75/receipt/178e6e2b-d141-44ef-8aea-0b1433a91484/receipt.json">1</a> <a href="ed86bbbb-d3a1-4b2e-b691-9e5dc4ffa5aa/receipt/cfd16a4d-2e36-4d25-b5be-254b7fa71e52/receipt.json">2</a> <a href="f35c202f-4b50-4dfe-af05-d66f0de19f4c/receipt/8fe16227-3d72-4b6b-badb-cf6ca3ad8844/receipt.json">3</a></td>
+</tr>
+<tr>
+<td class="task-cell">lumiterm-add-feature</td>
+<td class="model">gpt-5.6-luna</td>
+<td><span class="harness">codex</span></td>
+<td>3</td>
+<td>100%</td>
+<td>3m26s</td>
+<td>n/a</td>
+<td>n/a</td>
+<td class="receipts"><a href="37e242aa-88b6-4b26-94bf-d9e6c47b6b66/receipt/cceaa783-72a3-44ed-92fb-aa328f91c941/receipt.json">1</a> <a href="a8570a9c-a94c-406d-b9eb-51bde872232e/receipt/112e568a-cc3b-4fdc-98ab-91c7fb6ac47f/receipt.json">2</a> <a href="aac49adf-fd42-4358-b6d5-e3bfd24a3439/receipt/4abdfaf4-a35d-43b0-9c22-26ea86cffb93/receipt.json">3</a></td>
+</tr>
+<tr>
+<td class="task-cell">lumiterm-add-feature</td>
+<td class="model">gpt-6-luna</td>
+<td><span class="harness">codex</span></td>
+<td>3</td>
+<td>100%</td>
+<td>55s</td>
+<td>n/a</td>
+<td>n/a</td>
+<td class="receipts"><a href="28af7c8e-b0aa-47d7-9408-aed329aa15c4/receipt/271e16ad-f204-4605-863c-e1c4a9e39497/receipt.json">1</a> <a href="74d472ed-1617-4bbc-b66b-61568ef89aa9/receipt/b1926e0f-24cc-436f-a797-b3002564a367/receipt.json">2</a> <a href="d2ac9db2-9401-4050-8733-d0f8e79b95b8/receipt/b375475e-3c22-4c74-90eb-f30ec20489fa/receipt.json">3</a></td>
 </tr>
 <tr>
 <td class="task-cell">lumiterm-optimize</td>
-<td class="model">github-copilot/gpt-5.4-nano</td>
+<td class="model">google/gemini-3.1-flash-lite</td>
 <td><span class="harness">opencode</span></td>
-<td>1</td>
+<td>3</td>
+<td>0%</td>
+<td>58s</td>
+<td>n/a</td>
+<td>n/a</td>
+<td class="receipts"><a href="0dd1fa5e-7a94-4d44-87bf-dcc1b1189660/receipt/37c7b563-7aaa-45c2-a477-dde0d9b8881e/receipt.json">1</a> <a href="702bee4d-5e12-4acc-85c8-9377335be117/receipt/5521fdc2-7aae-4e3d-8815-c8dcd3879e4d/receipt.json">2</a> <a href="a647724e-5034-40be-b30f-b1ead2016a11/receipt/ce85ef67-9754-49c5-9d86-b691e1e61f1a/receipt.json">3</a></td>
+</tr>
+<tr>
+<td class="task-cell">lumiterm-optimize</td>
+<td class="model">gpt-5.6-luna</td>
+<td><span class="harness">codex</span></td>
+<td>3</td>
+<td>67%</td>
+<td>6m37s</td>
+<td>n/a</td>
+<td>n/a</td>
+<td class="receipts"><a href="10e77cf7-5645-4b25-b254-4642400aecbb/receipt/8eb3b314-cfc8-4f00-8c24-3de3619705f1/receipt.json">1</a> <a href="876876c8-7a8d-420d-ab26-bdbfcfa2774e/receipt/2c9c29e7-c727-4966-b569-23d2aeb74a7a/receipt.json">2</a> <a href="dfe5ed4a-7ab4-49ec-a2ee-f7d5b2c71e4e/receipt/109446b5-7d6d-41f8-bd3a-0fcb1586415b/receipt.json">3</a></td>
+</tr>
+<tr>
+<td class="task-cell">lumiterm-optimize</td>
+<td class="model">gpt-6-luna</td>
+<td><span class="harness">codex</span></td>
+<td>3</td>
+<td>0%</td>
+<td>53s</td>
+<td>n/a</td>
+<td>n/a</td>
+<td class="receipts"><a href="0676a791-0495-4637-819b-3c4e9ea5b815/receipt/c298afa5-2736-4b3a-be78-603a542dde3b/receipt.json">1</a> <a href="2fee6d6a-f4da-4b11-948b-d3a2de3d2b2a/receipt/3a07fd6f-8d0b-4fa9-86a6-4d94a1e46a29/receipt.json">2</a> <a href="a0f80590-92f4-4494-8679-4328af475f50/receipt/4a5116a8-7828-4de6-94f4-ee284fb4b6eb/receipt.json">3</a></td>
+</tr>
+<tr>
+<td class="task-cell">lumiterm-refactor</td>
+<td class="model">google/gemini-3.1-flash-lite</td>
+<td><span class="harness">opencode</span></td>
+<td>3</td>
+<td>100%</td>
+<td>1m5s</td>
+<td>n/a</td>
+<td>n/a</td>
+<td class="receipts"><a href="8bf529ba-67f1-4ebb-96ad-da4c75148257/receipt/8be2960e-c7af-4cff-897a-95ba192c258d/receipt.json">1</a> <a href="b6b4ca2e-b71a-4b0a-85e8-6d2814a598cb/receipt/841006c9-4101-4e7f-bf6d-ad3c58e22edd/receipt.json">2</a> <a href="dc04ef0f-4a74-4672-946c-4a74b616ea69/receipt/d81d1d74-f682-4352-b6da-2a4d7196ae4f/receipt.json">3</a></td>
+</tr>
+<tr>
+<td class="task-cell">lumiterm-refactor</td>
+<td class="model">gpt-5.6-luna</td>
+<td><span class="harness">codex</span></td>
+<td>3</td>
+<td>100%</td>
+<td>3m19s</td>
+<td>n/a</td>
+<td>n/a</td>
+<td class="receipts"><a href="a6615646-9c53-4a58-a0e1-9fad31da378f/receipt/ab36050d-9a16-4fbb-b5e5-aad7351ddae0/receipt.json">1</a> <a href="d5cb68c8-8ed2-40c9-abf7-1f80508312e5/receipt/ac111881-d63d-4525-873a-266443f5673d/receipt.json">2</a> <a href="e1638e42-177b-451f-b735-974793a3baa3/receipt/99306f77-f17b-42ac-a361-83ffb8960941/receipt.json">3</a></td>
+</tr>
+<tr>
+<td class="task-cell">lumiterm-refactor</td>
+<td class="model">gpt-6-luna</td>
+<td><span class="harness">codex</span></td>
+<td>3</td>
+<td>100%</td>
+<td>49s</td>
+<td>n/a</td>
+<td>n/a</td>
+<td class="receipts"><a href="25900812-0afe-4292-922e-851c05f01665/receipt/8235733c-d9df-4019-9915-51c29cc23531/receipt.json">1</a> <a href="4a927297-49ab-452a-857f-3857531810c4/receipt/384e3b4f-305f-4a21-8cc3-d5edd5697f01/receipt.json">2</a> <a href="9640c4bf-9fc8-470f-8878-0d689c3a2301/receipt/cc944072-0c43-4fa0-a613-85619cf6e69b/receipt.json">3</a></td>
+</tr>
+<tr>
+<td class="task-cell">lumiterm-write-test</td>
+<td class="model">google/gemini-3.1-flash-lite</td>
+<td><span class="harness">opencode</span></td>
+<td>3</td>
 <td>100%</td>
 <td>34s</td>
 <td>n/a</td>
 <td>n/a</td>
-<td class="receipts"><a href="1841a077-81a3-4ad7-b5f0-c118886654f0/receipt/4c325c7a-a44c-4502-8f97-398bb6a454b1/receipt.json">1</a></td>
-</tr>
-<tr>
-<td class="task-cell">lumiterm-refactor</td>
-<td class="model">github-copilot/gpt-5.4-nano</td>
-<td><span class="harness">opencode</span></td>
-<td>1</td>
-<td>100%</td>
-<td>38s</td>
-<td>n/a</td>
-<td>n/a</td>
-<td class="receipts"><a href="9ae54c51-5fb7-4485-b766-3bade62b22a1/receipt/abacdb1a-8310-4cbd-81bc-f8eb0b732663/receipt.json">1</a></td>
+<td class="receipts"><a href="860edccf-de3d-487c-9ff9-be8d9138cafd/receipt/49adbf7a-ece8-4e61-ab4e-5664f7be65a5/receipt.json">1</a> <a href="c2dbb1c8-fae8-4333-b2c4-a1b87cb15b39/receipt/1003dbe6-a6a8-413f-9fc1-bfa9ae87d6c2/receipt.json">2</a> <a href="f22b9732-ddfb-4dc9-a1e3-de51924f9d52/receipt/8014512f-312f-4511-8033-39cad5cb894c/receipt.json">3</a></td>
 </tr>
 <tr>
 <td class="task-cell">lumiterm-write-test</td>
-<td class="model">github-copilot/gpt-5.4-nano</td>
-<td><span class="harness">opencode</span></td>
-<td>1</td>
+<td class="model">gpt-5.6-luna</td>
+<td><span class="harness">codex</span></td>
+<td>3</td>
 <td>100%</td>
-<td>35s</td>
+<td>3m12s</td>
 <td>n/a</td>
 <td>n/a</td>
-<td class="receipts"><a href="2ae268df-6ba9-4126-b0df-4df7d9777cbe/receipt/e00a4ffc-0bb8-4350-a0dd-ab167566d1a2/receipt.json">1</a></td>
+<td class="receipts"><a href="0d4d0258-b6cc-490c-9f03-ed70ab3811d2/receipt/ab0f8856-2c34-499a-b496-9c014434f208/receipt.json">1</a> <a href="98299bbc-2d3d-48a5-aaad-80bf1131b50a/receipt/b3c754a2-3eb2-43a2-b7e9-16a606ce0d7f/receipt.json">2</a> <a href="b60b10e2-6716-4efa-9d69-159005b4ae0a/receipt/3b1aee64-85eb-4135-997c-39f1d10e2232/receipt.json">3</a></td>
+</tr>
+<tr>
+<td class="task-cell">lumiterm-write-test</td>
+<td class="model">gpt-6-luna</td>
+<td><span class="harness">codex</span></td>
+<td>3</td>
+<td>67%</td>
+<td>23s</td>
+<td>n/a</td>
+<td>n/a</td>
+<td class="receipts"><a href="55366906-5d53-4477-8060-493557faabf2/receipt/ff29143f-41a3-4815-aff4-bd8bf5b8a1ad/receipt.json">1</a> <a href="72787acf-655a-40ac-86fd-69aadc1c4026/receipt/9345a5d6-5a3d-4045-be1e-b34b943b6ae3/receipt.json">2</a> <a href="bc34b3a3-ad9f-4878-9d38-56b8bf3444c9/receipt/792fa4ca-ba18-4306-920e-4bf3540cb894/receipt.json">3</a></td>
 </tr>
       </tbody>
     </table>

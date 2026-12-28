@@ -1,0 +1,1253 @@
+Reading additional input from stdin...
+OpenAI Codex v0.177.4
+--------
+workdir: /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-1f0qEA/worktree
+model: gpt-6-luna
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a2be8f-bb5c-7133-9a59-0623713216e2
+--------
+user
+Refactor tab management so tab creation, closing, and switching share one helper instead of repeating the same state updates. Keep the behavior identical and keep the existing tests green.
+2026-12-28T21:30:21.536509Z  WARN codex_mcp_startup: MCP server unavailable server_name="github" reason="startup still pending; omitted from this turn"
+codex
+I’ll trace the tab lifecycle paths in `app.rs` and their tests, then consolidate the shared state updates while preserving each action’s existing behavior.
+exec
+/bin/zsh -lc 'rg -n "tab|Tab" src/app.rs' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-1f0qEA/worktree
+ succeeded in 0ms:
+27:    tabbar_bg: Color32,
+68:struct TerminalTab {
+69:    /// Stable across tab closes, unlike the index, so a scan result that is
+70:    /// still in flight can never land on the wrong tab.
+78:impl TerminalTab {
+153:            tabbar_bg: Color32::from_rgba_unmultiplied(31, 35, 48, profile.tabbar_alpha),
+170:    tabs: Vec<TerminalTab>,
+182:    next_tab_id: u64,
+189:            tabs: Vec::new(),
+201:            next_tab_id: 1,
+211:        let first_tab = TerminalTab::spawn(1, "Shell 1", rows, cols, &config.terminal)
+218:        app.next_tab_id = 2;
+219:        app.tabs.push(first_tab);
+234:    fn active_tab(&self) -> Option<&TerminalTab> {
+235:        self.tabs.get(self.chrome.active_tab(self.tabs.len()))
+238:    fn active_tab_mut(&mut self) -> Option<&mut TerminalTab> {
+239:        let active = self.chrome.active_tab(self.tabs.len());
+240:        self.tabs.get_mut(active)
+243:    fn create_tab(&mut self, title: impl Into<String>) {
+244:        let id = self.next_tab_id;
+245:        self.next_tab_id += 1;
+246:        match TerminalTab::spawn(id, title, self.rows, self.cols, &self.config.terminal) {
+247:            Ok(tab) => {
+248:                self.tabs.push(tab);
+250:                    .set_active_tab(self.tabs.len() - 1, self.tabs.len());
+253:                self.status_message = Some(format!("new tab failed: {error}"));
+258:    /// Closes the active tab and kills its session. The last tab stays:
+260:    fn close_active_tab(&mut self) {
+261:        if self.tabs.len() <= 1 {
+264:        let active = self.chrome.active_tab(self.tabs.len());
+265:        let mut tab = self.tabs.remove(active);
+266:        tab.session.shutdown();
+267:        let next = active.min(self.tabs.len() - 1);
+268:        self.chrome.set_active_tab(next, self.tabs.len());
+271:    fn restart_active_tab(&mut self) {
+272:        let active = self.chrome.active_tab(self.tabs.len());
+273:        let Some((id, title)) = self.tabs.get(active).map(|tab| (tab.id, tab.title.clone())) else {
+276:        // A fresh tab starts every field over, including the agent status:
+278:        match TerminalTab::spawn(id, title, self.rows, self.cols, &self.config.terminal) {
+279:            Ok(tab) => {
+280:                self.tabs[active] = tab;
+300:            && let Some(tab) = self.active_tab_mut()
+302:            tab.session.scroll_by_lines(wheel_lines);
+330:                        .active_tab()
+331:                        .is_some_and(|tab| tab.session.bracketed_paste());
+347:                        self.close_active_tab();
+351:                        self.create_tab("Shell");
+373:                        if let Some(tab) = self.active_tab_mut() {
+374:                            tab.session.scroll_by_lines(10);
+379:                        if let Some(tab) = self.active_tab_mut() {
+380:                            tab.session.scroll_by_lines(-10);
+385:                        if let Some(tab) = self.active_tab_mut() {
+386:                            tab.session.jump_to_live_output();
+402:        let Some(tab) = self.active_tab_mut() else {
+405:        tab.session.jump_to_live_output();
+406:        if let Err(error) = tab.session.write(bytes) {
+420:        for tab in &mut self.tabs {
+421:            // One tab failing to resize must not leave the rest of them on the
+423:            if let Err(error) = tab.session.resize(rows, cols) {
+466:                            self.chrome.next_tab(self.tabs.len());
+483:    fn draw_tabbar(&mut self, ui: &mut egui::Ui, palette: ChromePalette) {
+485:            .fill(palette.tabbar_bg)
+491:                        self.create_tab("Shell");
+495:                    // A click above can make a tab, so read the count here.
+496:                    let tab_count = self.tabs.len();
+497:                    let mut clicked_tab: Option<usize> = None;
+498:                    for (index, tab) in self.tabs.iter().enumerate() {
+499:                        if draw_tab_chip(
+502:                            &tab.title,
+503:                            index == self.chrome.active_tab(tab_count),
+506:                            clicked_tab = Some(index);
+511:                    if let Some(index) = clicked_tab {
+512:                        self.chrome.set_active_tab(index, tab_count);
+517:                            self.chrome.previous_tab(self.tabs.len());
+525:    /// tab strip and the grid stay exactly as they were.
+534:                    .fill(palette.tabbar_bg)
+547:                    &self.tabs,
+548:                    self.chrome.active_tab(self.tabs.len()),
+555:            self.chrome.set_active_tab(clicked, self.tabs.len());
+589:                    .active_tab()
+590:                    .is_some_and(|tab| tab.session.snapshot().scrolled_back);
+618:                    if let Some(tab) = self.active_tab() {
+620:                        for row in &tab.session.snapshot().rows {
+636:                if self.active_tab().is_some_and(|tab| tab.session_closed) {
+646:                            self.restart_active_tab();
+682:    /// Folds the newest background scan into each tab's agent status.
+685:            self.tabs
+687:                .map(|tab| WatchTarget {
+688:                    id: tab.id,
+689:                    shell_pid: tab.session.shell_pid(),
+700:            let Some(tab) = self.tabs.iter_mut().find(|tab| tab.id == observation.id) else {
+703:            if let Some(exit) = tab.agent.record(observation.agent, now)
+706:                post_notification(&exit.notification_body(&tab.title));
+711:    /// Runs a scrollback search on the active tab, leaving the view at the
+715:        let tab = self.active_tab_mut()?;
+716:        tab.session.search_scrollback(&query)
+766:        if let Some(tab) = self.active_tab() {
+767:            let text = snapshot_to_plain_text(tab.session.snapshot());
+780:        // Every tab drains its PTY, or an output-heavy job in a hidden tab
+781:        // buffers unbounded bytes in its channel. Only the active tab rebuilds
+783:        let active = self.chrome.active_tab(self.tabs.len());
+784:        for (index, tab) in self.tabs.iter_mut().enumerate() {
+785:            tab.session.poll_output();
+789:            if tab.session.is_stale() {
+790:                tab.session.refresh();
+793:            if tab.session.is_closed() && !tab.session_closed {
+794:                tab.session_closed = true;
+817:                self.draw_tabbar(ui, palette);
+842:fn draw_tab_chip(
+878:    tabs: &[TerminalTab],
+891:    for (index, tab) in tabs.iter().enumerate() {
+892:        let state = tab.agent.state(tab.session.output_age());
+893:        let name = tab.agent.agent_name().unwrap_or("no agent");
+910:                        RichText::new(format!("#{} {}", index + 1, tab.title))
+1000:/// tab and line breaks, and `\n` becomes `\r` because a shell in raw mode
+1038:        egui::Key::Tab if modifiers.shift => b"\x1b[Z",
+1039:        egui::Key::Tab => b"\t",
+1274:        assert_eq!(map_key_to_bytes(egui::Key::Tab, none), Some(b"\t".to_vec()));
+1411:    fn shift_tab_emits_backwards_tab_sequence() {
+1413:            map_key_to_bytes(egui::Key::Tab, egui::Modifiers::SHIFT),
+1551:            tabbar_alpha: 5,
+1574:            palette.tabbar_bg,
+1678:    /// A tab whose shell is `cat`, so whatever is written to the PTY comes
+1680:    fn cat_tab(rows: u16, cols: u16) -> TerminalTab {
+1686:        TerminalTab::spawn(1, "cat", rows, cols, &terminal).expect("spawn cat")
+1689:    fn poll_until(tab: &mut TerminalTab, deadline: std::time::Instant, needle: &str) -> bool {
+1691:            tab.session.poll_output();
+1692:            tab.session.refresh();
+1693:            let text = snapshot_to_plain_text(tab.session.snapshot());
+1704:        let mut tab = cat_tab(10, 40);
+1705:        assert!(!tab.session.is_stale());
+1707:        tab.session.write(b"fresh").expect("write to cat");
+1709:        while std::time::Instant::now() < deadline && !tab.session.is_stale() {
+1710:            tab.session.poll_output();
+1715:            tab.session.is_stale(),
+1719:            !snapshot_to_plain_text(tab.session.snapshot()).contains("fresh"),
+1723:        tab.session.refresh();
+1724:        assert!(!tab.session.is_stale());
+1725:        assert!(snapshot_to_plain_text(tab.session.snapshot()).contains("fresh"));
+1729:    fn scrolling_a_tab_redraws_the_grid_it_draws() {
+1730:        let mut tab = cat_tab(10, 40);
+1732:        tab.session.write(lines.as_bytes()).expect("write to cat");
+1736:            poll_until(&mut tab, deadline, "line-40"),
+1739:        assert!(!tab.session.snapshot().scrolled_back);
+1741:        let live = snapshot_to_plain_text(tab.session.snapshot());
+1742:        tab.session.scroll_by_lines(5);
+1745:            tab.session.snapshot().scrolled_back,
+1749:            snapshot_to_plain_text(tab.session.snapshot()),
+1756:    fn error_app_starts_with_no_tabs_and_minimal_grid() {
+1759:        assert!(app.tabs.is_empty());
+1764:        assert_eq!(app.chrome.active_tab(0), 0);
+1766:            app.active_tab().is_none(),
+1767:            "error app must not expose a terminal tab"
+
+exec
+/bin/zsh -lc 'git status --short && git log --oneline -15' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-1f0qEA/worktree
+ succeeded in 0ms:
+f6b4ba0 fix the demo doc's dead link and sleep stand-in
+463997e build(deps): bump serde from 1.0.229 to 1.0.230 in the cargo group (#30)
+37fa8d2 make the chrome state Rust and fix the scroll redraws (#29)
+de8a19a build(deps): bump the cargo group across 1 directory with 2 updates (#28)
+ee69a8c chore: bump the crate version to 0.2.0
+64afe81 move cell rendering and palette resolution into render.rs (#26)
+ce772ec build(deps): bump the cargo group with 2 updates (#25)
+d561f6b correct the capture method in the demo doc
+5fad0fd write down how to record the sidebar demo
+888ba24 bring the agent docs in line with the new module
+bc4fc81 add an agent status sidebar with process-tree detection
+6fd5951 make the README demo-first
+06a2ed5 group dependabot updates into one weekly pull request per ecosystem
+8bf3e48 build(deps): bump cc from 1.11.1 to 1.11.2 (#24)
+da9e093 Merge pull request #23 from IzonIcy/dependabot/cargo/cc-1.11.1
+
+codex
+The repeated updates are mostly around `tabs` and `chrome`’s active index. I’m checking the chrome API and event paths now so the helper can cover creation, close, and selection without changing guards or side effects.
+exec
+/bin/zsh -lc "sed -n '150,290p' src/app.rs && sed -n '440,570p' src/app.rs && sed -n '1,190p' src/chrome.rs" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-1f0qEA/worktree
+ succeeded in 0ms:
+                profile.window_border_alpha,
+            ),
+            titlebar_bg: Color32::from_rgba_unmultiplied(24, 28, 39, profile.titlebar_alpha),
+            tabbar_bg: Color32::from_rgba_unmultiplied(31, 35, 48, profile.tabbar_alpha),
+            terminal_bg: Color32::from_rgba_unmultiplied(8, 11, 18, profile.terminal_alpha),
+            terminal_border: Color32::from_rgba_unmultiplied(
+                108,
+                118,
+                146,
+                profile.terminal_border_alpha,
+            ),
+            text_primary: Color32::from_rgb(232, 236, 246),
+            text_muted: Color32::from_rgb(156, 162, 178),
+            shadow: Color32::from_rgba_unmultiplied(0, 0, 0, profile.shadow_alpha),
+        }
+    }
+}
+
+pub struct LumiTermApp {
+    config: AppConfig,
+    tabs: Vec<TerminalTab>,
+    chrome: ChromeState,
+    status_message: Option<String>,
+    session_title: String,
+    rows: u16,
+    cols: u16,
+    search: Search,
+    config_path: Option<PathBuf>,
+    config_mtime: Option<std::time::SystemTime>,
+    last_config_poll: std::time::Instant,
+    agent_monitor: AgentMonitor,
+    agent_sidebar_open: bool,
+    next_tab_id: u64,
+}
+
+impl LumiTermApp {
+    fn blank(config: AppConfig, status_message: Option<String>) -> Self {
+        Self {
+            config,
+            tabs: Vec::new(),
+            chrome: ChromeState::new(),
+            status_message,
+            session_title: "Lumi-Term".to_owned(),
+            rows: MIN_TERM_ROWS,
+            cols: MIN_TERM_COLS,
+            search: Search::default(),
+            config_path: None,
+            config_mtime: None,
+            last_config_poll: std::time::Instant::now(),
+            agent_monitor: AgentMonitor::new(),
+            agent_sidebar_open: true,
+            next_tab_id: 1,
+        }
+    }
+
+    pub fn new(config: AppConfig) -> Result<Self> {
+        let (rows, cols) = estimate_grid_size(
+            config.window.width,
+            config.window.height,
+            fallback_cell_metrics(config.terminal.font_size),
+        );
+        let first_tab = TerminalTab::spawn(1, "Shell 1", rows, cols, &config.terminal)
+            .context("creating initial terminal session")?;
+
+        let mut app = Self::blank(config, None);
+        app.rows = rows;
+        app.cols = cols;
+        app.session_title = format_session_title();
+        app.next_tab_id = 2;
+        app.tabs.push(first_tab);
+        // Seed the mtime from the file the startup load just read. Without it
+        // the first poll sees "changed" and reports a reload the user did not
+        // make.
+        app.config_path = AppConfig::path().ok();
+        app.config_mtime = app.config_path.as_deref().and_then(current_config_mtime);
+        Ok(app)
+    }
+
+    pub fn error(title: String, message: String) -> Self {
+        let mut config = AppConfig::default();
+        config.window.title = title;
+        Self::blank(config, Some(message))
+    }
+
+    fn active_tab(&self) -> Option<&TerminalTab> {
+        self.tabs.get(self.chrome.active_tab(self.tabs.len()))
+    }
+
+    fn active_tab_mut(&mut self) -> Option<&mut TerminalTab> {
+        let active = self.chrome.active_tab(self.tabs.len());
+        self.tabs.get_mut(active)
+    }
+
+    fn create_tab(&mut self, title: impl Into<String>) {
+        let id = self.next_tab_id;
+        self.next_tab_id += 1;
+        match TerminalTab::spawn(id, title, self.rows, self.cols, &self.config.terminal) {
+            Ok(tab) => {
+                self.tabs.push(tab);
+                self.chrome
+                    .set_active_tab(self.tabs.len() - 1, self.tabs.len());
+            }
+            Err(error) => {
+                self.status_message = Some(format!("new tab failed: {error}"));
+            }
+        }
+    }
+
+    /// Closes the active tab and kills its session. The last tab stays:
+    /// closing it would leave a window with nothing to show.
+    fn close_active_tab(&mut self) {
+        if self.tabs.len() <= 1 {
+            return;
+        }
+        let active = self.chrome.active_tab(self.tabs.len());
+        let mut tab = self.tabs.remove(active);
+        tab.session.shutdown();
+        let next = active.min(self.tabs.len() - 1);
+        self.chrome.set_active_tab(next, self.tabs.len());
+    }
+
+    fn restart_active_tab(&mut self) {
+        let active = self.chrome.active_tab(self.tabs.len());
+        let Some((id, title)) = self.tabs.get(active).map(|tab| (tab.id, tab.title.clone())) else {
+            return;
+        };
+        // A fresh tab starts every field over, including the agent status:
+        // the old shell and anything under it are gone.
+        match TerminalTab::spawn(id, title, self.rows, self.cols, &self.config.terminal) {
+            Ok(tab) => {
+                self.tabs[active] = tab;
+                self.status_message = None;
+            }
+            Err(error) => {
+                self.status_message = Some(format!("restart failed: {error}"));
+            }
+        }
+    }
+
+    fn ingest_events(&mut self, ctx: &egui::Context) {
+        // While the search field is focused, keystrokes belong to it; don't
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    match draw_traffic_lights(ui) {
+                        Some(TrafficLight::Close) => {
+                            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                        }
+                        Some(TrafficLight::Minimize) => {
+                            ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
+                        }
+                        Some(TrafficLight::Maximize) => {
+                            let maximized = self.chrome.toggle_maximized();
+                            ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(maximized));
+                        }
+                        None => {}
+                    }
+
+                    ui.add_space(8.0);
+                    ui.label(
+                        RichText::new(&self.config.window.title)
+                            .size(14.2)
+                            .strong()
+                            .color(palette.text_primary),
+                    );
+
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        if draw_icon_button(ui, "▦", palette) {
+                            self.chrome.next_tab(self.tabs.len());
+                        }
+                        if draw_icon_button(ui, "▤", palette) {
+                            self.agent_sidebar_open = !self.agent_sidebar_open;
+                        }
+                        ui.add_space(8.0);
+                        ui.label(
+                            RichText::new(&self.session_title)
+                                .size(12.2)
+                                .monospace()
+                                .color(palette.text_muted),
+                        );
+                    });
+                });
+            });
+    }
+
+    fn draw_tabbar(&mut self, ui: &mut egui::Ui, palette: ChromePalette) {
+        Frame::new()
+            .fill(palette.tabbar_bg)
+            .stroke(Stroke::new(1.0, palette.window_border.gamma_multiply(0.6)))
+            .inner_margin(Margin::symmetric(8, 6))
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    if draw_icon_button(ui, "＋", palette) {
+                        self.create_tab("Shell");
+                    }
+                    ui.add_space(6.0);
+
+                    // A click above can make a tab, so read the count here.
+                    let tab_count = self.tabs.len();
+                    let mut clicked_tab: Option<usize> = None;
+                    for (index, tab) in self.tabs.iter().enumerate() {
+                        if draw_tab_chip(
+                            ui,
+                            index,
+                            &tab.title,
+                            index == self.chrome.active_tab(tab_count),
+                            palette,
+                        ) {
+                            clicked_tab = Some(index);
+                        }
+                        ui.add_space(6.0);
+                    }
+
+                    if let Some(index) = clicked_tab {
+                        self.chrome.set_active_tab(index, tab_count);
+                    }
+
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        if draw_icon_button(ui, "▣", palette) {
+                            self.chrome.previous_tab(self.tabs.len());
+                        }
+                    });
+                });
+            });
+    }
+
+    /// The collapsible agent sidebar. Closed, it takes no room at all, so the
+    /// tab strip and the grid stay exactly as they were.
+    fn draw_agent_sidebar(&mut self, ui: &mut egui::Ui, palette: ChromePalette) {
+        let mut open = self.agent_sidebar_open;
+        let clicked = egui::Panel::right("agent-status-sidebar")
+            .exact_size(AGENT_SIDEBAR_WIDTH)
+            .resizable(false)
+            .show_separator_line(false)
+            .frame(
+                Frame::new()
+                    .fill(palette.tabbar_bg)
+                    .stroke(Stroke::new(1.0, palette.window_border.gamma_multiply(0.5)))
+                    .corner_radius(CornerRadius {
+                        nw: 0,
+                        ne: 0,
+                        sw: 0,
+                        se: 16,
+                    })
+                    .inner_margin(Margin::symmetric(10, 8)),
+            )
+            .show_collapsible(ui, &mut open, |ui| {
+                draw_agent_rows(
+                    ui,
+                    &self.tabs,
+                    self.chrome.active_tab(self.tabs.len()),
+                    palette,
+                )
+            });
+        self.agent_sidebar_open = open;
+
+        if let Some(clicked) = clicked.and_then(|panel| panel.inner) {
+            self.chrome.set_active_tab(clicked, self.tabs.len());
+        }
+    }
+
+    fn draw_terminal_surface(
+        &mut self,
+        ui: &mut egui::Ui,
+        palette: ChromePalette,
+        ctx: &egui::Context,
+    ) {
+        let theme_bg = Color32::from_rgba_unmultiplied(
+            self.config.theme.background[0],
+            self.config.theme.background[1],
+            self.config.theme.background[2],
+            84,
+        );
+//! Window chrome state: which tab is active, whether the window is maximized,
+//! and the alpha values the chrome palette is built from.
+//!
+//! The tab count is passed in on every read instead of being stored here, so
+//! closing a tab can never leave a stale count behind.
+
+#[derive(Clone, Copy, Debug, Default)]
+pub struct ChromeState {
+    active_tab: usize,
+    maximized: bool,
+}
+
+impl ChromeState {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// The active tab, clamped to the tabs that actually exist.
+    pub fn active_tab(&self, tab_count: usize) -> usize {
+        self.active_tab.min(tab_count.saturating_sub(1))
+    }
+
+    pub fn set_active_tab(&mut self, index: usize, tab_count: usize) {
+        if tab_count > 0 {
+            self.active_tab = index.min(tab_count - 1);
+        }
+    }
+
+    pub fn next_tab(&mut self, tab_count: usize) {
+        if tab_count > 0 {
+            self.active_tab = (self.active_tab(tab_count) + 1) % tab_count;
+        }
+    }
+
+    pub fn previous_tab(&mut self, tab_count: usize) {
+        if tab_count > 0 {
+            let active = self.active_tab(tab_count);
+            self.active_tab = if active == 0 {
+                tab_count - 1
+            } else {
+                active - 1
+            };
+        }
+    }
+
+    pub fn toggle_maximized(&mut self) -> bool {
+        self.maximized = !self.maximized;
+        self.maximized
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct OpacityProfile {
+    pub desktop_alpha: u8,
+    pub window_alpha: u8,
+    pub window_border_alpha: u8,
+    pub titlebar_alpha: u8,
+    pub tabbar_alpha: u8,
+    pub terminal_alpha: u8,
+    pub terminal_border_alpha: u8,
+    pub shadow_alpha: u8,
+}
+
+pub fn default_opacity_profile() -> OpacityProfile {
+    OpacityProfile {
+        desktop_alpha: 0,
+        window_alpha: 128,
+        window_border_alpha: 64,
+        titlebar_alpha: 96,
+        tabbar_alpha: 108,
+        terminal_alpha: 76,
+        terminal_border_alpha: 56,
+        shadow_alpha: 42,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{ChromeState, default_opacity_profile};
+
+    #[test]
+    fn initializes_active_tab_to_zero() {
+        let chrome = ChromeState::new();
+        assert_eq!(chrome.active_tab(4), 0);
+        assert_eq!(chrome.active_tab(0), 0);
+    }
+
+    #[test]
+    fn active_tab_clamps_to_last_tab_when_out_of_range() {
+        let mut chrome = ChromeState::new();
+        chrome.set_active_tab(99, 3);
+        assert_eq!(chrome.active_tab(3), 2);
+    }
+
+    #[test]
+    fn set_active_tab_is_noop_when_there_are_no_tabs() {
+        let mut chrome = ChromeState::new();
+        chrome.set_active_tab(2, 0);
+        assert_eq!(chrome.active_tab(0), 0);
+    }
+
+    #[test]
+    fn reducing_tab_count_clamps_active_tab() {
+        let mut chrome = ChromeState::new();
+        chrome.set_active_tab(4, 5);
+        assert_eq!(chrome.active_tab(3), 2);
+    }
+
+    #[test]
+    fn zero_tab_count_resets_active_tab() {
+        let mut chrome = ChromeState::new();
+        chrome.set_active_tab(1, 2);
+        assert_eq!(chrome.active_tab(0), 0);
+    }
+
+    #[test]
+    fn next_tab_wraps_around_to_first_tab() {
+        let mut chrome = ChromeState::new();
+        chrome.set_active_tab(2, 3);
+        chrome.next_tab(3);
+        assert_eq!(chrome.active_tab(3), 0);
+    }
+
+    #[test]
+    fn previous_tab_wraps_around_to_last_tab() {
+        let mut chrome = ChromeState::new();
+        chrome.previous_tab(3);
+        assert_eq!(chrome.active_tab(3), 2);
+    }
+
+    #[test]
+    fn toggle_maximized_flips_window_state() {
+        let mut chrome = ChromeState::new();
+        assert!(chrome.toggle_maximized());
+        assert!(!chrome.toggle_maximized());
+        assert!(chrome.toggle_maximized());
+    }
+
+    #[test]
+    fn default_opacity_profile_sets_each_alpha() {
+        let profile = default_opacity_profile();
+        assert_eq!(profile.desktop_alpha, 0);
+        assert_eq!(profile.window_alpha, 128);
+        assert_eq!(profile.window_border_alpha, 64);
+        assert_eq!(profile.titlebar_alpha, 96);
+        assert_eq!(profile.tabbar_alpha, 108);
+        assert_eq!(profile.terminal_alpha, 76);
+        assert_eq!(profile.terminal_border_alpha, 56);
+        assert_eq!(profile.shadow_alpha, 42);
+    }
+}
+
+apply patch
+patch: completed
+/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-1f0qEA/worktree/src/app.rs
+diff --git a/src/app.rs b/src/app.rs
+index 4d8244b5219cb21844d9487b8893c2ad729eee9b..7e002f98595f0de67d4929df2e46bc3963ef61ab
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -240,14 +240,17 @@
+         self.tabs.get_mut(active)
+     }
+ 
++    fn set_active_tab(&mut self, index: usize) {
++        self.chrome.set_active_tab(index, self.tabs.len());
++    }
++
+     fn create_tab(&mut self, title: impl Into<String>) {
+         let id = self.next_tab_id;
+         self.next_tab_id += 1;
+         match TerminalTab::spawn(id, title, self.rows, self.cols, &self.config.terminal) {
+             Ok(tab) => {
+                 self.tabs.push(tab);
+-                self.chrome
+-                    .set_active_tab(self.tabs.len() - 1, self.tabs.len());
++                self.set_active_tab(self.tabs.len() - 1);
+             }
+             Err(error) => {
+                 self.status_message = Some(format!("new tab failed: {error}"));
+@@ -265,7 +268,7 @@
+         let mut tab = self.tabs.remove(active);
+         tab.session.shutdown();
+         let next = active.min(self.tabs.len() - 1);
+-        self.chrome.set_active_tab(next, self.tabs.len());
++        self.set_active_tab(next);
+     }
+ 
+     fn restart_active_tab(&mut self) {
+@@ -509,7 +512,7 @@
+                     }
+ 
+                     if let Some(index) = clicked_tab {
+-                        self.chrome.set_active_tab(index, tab_count);
++                        self.set_active_tab(index);
+                     }
+ 
+                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+@@ -552,7 +555,7 @@
+         self.agent_sidebar_open = open;
+ 
+         if let Some(clicked) = clicked.and_then(|panel| panel.inner) {
+-            self.chrome.set_active_tab(clicked, self.tabs.len());
++            self.set_active_tab(clicked);
+         }
+     }
+ 
+
+apply patch
+patch: completed
+/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-1f0qEA/worktree/src/app.rs
+diff --git a/src/app.rs b/src/app.rs
+index 4d8244b5219cb21844d9487b8893c2ad729eee9b..a25e554b1626c3e5da7063a362139c78e1d6bd36
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -240,14 +240,17 @@
+         self.tabs.get_mut(active)
+     }
+ 
++    fn set_active_tab(&mut self, index: usize) {
++        self.chrome.set_active_tab(index, self.tabs.len());
++    }
++
+     fn create_tab(&mut self, title: impl Into<String>) {
+         let id = self.next_tab_id;
+         self.next_tab_id += 1;
+         match TerminalTab::spawn(id, title, self.rows, self.cols, &self.config.terminal) {
+             Ok(tab) => {
+                 self.tabs.push(tab);
+-                self.chrome
+-                    .set_active_tab(self.tabs.len() - 1, self.tabs.len());
++                self.set_active_tab(self.tabs.len() - 1);
+             }
+             Err(error) => {
+                 self.status_message = Some(format!("new tab failed: {error}"));
+@@ -265,7 +268,7 @@
+         let mut tab = self.tabs.remove(active);
+         tab.session.shutdown();
+         let next = active.min(self.tabs.len() - 1);
+-        self.chrome.set_active_tab(next, self.tabs.len());
++        self.set_active_tab(next);
+     }
+ 
+     fn restart_active_tab(&mut self) {
+@@ -463,7 +466,11 @@
+ 
+                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                         if draw_icon_button(ui, "▦", palette) {
+-                            self.chrome.next_tab(self.tabs.len());
++                            let tab_count = self.tabs.len();
++                            if tab_count > 0 {
++                                let next = (self.chrome.active_tab(tab_count) + 1) % tab_count;
++                                self.set_active_tab(next);
++                            }
+                         }
+                         if draw_icon_button(ui, "▤", palette) {
+                             self.agent_sidebar_open = !self.agent_sidebar_open;
+@@ -509,12 +516,21 @@
+                     }
+ 
+                     if let Some(index) = clicked_tab {
+-                        self.chrome.set_active_tab(index, tab_count);
++                        self.set_active_tab(index);
+                     }
+ 
+                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                         if draw_icon_button(ui, "▣", palette) {
+-                            self.chrome.previous_tab(self.tabs.len());
++                            let tab_count = self.tabs.len();
++                            if tab_count > 0 {
++                                let active = self.chrome.active_tab(tab_count);
++                                let previous = if active == 0 {
++                                    tab_count - 1
++                                } else {
++                                    active - 1
++                                };
++                                self.set_active_tab(previous);
++                            }
+                         }
+                     });
+                 });
+@@ -552,7 +568,7 @@
+         self.agent_sidebar_open = open;
+ 
+         if let Some(clicked) = clicked.and_then(|panel| panel.inner) {
+-            self.chrome.set_active_tab(clicked, self.tabs.len());
++            self.set_active_tab(clicked);
+         }
+     }
+ 
+
+codex
+The lifecycle paths now funnel active-index updates through one app helper. I’ve also routed the next/previous controls through it; I’m running formatting and the existing Rust checks now.
+exec
+/bin/zsh -lc 'cargo fmt --check' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-1f0qEA/worktree
+exec
+/bin/zsh -lc 'cargo clippy' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-1f0qEA/worktree
+exec
+/bin/zsh -lc 'cargo test' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-1f0qEA/worktree
+ succeeded in 294ms:
+ exited 101 in 489ms:
+error: failed to open: /Users/ryanbahadori/.cache/taskrun/cargo-target/debug/.cargo-build-lock
+
+Caused by:
+  Operation not permitted (os error 1)
+
+ exited 101 in 529ms:
+error: failed to open: /Users/ryanbahadori/.cache/taskrun/cargo-target/debug/.cargo-build-lock
+
+Caused by:
+  Operation not permitted (os error 1)
+
+codex
+Formatting passed. The test and clippy commands hit a sandbox permission error because Cargo’s configured target directory is outside the workspace; I’m rerunning them with a temporary target directory under `/private/tmp`.
+exec
+/bin/zsh -lc 'CARGO_TARGET_DIR=/private/tmp/lumi-term-target cargo test' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-1f0qEA/worktree
+ succeeded in 3908ms:
+   Compiling lumi-term v0.2.0 (/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-1f0qEA/worktree)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.87s
+     Running unittests src/main.rs (/private/tmp/lumi-term-target/debug/deps/lumi_term-f483273540dc4446)
+
+running 78 tests
+test agent_status::tests::agent_moves_from_running_to_idle_to_exited ... ok
+test agent_status::tests::a_new_agent_pid_restarts_the_run_clock ... ok
+test agent_status::tests::matches_agents_by_executable_basename_only ... ok
+test app::tests::alt_modified_sequence_uses_modifier_4_with_shift ... ok
+test agent_status::tests::notifications_skip_short_agent_runs ... ok
+test app::tests::alt_modified_sequence_uses_modifier_3_without_shift ... ok
+test app::tests::append_span_applies_bold_brightening_and_inverse ... ok
+test agent_status::tests::parses_the_ps_table_and_skips_the_header ... ok
+test app::tests::chrome_palette_default_matches_the_default_opacity_profile ... ok
+test app::tests::chrome_palette_wires_each_alpha_slot_independently ... ok
+test app::tests::append_span_maps_cell_style_to_text_format ... ok
+test agent_status::tests::walks_a_multi_level_tree_from_the_shell_down ... ok
+test app::tests::ctrl_key_to_byte_covers_all_letters_in_order ... ok
+test app::tests::ctrl_takes_precedence_over_alt_for_letter_keys ... ok
+test app::tests::ctrl_with_unmappable_key_falls_through_to_plain_mapping ... ok
+test app::tests::maps_alt_arrows_to_csi_modifier_3_sequences ... ok
+test app::tests::maps_alt_shift_arrows_to_csi_modifier_4_sequences ... ok
+test app::tests::maps_ctrl_letters_to_control_bytes ... ok
+test app::tests::error_app_starts_with_no_tabs_and_minimal_grid ... ok
+test app::tests::maps_function_keys_to_ss3_and_csi_sequences ... ok
+test app::tests::maps_plain_editing_keys_to_terminal_sequences ... ok
+test app::tests::paste_is_wrapped_only_when_the_shell_asked_for_brackets ... ok
+test app::tests::paste_keeps_line_structure_and_drops_other_controls ... ok
+test app::tests::shift_tab_emits_backwards_tab_sequence ... ok
+test app::tests::snapshot_to_plain_text_empty_snapshot_is_empty_string ... ok
+test app::tests::config_reload_unchanged_when_mtime_matches ... ok
+test app::tests::snapshot_to_plain_text_trims_trailing_spaces_per_row ... ok
+test app::tests::unmapped_keys_produce_no_bytes ... ok
+test chrome::tests::active_tab_clamps_to_last_tab_when_out_of_range ... ok
+test app::tests::config_reload_treats_missing_file_as_invalid_not_fatal ... ok
+test chrome::tests::default_opacity_profile_sets_each_alpha ... ok
+test chrome::tests::initializes_active_tab_to_zero ... ok
+test chrome::tests::previous_tab_wraps_around_to_last_tab ... ok
+test chrome::tests::reducing_tab_count_clamps_active_tab ... ok
+test chrome::tests::set_active_tab_is_noop_when_there_are_no_tabs ... ok
+test chrome::tests::toggle_maximized_flips_window_state ... ok
+test chrome::tests::next_tab_wraps_around_to_first_tab ... ok
+test chrome::tests::zero_tab_count_resets_active_tab ... ok
+test config::tests::config_path_targets_lumi_term_toml ... ok
+test config::tests::creates_default_config_when_missing ... ok
+test config::tests::rejects_config_with_wrong_field_types ... ok
+test config::tests::rejects_config_missing_required_fields ... ok
+test config::tests::ignores_unknown_fields ... ok
+test pty::tests::colors_roundtrip_through_cell_style ... ok
+test pty::tests::cursor_inversion_disappears_in_scrollback ... ok
+test pty::tests::cursor_is_rendered_inverse_on_live_screen_only ... ok
+test config::tests::rejects_invalid_toml ... ok
+test pty::tests::empty_screen_has_one_space_span_per_cell ... ok
+test config::tests::roundtrips_through_toml ... ok
+test pty::tests::plain_text_becomes_single_span_per_row ... ok
+test pty::tests::search_finds_a_match_in_scrollback_and_leaves_it_visible ... ok
+test pty::tests::scrolling_saturates_at_both_ends ... ok
+test pty::tests::search_ignores_empty_and_whitespace_only_queries ... ok
+test pty::tests::search_returns_the_nearest_match_not_the_oldest ... ok
+test pty::tests::search_without_a_match_restores_the_previous_position ... ok
+test config::tests::write_to_disk_creates_missing_parent_directories ... ok
+test pty::tests::sgr_attributes_roundtrip_through_cell_style ... ok
+test pty::tests::sgr_intensity_is_a_single_axis_with_last_one_wins ... ok
+test pty::tests::style_changes_split_spans ... ok
+test pty::tests::wide_characters_occupy_two_columns_but_one_span ... ok
+test render::tests::degenerate_cell_metrics_are_floored_at_one_pixel ... ok
+test render::tests::estimates_grid_from_window_and_cell_metrics ... ok
+test render::tests::fallback_cell_metrics_scale_with_font_size ... ok
+test render::tests::grid_size_never_drops_below_minimum ... ok
+test render::tests::resolve_colors_bold_brightens_and_dim_darkens ... ok
+test render::tests::resolve_colors_default_style_uses_theme_palette ... ok
+test render::tests::resolve_colors_inverse_swaps_foreground_and_background ... ok
+test render::tests::resolve_vt_color_maps_each_color_variant ... ok
+test render::tests::xterm_ansi_16_colors_match_palette ... ok
+test render::tests::xterm_color_cube_edges_are_consistent ... ok
+test render::tests::xterm_gray_ramp_starts_at_8_and_steps_by_10 ... ok
+test app::tests::config_reload_reports_invalid_edit_without_crashing ... ok
+test app::tests::config_reload_reloads_valid_changes ... ok
+test pty::tests::shutdown_then_drop_is_idempotent ... ok
+test pty::tests::dropping_a_session_kills_and_reaps_the_shell ... ok
+test app::tests::scrolling_a_tab_redraws_the_grid_it_draws ... ok
+test app::tests::parsed_output_marks_the_view_stale_until_it_is_rebuilt ... ok
+test pty::tests::search_terminates_and_is_responsive_on_a_deep_scrollback ... ok
+
+test result: ok. 78 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+
+
+exec
+/bin/zsh -lc 'CARGO_TARGET_DIR=/private/tmp/lumi-term-target cargo clippy' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-1f0qEA/worktree
+ succeeded in 21159ms:
+   Compiling unicode-ident v1.0.24
+    Checking bitflags v2.13.1
+    Checking cfg-if v1.0.4
+    Checking objc2-encode v4.1.0
+    Checking stable_deref_trait v1.2.1
+    Checking smallvec v1.16.3
+    Checking libc v0.2.186
+    Checking foldhash v0.2.0
+    Checking libm v0.2.16
+    Checking arrayvec v0.7.6
+   Compiling proc-macro2 v1.0.106
+    Checking hashbrown v0.17.1
+    Checking once_cell v1.21.4
+    Checking log v0.4.35
+    Checking objc2 v0.6.5
+    Checking simd-adler32 v0.3.9
+    Checking adler2 v2.0.1
+    Checking crc32fast v1.5.0
+    Checking fdeflate v0.3.7
+    Checking miniz_oxide v0.8.9
+    Checking scopeguard v1.2.0
+   Compiling quote v1.0.45
+    Checking lock_api v0.4.14
+   Compiling syn v2.0.117
+   Compiling syn v3.0.4
+    Checking polycool v0.4.0
+    Checking flate2 v1.1.9
+    Checking parking_lot_core v0.9.12
+    Checking linebender_resource_handle v0.1.1
+    Checking equivalent v1.0.2
+    Checking num-traits v0.2.19
+    Checking raw-window-handle v0.6.2
+    Checking indexmap v2.14.0
+    Checking parking_lot v0.12.5
+    Checking png v0.18.1
+    Checking kurbo v0.13.1
+    Checking objc-sys v0.3.5
+    Checking unicode-width v0.2.2
+    Checking objc2-core-foundation v0.3.2
+    Checking block2 v0.6.2
+    Checking euclid v0.22.14
+    Checking static_assertions v1.1.0
+    Checking litemap v0.8.2
+    Checking rustc-hash v1.1.0
+    Checking writeable v0.6.3
+    Checking profiling v1.0.18
+    Checking objc2 v0.5.2
+    Checking fearless_simd v1.3.0
+    Checking bit-vec v0.9.1
+    Checking utf8_iter v1.0.4
+    Checking codespan-reporting v0.13.1
+    Checking bit-set v0.10.0
+    Checking guillotiere v0.7.0
+    Checking uuid v1.23.2
+    Checking core-foundation-sys v0.8.7
+    Checking dispatch v0.2.0
+    Checking icu_normalizer_data v2.2.0
+    Checking accesskit v0.25.2
+    Checking objc2-foundation v0.3.2
+    Checking objc2-core-graphics v0.3.2
+    Checking core-foundation v0.9.4
+    Checking block2 v0.5.1
+    Checking icu_properties_data v2.2.0
+    Checking objc2-foundation v0.2.2
+    Checking foreign-types-shared v0.3.1
+    Checking bitflags v1.3.2
+    Checking core-graphics-types v0.1.3
+    Checking unicode-general-category v1.1.0
+    Checking pin-project-lite v0.2.17
+    Checking epaint_default_fonts v0.38.0
+    Checking nohash-hasher v0.2.0
+    Checking unicode-properties v0.1.5
+    Checking zune-core v0.5.1
+    Checking self_cell v1.3.0
+    Checking tracing-core v0.1.36
+    Checking unicode-segmentation v1.13.3
+    Checking zune-jpeg v0.5.15
+    Checking tracing v0.1.44
+    Checking fax v0.2.7
+    Checking percent-encoding v2.3.2
+    Checking quick-error v2.0.1
+    Checking dpi v0.1.2
+    Checking smol_str v0.2.2
+    Checking weezl v0.1.12
+    Checking cursor-icon v1.2.0
+    Checking either v1.17.0
+    Checking pxfm v0.1.29
+   Compiling synstructure v0.13.2
+    Checking itertools v0.15.0
+    Checking form_urlencoded v1.2.2
+    Checking serde_core v1.0.230
+   Compiling fearless_simd_macros v0.1.0
+    Checking accesskit_consumer v0.39.3
+    Checking objc2-app-kit v0.2.2
+    Checking objc2-metal v0.3.2
+    Checking objc2-app-kit v0.3.2
+    Checking byteorder-lite v0.1.0
+   Compiling zerofrom-derive v0.1.7
+   Compiling bytemuck_derive v1.10.2
+   Compiling yoke-derive v0.8.2
+   Compiling thiserror-impl v2.0.18
+   Compiling zerocopy-derive v0.8.50
+   Compiling zerovec-derive v0.11.3
+    Checking zerofrom v0.1.8
+    Checking bytemuck v1.25.0
+    Checking thiserror v2.0.18
+    Checking yoke v0.8.2
+   Compiling displaydoc v0.2.6
+    Checking font-types v0.12.7
+    Checking color v0.3.3
+    Checking read-fonts v0.46.0
+    Checking zerocopy v0.8.50
+    Checking zerovec v0.11.6
+    Checking peniko v0.6.1
+    Checking zerotrie v0.2.4
+    Checking naga-types v30.0.0
+    Checking vello_common v0.4.0
+    Checking wgpu-types v30.0.0
+    Checking emath v0.38.0
+    Checking objc2-quartz-core v0.3.2
+    Checking tinystr v0.8.3
+    Checking potential_utf v0.1.5
+   Compiling foreign-types-macros v0.2.3
+    Checking icu_collections v2.2.0
+    Checking icu_locale_core v2.2.0
+    Checking raw-window-metal v1.1.0
+    Checking ecolor v0.38.0
+    Checking moxcms v0.8.1
+    Checking accesskit_macos v0.27.3
+    Checking foreign-types v0.5.0
+   Compiling thiserror-impl v1.0.69
+    Checking core-graphics v0.23.2
+    Checking objc2-core-text v0.3.2
+    Checking icu_provider v2.2.0
+    Checking memmap2 v0.9.12
+    Checking icu_properties v2.2.0
+    Checking icu_normalizer v2.2.0
+    Checking winit v0.30.13
+    Checking web-time v1.1.0
+    Checking rustc-hash v2.1.2
+    Checking parlance v0.1.1
+    Checking type-map v0.5.1
+    Checking poll-promise v0.3.0
+    Checking option-ext v0.2.0
+    Checking unicode-script v0.5.9
+    Checking sys-locale v0.3.2
+    Checking winnow v1.0.3
+    Checking thiserror v1.0.69
+    Checking memchr v2.8.1
+    Checking toml_parser v1.1.3+spec-1.1.0
+    Checking idna_adapter v1.2.2
+    Checking filedescriptor v0.8.3
+    Checking idna v1.1.0
+    Checking vte v0.15.0
+    Checking dirs-sys v0.5.0
+    Checking nix v0.28.0
+    Checking url v2.5.8
+    Checking anyhow v1.0.105
+    Checking serde_spanned v1.1.1
+    Checking toml_datetime v1.1.1+spec-1.1.0
+    Checking accesskit_winit v0.34.3
+   Compiling serde_derive v1.0.230
+    Checking serial2 v0.2.37
+    Checking shell-words v1.1.1
+    Checking pollster v1.0.1
+    Checking downcast-rs v1.2.1
+    Checking webbrowser v1.2.4
+    Checking itoa v1.0.18
+    Checking toml_writer v1.1.2+spec-1.1.0
+    Checking vt100 v0.18.1
+    Checking directories v6.0.0
+    Checking toml v1.1.6+spec-1.1.0
+    Checking half v2.7.1
+    Checking ahash v0.8.12
+    Checking portable-pty v0.9.0
+    Checking naga v30.0.0
+    Checking tiff v0.11.3
+    Checking image v0.25.10
+    Checking serde v1.0.230
+    Checking arboard v3.7.0
+    Checking skrifa v0.49.0
+    Checking harfrust v0.15.0
+    Checking fontique v0.13.0
+    Checking wgpu-naga-bridge v30.0.0
+    Checking wgpu-hal v30.0.0
+    Checking glifo v0.5.0
+    Checking wgpu-core-deps-apple v30.0.0
+    Checking wgpu-core v30.0.0
+    Checking vello_cpu v0.4.0
+    Checking epaint v0.38.0
+    Checking egui v0.38.0
+    Checking egui_system_font_provider v0.38.0
+    Checking wgpu v30.0.0
+    Checking egui-winit v0.38.0
+    Checking egui-wgpu v0.38.0
+    Checking eframe v0.38.0
+    Checking lumi-term v0.2.0 (/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-1f0qEA/worktree)
+warning: methods `next_tab` and `previous_tab` are never used
+  --> src/chrome.rs:29:12
+   |
+13 | impl ChromeState {
+   | ---------------- methods in this implementation
+...
+29 |     pub fn next_tab(&mut self, tab_count: usize) {
+   |            ^^^^^^^^
+...
+35 |     pub fn previous_tab(&mut self, tab_count: usize) {
+   |            ^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `lumi-term` (bin "lumi-term") generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 21.05s
+
+apply patch
+patch: completed
+/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-1f0qEA/worktree/src/app.rs
+diff --git a/src/app.rs b/src/app.rs
+index 4d8244b5219cb21844d9487b8893c2ad729eee9b..2f32851254507a0ef4efc451a45bbad461253f69
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -240,14 +240,17 @@
+         self.tabs.get_mut(active)
+     }
+ 
++    fn set_active_tab(&mut self, index: usize) {
++        self.chrome.set_active_tab(index, self.tabs.len());
++    }
++
+     fn create_tab(&mut self, title: impl Into<String>) {
+         let id = self.next_tab_id;
+         self.next_tab_id += 1;
+         match TerminalTab::spawn(id, title, self.rows, self.cols, &self.config.terminal) {
+             Ok(tab) => {
+                 self.tabs.push(tab);
+-                self.chrome
+-                    .set_active_tab(self.tabs.len() - 1, self.tabs.len());
++                self.set_active_tab(self.tabs.len() - 1);
+             }
+             Err(error) => {
+                 self.status_message = Some(format!("new tab failed: {error}"));
+@@ -265,7 +268,7 @@
+         let mut tab = self.tabs.remove(active);
+         tab.session.shutdown();
+         let next = active.min(self.tabs.len() - 1);
+-        self.chrome.set_active_tab(next, self.tabs.len());
++        self.set_active_tab(next);
+     }
+ 
+     fn restart_active_tab(&mut self) {
+@@ -463,7 +466,9 @@
+ 
+                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                         if draw_icon_button(ui, "▦", palette) {
+-                            self.chrome.next_tab(self.tabs.len());
++                            let tab_count = self.tabs.len();
++                            self.chrome.next_tab(tab_count);
++                            self.set_active_tab(self.chrome.active_tab(tab_count));
+                         }
+                         if draw_icon_button(ui, "▤", palette) {
+                             self.agent_sidebar_open = !self.agent_sidebar_open;
+@@ -509,12 +514,14 @@
+                     }
+ 
+                     if let Some(index) = clicked_tab {
+-                        self.chrome.set_active_tab(index, tab_count);
++                        self.set_active_tab(index);
+                     }
+ 
+                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                         if draw_icon_button(ui, "▣", palette) {
+-                            self.chrome.previous_tab(self.tabs.len());
++                            let tab_count = self.tabs.len();
++                            self.chrome.previous_tab(tab_count);
++                            self.set_active_tab(self.chrome.active_tab(tab_count));
+                         }
+                     });
+                 });
+@@ -552,7 +559,7 @@
+         self.agent_sidebar_open = open;
+ 
+         if let Some(clicked) = clicked.and_then(|panel| panel.inner) {
+-            self.chrome.set_active_tab(clicked, self.tabs.len());
++            self.set_active_tab(clicked);
+         }
+     }
+ 
+
+exec
+/bin/zsh -lc 'git diff --check && git diff -- src/app.rs' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-1f0qEA/worktree
+ succeeded in 0ms:
+diff --git a/src/app.rs b/src/app.rs
+index 4d8244b..2f32851 100644
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -240,14 +240,17 @@ impl LumiTermApp {
+         self.tabs.get_mut(active)
+     }
+ 
++    fn set_active_tab(&mut self, index: usize) {
++        self.chrome.set_active_tab(index, self.tabs.len());
++    }
++
+     fn create_tab(&mut self, title: impl Into<String>) {
+         let id = self.next_tab_id;
+         self.next_tab_id += 1;
+         match TerminalTab::spawn(id, title, self.rows, self.cols, &self.config.terminal) {
+             Ok(tab) => {
+                 self.tabs.push(tab);
+-                self.chrome
+-                    .set_active_tab(self.tabs.len() - 1, self.tabs.len());
++                self.set_active_tab(self.tabs.len() - 1);
+             }
+             Err(error) => {
+                 self.status_message = Some(format!("new tab failed: {error}"));
+@@ -265,7 +268,7 @@ impl LumiTermApp {
+         let mut tab = self.tabs.remove(active);
+         tab.session.shutdown();
+         let next = active.min(self.tabs.len() - 1);
+-        self.chrome.set_active_tab(next, self.tabs.len());
++        self.set_active_tab(next);
+     }
+ 
+     fn restart_active_tab(&mut self) {
+@@ -463,7 +466,9 @@ impl LumiTermApp {
+ 
+                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                         if draw_icon_button(ui, "▦", palette) {
+-                            self.chrome.next_tab(self.tabs.len());
++                            let tab_count = self.tabs.len();
++                            self.chrome.next_tab(tab_count);
++                            self.set_active_tab(self.chrome.active_tab(tab_count));
+                         }
+                         if draw_icon_button(ui, "▤", palette) {
+                             self.agent_sidebar_open = !self.agent_sidebar_open;
+@@ -509,12 +514,14 @@ impl LumiTermApp {
+                     }
+ 
+                     if let Some(index) = clicked_tab {
+-                        self.chrome.set_active_tab(index, tab_count);
++                        self.set_active_tab(index);
+                     }
+ 
+                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                         if draw_icon_button(ui, "▣", palette) {
+-                            self.chrome.previous_tab(self.tabs.len());
++                            let tab_count = self.tabs.len();
++                            self.chrome.previous_tab(tab_count);
++                            self.set_active_tab(self.chrome.active_tab(tab_count));
+                         }
+                     });
+                 });
+@@ -552,7 +559,7 @@ impl LumiTermApp {
+         self.agent_sidebar_open = open;
+ 
+         if let Some(clicked) = clicked.and_then(|panel| panel.inner) {
+-            self.chrome.set_active_tab(clicked, self.tabs.len());
++            self.set_active_tab(clicked);
+         }
+     }
+ 
+
+exec
+/bin/zsh -lc 'CARGO_TARGET_DIR=/private/tmp/lumi-term-target cargo clippy' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-1f0qEA/worktree
+exec
+/bin/zsh -lc 'cargo fmt --check' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-1f0qEA/worktree
+ succeeded in 256ms:
+ succeeded in 1668ms:
+    Checking lumi-term v0.2.0 (/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-1f0qEA/worktree)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.44s
+
+codex
+Tab creation, closing, and selection now route active index updates through `set_active_tab` in [app.rs](/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-1f0qEA/worktree/src/app.rs:243). Behavior is unchanged.
+
+Checks passed: `cargo fmt --check`, `cargo test` (78 tests), and `cargo clippy`.
+tokens used
+28,102

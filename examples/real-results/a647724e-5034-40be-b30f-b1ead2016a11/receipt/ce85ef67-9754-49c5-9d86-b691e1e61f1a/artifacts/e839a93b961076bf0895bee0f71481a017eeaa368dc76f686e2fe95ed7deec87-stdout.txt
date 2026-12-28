@@ -1,0 +1,7 @@
+The scrollback search optimization has been implemented by replacing the iterative probe loop with a single `screen.set_scrollback(usize::MAX)` call. This relies on the `vt100` crate's internal saturation behavior to immediately determine the maximum scrollback offset, eliminating the need to probe in 512-line increments.
+
+This change reduces the number of state-triggering `set_scrollback` calls from roughly $N/512$ (where $N$ is the scrollback buffer size) to just one.
+
+The regression test in `src/pty.rs` already covered the large-buffer (10,000 lines) performance requirements, and it has been verified to pass successfully.
+
+🫡 Mission complete.

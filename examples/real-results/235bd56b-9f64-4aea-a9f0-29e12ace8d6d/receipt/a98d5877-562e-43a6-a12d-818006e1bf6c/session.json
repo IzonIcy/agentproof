@@ -1,0 +1,15 @@
+{
+  "id": "a98d5877-562e-43a6-a12d-818006e1bf6c",
+  "createdAt": "2026-12-28T22:32:59.390Z",
+  "cwd": "/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-W0X9OF/worktree",
+  "title": "fix char escape values in LumiComp",
+  "task": {
+    "prompt": "Fix character literal escape handling so '\\a', '\\b', '\\f', and '\\v' produce the correct values (7, 8, 12, 11). Add a regression test under tests/ that fails before the fix and passes after it. Keep the existing test suite green.",
+    "repo": "~/Developer/GitHub/LumiComp",
+    "baseCommit": "ef98859a8febe4f7346c88cd0b39b3e1a3566f01"
+  },
+  "agent": {
+    "harness": "opencode",
+    "model": "google/gemini-3.1-flash-lite"
+  }
+}

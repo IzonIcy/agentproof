@@ -1,0 +1,101 @@
+diff --git a/src/app.rs b/src/app.rs
+index 4d8244b..f7a1521 100644
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -180,6 +180,7 @@ pub struct LumiTermApp {
+     agent_monitor: AgentMonitor,
+     agent_sidebar_open: bool,
+     next_tab_id: u64,
++    recently_closed_tab: Option<String>,
+ }
+ 
+ impl LumiTermApp {
+@@ -199,6 +200,7 @@ impl LumiTermApp {
+             agent_monitor: AgentMonitor::new(),
+             agent_sidebar_open: true,
+             next_tab_id: 1,
++            recently_closed_tab: None,
+         }
+     }
+ 
+@@ -263,11 +265,34 @@ impl LumiTermApp {
+         }
+         let active = self.chrome.active_tab(self.tabs.len());
+         let mut tab = self.tabs.remove(active);
++        self.recently_closed_tab = Some(tab.title.clone());
+         tab.session.shutdown();
+         let next = active.min(self.tabs.len() - 1);
+         self.chrome.set_active_tab(next, self.tabs.len());
+     }
+ 
++    fn reopen_closed_tab(&mut self) {
++        if let Some(title) = self.recently_closed_tab.take() {
++            self.create_tab(title);
++        }
++    }
++
++    fn handle_tab_shortcut(&mut self, key: egui::Key, modifiers: egui::Modifiers) -> bool {
++        if key == egui::Key::W && modifiers.command && modifiers.shift {
++            self.close_active_tab();
++            return true;
++        }
++        if key == egui::Key::T && modifiers.command && modifiers.shift {
++            self.reopen_closed_tab();
++            return true;
++        }
++        if key == egui::Key::T && modifiers.command {
++            self.create_tab("Shell");
++            return true;
++        }
++        false
++    }
++
+     fn restart_active_tab(&mut self) {
+         let active = self.chrome.active_tab(self.tabs.len());
+         let Some((id, title)) = self.tabs.get(active).map(|tab| (tab.id, tab.title.clone())) else {
+@@ -343,12 +368,7 @@ impl LumiTermApp {
+                         self.search.toggle();
+                         continue;
+                     }
+-                    if key == egui::Key::W && modifiers.command && modifiers.shift {
+-                        self.close_active_tab();
+-                        continue;
+-                    }
+-                    if key == egui::Key::T && modifiers.command {
+-                        self.create_tab("Shell");
++                    if self.handle_tab_shortcut(key, modifiers) {
+                         continue;
+                     }
+                     if key == egui::Key::C
+@@ -1673,6 +1693,31 @@ theme = { background = [9, 9, 9], foreground = [240, 240, 240] }
+ 
+     // ---- app-level state that needs no PTY ----
+ 
++    #[test]
++    fn command_shift_t_reopens_the_most_recently_closed_tab() {
++        let mut app = LumiTermApp::blank(AppConfig::default(), None);
++        app.create_tab("First");
++        app.create_tab("Recently closed");
++        app.close_active_tab();
++
++        let handled = app.handle_tab_shortcut(
++            egui::Key::T,
++            egui::Modifiers {
++                command: true,
++                shift: true,
++                ..egui::Modifiers::NONE
++            },
++        );
++
++        assert!(handled);
++        assert_eq!(app.tabs.len(), 2);
++        assert_eq!(
++            app.active_tab().map(|tab| tab.title.as_str()),
++            Some("Recently closed")
++        );
++        assert!(app.recently_closed_tab.is_none());
++    }
++
+     // ---- scrollback redraw ----
+ 
+     /// A tab whose shell is `cat`, so whatever is written to the PTY comes

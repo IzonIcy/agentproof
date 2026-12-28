@@ -1,0 +1,72 @@
+diff --git a/src/ccompiler/lexer.c b/src/ccompiler/lexer.c
+index 9e5d16c..b5beb42 100644
+--- a/src/ccompiler/lexer.c
++++ b/src/ccompiler/lexer.c
+@@ -639,15 +639,15 @@ static void cc_lex_escape_sequence(CCLexer *lexer) {
+         case '"':
+         case '?':
+         case '\\':
+-        case 'a':
+-        case 'b':
+-        case 'f':
+-        case 'n':
+-        case 'r':
+-        case 't':
+-        case 'v':
+             cc_advance(lexer);
+             return;
++        case 'a': cc_advance(lexer); return 7;
++        case 'b': cc_advance(lexer); return 8;
++        case 'f': cc_advance(lexer); return 12;
++        case 'n': cc_advance(lexer); return '\n';
++        case 'r': cc_advance(lexer); return '\r';
++        case 't': cc_advance(lexer); return '\t';
++        case 'v': cc_advance(lexer); return 11;
+         case 'x':
+             cc_advance(lexer);
+             if (cc_consume_digits(lexer, cc_is_hex_digit) == 0) {
+diff --git a/out.txt b/out.txt
+new file mode 100644
+index 0000000..e69de29
+diff --git a/tests/regressions/escape_literals.c b/tests/regressions/escape_literals.c
+new file mode 100644
+index 0000000..32ad010
+--- /dev/null
++++ b/tests/regressions/escape_literals.c
+@@ -0,0 +1,13 @@
++int main(void) {
++    char a = '\a';
++    char b = '\b';
++    char f = '\f';
++    char v = '\v';
++
++    if (a != 7) return 1;
++    if (b != 8) return 1;
++    if (f != 12) return 1;
++    if (v != 11) return 1;
++
++    return 0;
++}
+diff --git a/tests/regressions/escape_literals.o b/tests/regressions/escape_literals.o
+new file mode 100755
+index 0000000000000000000000000000000000000000..5475a019e9ef397a2de1ec9bddfffc1a3463d959
+GIT binary patch
+literal 4568
+zcmeHLL2DC16rMB|Thy*f5k(JslIUR*+gNM8G~(h^iz#UZsmPKvTM}(@NVk$e4+RM%
+z=vDBb|Dh+@TqNKnC+)E(=|yazLeNX`AbxN1l5DDnAYO!h;hTBi+c)35dD$E$AAfxP
+zc~po%PzW&qXg~!{S?KVDI0s0;vgTs9%|$a2r)aMQdg&h->AV6gYr%Z5(3_&xpX`kZ
+z=7R_m+Iv`*V;7xn?qR(qYNy<JUO@avH=W3amv+xLJ9F=@d26O!8}{$1i|g5DU7FZc
+za#0~RR0@VkM8=s<f=9rqw`YMO_%Y0(Q$lQFCVvhf8)i^0#s9`eut*1v1L3vRLU<*c
+z3a3jeX>hXh0M!xCeTX%k8;R$Msr4_hiSJ{G>3}*@5Lp2E^j-)t{rECQl-{ur&PO`b
+zU$4==bbfk9kAk5%zP>=W7SuCeT6OH4annFu*%Xps7Xi}GV4(RDbL!W>wEMF9Sw7pJ
+zmTr<|E9QZ8xe8G+o6=qGJlU1*(+=5@+B@Xd@N-cnuQ#-pb*a6rSIup?1eEJqnO@et
+zQ4G>my(F)?|LFZ5ts#Y`tPPP5^D1mXVXHrdU0I_xlX(>yP-yh0up?{j7tE_rheEv%
+z1-G?1pR7&%+3$eg0lx!&2mB8B9q>Egcfjv}-+}+213GGqFsR)2y@mYN{g1pu7O=!=
+z3aLw;XyV#4VC6EFU9^|h9NWs+$+TS%!?|QOFHYc|I5?CVHPlB5UBEbkjSjG$_M`hA
+z@kMM%e2RIV`5or3nLlK{$@~fPPt4bue`EfFxsE>rNdFD<D04c77HC~I>G>JOTlZVy
+zI{vx%{dkr-o-s?4VdtGfNifMS8&1Z~8xc>y&Zmtl9<CC`JON4=_i&XE^#my4s)wtD
+M2~U6$uAyA<3*wySv;Y7A
+
+literal 0
+HcmV?d00001
+

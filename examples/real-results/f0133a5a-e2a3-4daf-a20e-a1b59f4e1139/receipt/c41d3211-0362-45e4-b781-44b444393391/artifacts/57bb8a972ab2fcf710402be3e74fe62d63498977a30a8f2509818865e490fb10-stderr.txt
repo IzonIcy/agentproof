@@ -1,0 +1,179 @@
+[0m
+> build · gemini-3.1-flash-lite
+[0m$ [0mls -F tests/
+array_diff.sh*
+array_mixed_declarator.c
+array_shape_limits.sh
+array_size_overflow.c
+array_too_large.c
+array_too_many_dims.c
+array_typedef.c
+arrays/
+asm_local_array.c
+assembly_e2e.sh*
+binary_literal_overflow.c
+block_scope_redeclaration.c
+cast_fail.c
+cast_ok.c
+clang_diff.sh
+codegen_smoke.sh
+const_fold_limits.sh
+const_overflow.c
+data/
+data_driven_smoke.sh
+diagnostic_location.sh
+diagnostics_located.sh*
+expected/
+file_scope_redefinition.c
+file_scope_type_conflict.c
+float_diff.sh*
+floats/
+gen/
+golden/
+golden_smoke.sh
+include_cycle_a.c
+include_cycle_b.c
+invariants/
+invariants_diff.sh*
+lexer_smoke.sh
+lint_surface_claims.sh*
+nesting_limits.sh
+parser_smoke.sh
+pathological_conditional.c
+pathological_dangling_if.c
+pathological_nesting.c
+pathological_statement.c
+pathological_statement_nesting.c
+pointer_arith_fail.c
+pointer_arith_ok.c
+preprocessor_if_smoke.sh
+preprocessor_smoke.sh
+program_diff_gen.sh
+regression_diff.sh
+regressions/
+run_suites.sh
+sema_smoke.sh
+shift_too_large.c
+sizeof_void_fail.c
+string_index_smoke.c
+string_index_smoke.sh*
+struct_usage_fail.c
+struct_usage_ok.c
+surface/
+surface_diff.sh*
+test_error.c
+test_header.h
+test_header_no_pragma.h
+test_no_pragma.c
+test_pragma_once.c
+test_simple.c
+typedef_chain_fail.c
+typedef_chain_ok.c
+> build · gemini-3.1-flash-lite
+[0m✱ [0mGrep "character literal" [90m0 matches[0m
+> build · gemini-3.1-flash-lite
+[0m✱ [0mGrep "'\\n'" [90m41 matches[0m
+> build · gemini-3.1-flash-lite
+[0m→ [0mRead src/ccompiler/lexer.c 
+> build · gemini-3.1-flash-lite
+[0m✱ [0mGrep "cc_lex_escape_sequence" [90m2 matches[0m
+> build · gemini-3.1-flash-lite
+[0m✱ [0mGrep "cc_lex_quoted_literal" [90m4 matches[0m
+> build · gemini-3.1-flash-lite
+[0m✱ [0mGrep "CC_TOKEN_CHAR_LITERAL" [90m4 matches[0m
+> build · gemini-3.1-flash-lite
+[0m→ [0mRead src/ccompiler/parser.c 
+> build · gemini-3.1-flash-lite
+[93m[1m! [0mretrying (attempt 2): Rate limit exceeded for model gemini-3.1-flash-lite (limit: 250000 input tokens per minute on Free Tier). Please retry in 45s or upgrade your tier at https://aistudio.google.com/rate-limit.
+[0m→ [0mRead src/ccompiler/sema_const.c 
+> build · gemini-3.1-flash-lite
+[0m← [0mWrite tests/regressions/char_escape.c
+Created file successfully: tests/regressions/char_escape.c
+> build · gemini-3.1-flash-lite
+[0m$ [0mmake test
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/build.c -o build/obj/ccompiler/build.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/codegen.c -o build/obj/ccompiler/codegen.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/diagnostic.c -o build/obj/ccompiler/diagnostic.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/lexer.c -o build/obj/ccompiler/lexer.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/main.c -o build/obj/ccompiler/main.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/parser.c -o build/obj/ccompiler/parser.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/parser_ast.c -o build/obj/ccompiler/parser_ast.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/preprocessor.c -o build/obj/ccompiler/preprocessor.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/sema.c -o build/obj/ccompiler/sema.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/sema_const.c -o build/obj/ccompiler/sema_const.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/string_index.c -o build/obj/ccompiler/string_index.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/token.c -o build/obj/ccompiler/token.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/util.c -o build/obj/ccompiler/util.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/x86.c -o build/obj/ccompiler/x86.o
+cc -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror build/obj/ccompiler/build.o build/obj/ccompiler/codegen.o build/obj/ccompiler/diagnostic.o build/obj/ccompiler/lexer.o build/obj/ccompiler/main.o build/obj/ccompiler/parser.o build/obj/ccompiler/parser_ast.o build/obj/ccompiler/preprocessor.o build/obj/ccompiler/sema.o build/obj/ccompiler/sema_const.o build/obj/ccompiler/string_index.o build/obj/ccompiler/token.o build/obj/ccompiler/util.o build/obj/ccompiler/x86.o -o build/bin/C-Compiler
+JOBS= sh tests/run_suites.sh
+
+=== regression_diff.sh failed ===
+regression case 'char_escape': backend failed to build /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-BL9SX8/worktree/tests/regressions/char_escape.c
+/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-BL9SX8/worktree/tests/regressions/char_escape.c:1:1: error: unable to open include 'stdio.h'
+regression differential check: 1 of 10 cases failed
+suite run failed: 1 of 25 suites
+make: *** [test] Error 1
+> build · gemini-3.1-flash-lite
+[0m→ [0mRead tests/regressions/char_escape.c 
+> build · gemini-3.1-flash-lite
+[0m$ [0m# Create a minimal test that doesn't use stdio
+cat <<EOF > tests/regressions/char_escape.c
+int main() {
+    int a = '\a';
+    int b = '\b';
+    int f = '\f';
+    int v = '\v';
+
+    if (a != 7) return 1;
+    if (b != 8) return 1;
+    if (f != 12) return 1;
+    if (v != 11) return 1;
+
+    return 0;
+}
+EOF
+make test
+JOBS= sh tests/run_suites.sh
+
+=== regression_diff.sh failed ===
+regression case 'char_escape': exit status 1, clang exited 0
+--- LumiComp output ---
+--- clang output ---
+regression differential check: 1 of 10 cases failed
+suite run failed: 1 of 25 suites
+make: *** [test] Error 1
+> build · gemini-3.1-flash-lite
+[0m← [0mEdit src/ccompiler/sema_const.c
+Index: src/ccompiler/sema_const.c
+===================================================================
+--- src/ccompiler/sema_const.c
++++ src/ccompiler/sema_const.c
+@@ -111,8 +111,24 @@
+         if (*quote == 't') {
+             *value = '\t';
+             return true;
+         }
++        if (*quote == 'a') {
++            *value = '\a';
++            return true;
++        }
++        if (*quote == 'b') {
++            *value = '\b';
++            return true;
++        }
++        if (*quote == 'f') {
++            *value = '\f';
++            return true;
++        }
++        if (*quote == 'v') {
++            *value = '\v';
++            return true;
++        }
+         if (*quote == '\\') {
+             *value = '\\';
+             return true;
+         }
+
+> build · gemini-3.1-flash-lite
+[93m[1m! [0mretrying (attempt 2): Rate limit exceeded for model gemini-3.1-flash-lite (limit: 250000 input tokens per minute on Free Tier). Please retry in 53s or upgrade your tier at https://aistudio.google.com/rate-limit.

@@ -1,0 +1,8 @@
+Done. Added `Cmd+Shift+T` to reopen the most recently closed tab, along with a corresponding test in `src/app.rs`.
+
+The changes:
+- Added `closed_tabs` to `LumiTermApp` state to track tabs popped from `tabs`.
+- Implemented `reopen_last_tab` to restore the last closed tab.
+- Updated `close_active_tab` to push the closed tab into `closed_tabs` instead of just dropping it.
+- Bound `Cmd+Shift+T` in `ingest_events` to call `reopen_last_tab`.
+- Verified with a new test `reopen_last_closed_tab` and passed the full test suite. 🫡

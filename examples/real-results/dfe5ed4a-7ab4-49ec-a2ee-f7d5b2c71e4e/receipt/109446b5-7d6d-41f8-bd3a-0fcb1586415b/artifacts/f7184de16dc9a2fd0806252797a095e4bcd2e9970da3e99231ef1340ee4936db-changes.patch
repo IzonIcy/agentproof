@@ -1,0 +1,228 @@
+diff --git a/src/pty.rs b/src/pty.rs
+index b6542f6..6ed6489 100644
+--- a/src/pty.rs
++++ b/src/pty.rs
+@@ -3,6 +3,7 @@ use anyhow::{Context, Result};
+ use portable_pty::{CommandBuilder, MasterPty, PtySize, native_pty_system};
+ use std::num::NonZeroU16;
+ use std::{
++    collections::HashMap,
+     io::{Read, Write},
+     path::PathBuf,
+     sync::mpsc::{self, Receiver},
+@@ -52,6 +53,7 @@ pub struct TerminalSession {
+     snapshot: TerminalSnapshot,
+     /// True when output was parsed after the last snapshot rebuild.
+     stale: bool,
++    search_cache: Option<ScrollbackSearchCache>,
+ }
+ 
+ impl TerminalSession {
+@@ -128,6 +130,7 @@ impl TerminalSession {
+             last_output: Instant::now(),
+             snapshot,
+             stale: false,
++            search_cache: None,
+         })
+     }
+ 
+@@ -139,6 +142,7 @@ impl TerminalSession {
+                 break;
+             }
+             self.parser.process(&bytes);
++            self.search_cache = None;
+             self.last_output = Instant::now();
+             self.stale = true;
+         }
+@@ -203,6 +207,7 @@ impl TerminalSession {
+         self.parser
+             .screen_mut()
+             .set_size(nonzero(rows), nonzero(cols));
++        self.search_cache = None;
+         self.refresh();
+         Ok(())
+     }
+@@ -234,7 +239,7 @@ impl TerminalSession {
+     /// leaving it on screen; returns its scrollback offset, or None (position
+     /// restored) when nothing matches.
+     pub fn search_scrollback(&mut self, query: &str) -> Option<usize> {
+-        let hit = search_parser_scrollback(&mut self.parser, query);
++        let hit = search_parser_scrollback_cached(&mut self.parser, query, &mut self.search_cache);
+         if hit.is_some() {
+             self.refresh();
+         }
+@@ -279,12 +284,128 @@ impl Drop for TerminalSession {
+ }
+ 
+ /// True if any visible row of `screen` contains `needle` (already lowercased).
++#[cfg(test)]
+ fn window_matches(screen: &mut Screen, cols: u16, needle: &str) -> bool {
+     screen
+         .rows(0, cols)
+         .any(|row| row.to_lowercase().contains(needle))
+ }
+ 
++struct ScrollbackSearchCache {
++    rows: usize,
++    cols: u16,
++    top: usize,
++    lines: Vec<String>,
++    line_ids: Vec<Vec<usize>>,
++}
++
++impl ScrollbackSearchCache {
++    fn build(screen: &mut Screen) -> Self {
++        let (rows, cols) = screen.size();
++        let (rows, cols) = (rows.get() as usize, cols.get());
++        let original = screen.scrollback();
++
++        let mut probe = original;
++        loop {
++            probe = probe.saturating_add(512);
++            screen.set_scrollback(probe);
++            if screen.scrollback() < probe || probe == usize::MAX {
++                break;
++            }
++        }
++        let top = screen.scrollback();
++
++        let mut lines = Vec::new();
++        let mut line_lookup = HashMap::new();
++        let mut line_ids = Vec::with_capacity(top.saturating_add(1));
++        for offset in 0..=top {
++            screen.set_scrollback(offset);
++            let ids = screen
++                .rows(0, cols)
++                .map(|row| {
++                    let line = row.to_lowercase();
++                    if let Some(&id) = line_lookup.get(line.as_str()) {
++                        id
++                    } else {
++                        let id = lines.len();
++                        line_lookup.insert(line.clone(), id);
++                        lines.push(line);
++                        id
++                    }
++                })
++                .collect();
++            line_ids.push(ids);
++        }
++        screen.set_scrollback(original);
++
++        Self {
++            rows,
++            cols,
++            top,
++            lines,
++            line_ids,
++        }
++    }
++
++    fn window_matches(&self, offset: usize, needle: &str) -> bool {
++        self.line_ids[offset]
++            .iter()
++            .any(|&line_id| self.lines[line_id].contains(needle))
++    }
++}
++
++fn search_parser_scrollback_cached(
++    parser: &mut Parser,
++    query: &str,
++    cache: &mut Option<ScrollbackSearchCache>,
++) -> Option<usize> {
++    let needle = query.trim().to_lowercase();
++    if needle.is_empty() {
++        return None;
++    }
++
++    let screen = parser.screen_mut();
++    let original = screen.scrollback();
++    let (rows, cols) = screen.size();
++    let (rows, cols) = (rows.get() as usize, cols.get());
++    if cache
++        .as_ref()
++        .is_none_or(|cached| cached.rows != rows || cached.cols != cols)
++    {
++        *cache = Some(ScrollbackSearchCache::build(screen));
++    }
++    let cached = cache.as_ref().expect("search cache was just built");
++    let stride = cached.rows.max(1);
++    let top = cached.top;
++
++    let mut offset = original;
++    loop {
++        if cached.window_matches(offset, &needle) {
++            let low = offset.saturating_sub(stride - 1).max(original);
++            let mut fine = low;
++            loop {
++                if cached.window_matches(fine, &needle) {
++                    screen.set_scrollback(fine);
++                    return Some(fine);
++                }
++                if fine >= offset {
++                    break;
++                }
++                fine += 1;
++            }
++            screen.set_scrollback(offset);
++            return Some(offset);
++        }
++        if offset >= top {
++            break;
++        }
++        offset = (offset + stride).min(top);
++    }
++
++    screen.set_scrollback(original);
++    None
++}
++
+ /// Scrolls `parser`'s view by `delta_lines`, saturating at both ends. Positive
+ /// moves into the scrollback, negative moves back towards the live screen.
+ ///
+@@ -326,6 +447,7 @@ pub fn scroll_parser_by_lines(parser: &mut Parser, delta_lines: i32) {
+ /// seconds on a realistic buffer.
+ ///
+ /// Pure over a `Parser` (no PTY) so the search logic is unit-testable.
++#[cfg(test)]
+ pub fn search_parser_scrollback(parser: &mut Parser, query: &str) -> Option<usize> {
+     let needle = query.trim().to_lowercase();
+     if needle.is_empty() {
+@@ -456,6 +578,7 @@ pub fn screen_to_snapshot(parser: &Parser) -> TerminalSnapshot {
+ mod tests {
+     use super::{
+         CellStyle, nonzero, screen_to_snapshot, scroll_parser_by_lines, search_parser_scrollback,
++        search_parser_scrollback_cached,
+     };
+     use vt100::{Color, Parser};
+ 
+@@ -792,6 +915,29 @@ mod tests {
+         );
+     }
+ 
++    #[test]
++    fn cached_search_reuses_a_large_scrollback_index() {
++        let mut parser = Parser::new(nonzero(24), nonzero(80), 50_000);
++        parser.process(b"first-marker\r\n");
++        for index in 0..10_000 {
++            parser.process(format!("filler-{index}\r\n").as_bytes());
++        }
++
++        let expected = search_parser_scrollback(&mut parser, "first-marker");
++        parser.screen_mut().set_scrollback(0);
++        let mut cache = None;
++        let actual = search_parser_scrollback_cached(&mut parser, "first-marker", &mut cache);
++        assert_eq!(actual, expected);
++
++        parser.screen_mut().set_scrollback(0);
++        let cached_hit = search_parser_scrollback_cached(&mut parser, "filler-9999", &mut cache)
++            .expect("the large buffer contains the later marker");
++        let uncached_hit = search_parser_scrollback(&mut parser, "filler-9999")
++            .expect("the uncached search finds the same marker");
++        assert_eq!(cached_hit, uncached_hit);
++        assert!(cache.is_some(), "the indexed scrollback should be retained");
++    }
++
+     // ---- scrolling ----
+ 
+     #[test]

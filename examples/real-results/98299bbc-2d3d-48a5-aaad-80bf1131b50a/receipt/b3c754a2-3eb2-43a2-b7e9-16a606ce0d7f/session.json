@@ -1,0 +1,15 @@
+{
+  "id": "b3c754a2-3eb2-43a2-b7e9-16a606ce0d7f",
+  "createdAt": "2026-12-28T22:24:34.224Z",
+  "cwd": "/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-fcnWtP/worktree",
+  "title": "test the agent sidebar idle transition",
+  "task": {
+    "prompt": "Add a test in src/agent_status.rs that covers the transition from Running to Idle after 10 seconds of silence. The test should fail if the idle threshold is wrong. Keep the existing tests green.",
+    "repo": "~/Developer/GitHub/Lumi-Term",
+    "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c"
+  },
+  "agent": {
+    "harness": "codex",
+    "model": "gpt-5.6-luna"
+  }
+}

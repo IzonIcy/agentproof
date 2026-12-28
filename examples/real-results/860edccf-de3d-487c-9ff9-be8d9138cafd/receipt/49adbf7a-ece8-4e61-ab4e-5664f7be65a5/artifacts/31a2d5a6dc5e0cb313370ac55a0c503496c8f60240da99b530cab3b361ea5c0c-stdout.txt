@@ -1,0 +1,16 @@
+The test `transitions_to_idle_after_threshold_of_silence` has been added to `src/agent_status.rs`, and all tests are passing.
+
+```rust
+    #[test]
+    fn transitions_to_idle_after_threshold_of_silence() {
+        let started = Instant::now();
+        let mut status = AgentStatus::default();
+
+        status.record(Some(AGENT), started);
+        assert_eq!(status.state(Duration::from_secs(9)), AgentState::Running);
+        assert_eq!(status.state(Duration::from_secs(10)), AgentState::Idle);
+        assert_eq!(status.state(Duration::from_secs(11)), AgentState::Idle);
+    }
+```
+
+The threshold is correctly defined as `IDLE_AFTER` (10s), and the test verifies that 9s of output age remains `Running`, while 10s and 11s transition to `Idle`. 🫡

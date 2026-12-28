@@ -1,0 +1,3 @@
+Added Cmd+Shift+T to reopen the most recently closed tab in a fresh session. Existing Cmd+T creation and Cmd+Shift+W closing behavior remain in the same shortcut handler.
+
+Added a test for reopening the closed tab. Ran `cargo fmt`; I didn’t run the test suite.

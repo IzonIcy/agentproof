@@ -1,0 +1,7 @@
+Added `Cmd+Shift+T` to reopen the most recently closed tab.
+
+- Added `closed_tabs` vector to `LumiTermApp` to track sessions.
+- Updated `close_active_tab` to push the closed tab onto the `closed_tabs` stack.
+- Added `reopen_closed_tab` which spawns a fresh session for the popped tab.
+- Integrated the new shortcut into `ingest_events` with the `Shift` modifier.
+- Added a unit test `reopen_closed_tab_restores_last_closed` to verify the behavior. 🫡

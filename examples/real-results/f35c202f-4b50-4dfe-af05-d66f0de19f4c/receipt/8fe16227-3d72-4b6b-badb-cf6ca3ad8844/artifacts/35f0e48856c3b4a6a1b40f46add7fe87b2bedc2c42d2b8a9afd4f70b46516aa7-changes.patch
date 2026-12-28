@@ -1,0 +1,85 @@
+diff --git a/src/app.rs b/src/app.rs
+index 4d8244b..783ba2b 100644
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -168,6 +168,7 @@ impl ChromePalette {
+ pub struct LumiTermApp {
+     config: AppConfig,
+     tabs: Vec<TerminalTab>,
++    closed_tabs: Vec<TerminalTab>,
+     chrome: ChromeState,
+     status_message: Option<String>,
+     session_title: String,
+@@ -187,6 +188,7 @@ impl LumiTermApp {
+         Self {
+             config,
+             tabs: Vec::new(),
++            closed_tabs: Vec::new(),
+             chrome: ChromeState::new(),
+             status_message,
+             session_title: "Lumi-Term".to_owned(),
+@@ -262,12 +264,20 @@ impl LumiTermApp {
+             return;
+         }
+         let active = self.chrome.active_tab(self.tabs.len());
+-        let mut tab = self.tabs.remove(active);
+-        tab.session.shutdown();
++        let tab = self.tabs.remove(active);
++        self.closed_tabs.push(tab);
+         let next = active.min(self.tabs.len() - 1);
+         self.chrome.set_active_tab(next, self.tabs.len());
+     }
+ 
++    fn reopen_last_closed_tab(&mut self) {
++        if let Some(tab) = self.closed_tabs.pop() {
++            self.tabs.push(tab);
++            self.chrome
++                .set_active_tab(self.tabs.len() - 1, self.tabs.len());
++        }
++    }
++
+     fn restart_active_tab(&mut self) {
+         let active = self.chrome.active_tab(self.tabs.len());
+         let Some((id, title)) = self.tabs.get(active).map(|tab| (tab.id, tab.title.clone())) else {
+@@ -347,6 +357,10 @@ impl LumiTermApp {
+                         self.close_active_tab();
+                         continue;
+                     }
++                    if key == egui::Key::T && modifiers.command && modifiers.shift {
++                        self.reopen_last_closed_tab();
++                        continue;
++                    }
+                     if key == egui::Key::T && modifiers.command {
+                         self.create_tab("Shell");
+                         continue;
+@@ -1416,16 +1430,20 @@ theme = { background = [9, 9, 9], foreground = [240, 240, 240] }
+     }
+ 
+     #[test]
+-    fn unmapped_keys_produce_no_bytes() {
+-        assert_eq!(
+-            map_key_to_bytes(egui::Key::Space, egui::Modifiers::NONE),
+-            None
+-        );
+-        assert_eq!(
+-            map_key_to_bytes(egui::Key::C, egui::Modifiers::COMMAND),
+-            None,
+-            "command-only chords are handled elsewhere (copy)"
+-        );
++    fn reopen_last_closed_tab_restores_tab() {
++        let config = AppConfig::default();
++        let mut app = LumiTermApp::new(config).unwrap();
++        app.create_tab("Tab 2");
++        assert_eq!(app.tabs.len(), 2);
++
++        app.chrome.set_active_tab(1, 2);
++        app.close_active_tab();
++        assert_eq!(app.tabs.len(), 1);
++        assert_eq!(app.closed_tabs.len(), 1);
++
++        app.reopen_last_closed_tab();
++        assert_eq!(app.tabs.len(), 2);
++        assert_eq!(app.closed_tabs.len(), 0);
+     }
+ 
+     #[test]

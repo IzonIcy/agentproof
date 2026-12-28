@@ -1,0 +1,1143 @@
+Reading additional input from stdin...
+OpenAI Codex v0.177.4
+--------
+workdir: /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zsO4XI/worktree
+model: gpt-5.6-luna
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a2bebe-6a27-7ff0-aa14-b87e39968132
+--------
+user
+Add a test in src/agent_status.rs that covers the transition from Running to Idle after 10 seconds of silence. The test should fail if the idle threshold is wrong. Keep the existing tests green.
+2026-12-28T22:21:20.960223Z  WARN codex_mcp_startup: MCP server unavailable server_name="github" reason="startup still pending; omitted from this turn"
+codex
+I’m using the test workflow because this is a focused behavior test. I’ll inspect the existing agent-status tests and project history, add a threshold-sensitive regression test, then run the relevant checks and the full Rust test suite.
+exec
+/bin/zsh -lc "sed -n '1,240p' /Users/ryanbahadori/.codex/skills/test/SKILL.md && git log --oneline -15 && printf '\\n--- files ---\\n' && rg --files -g '"'!*target*'"' | head -80 && printf '\\n--- agent_status tests ---\\n' && rg -n \"\\#\\[cfg\\(test\\)\\]|Running|Idle|idle|silence|threshold|Duration\" src/agent_status.rs" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zsO4XI/worktree
+ succeeded in 0ms:
+---
+name: test
+description: "Write tests for the current changes (OpenCode /test command equivalent; delegating test-style agent role included)"
+---
+
+Write comprehensive tests for:
+
+the provided arguments
+
+## Role instructions (test agent)
+
+You are a test engineer. Write comprehensive tests:
+
+1. **Read existing tests first** — Match the project's patterns (vitest? jest? pytest? same describe/it style)
+2. **Cover these cases in order:**
+   - Happy path (what's the expected success case?)
+   - Edge cases (empty arrays, null values, max boundaries)
+   - Error paths (what happens when things go wrong?)
+   - Regressions (has this broken before? check git log)
+3. **Make tests deterministic** — No reliance on timers, random values, or external services
+4. **Each test tests ONE thing** — If a test has multiple assertions, they should all test the same behavior
+5. **Run the tests** after writing to confirm they pass
+6. **Don't mock what you don't own** — Mock at your boundaries, not deep internals
+7. **Test names should read like sentences:** `'returns error when user is not authenticated'`
+f6b4ba0 fix the demo doc's dead link and sleep stand-in
+463997e build(deps): bump serde from 1.0.229 to 1.0.230 in the cargo group (#30)
+37fa8d2 make the chrome state Rust and fix the scroll redraws (#29)
+de8a19a build(deps): bump the cargo group across 1 directory with 2 updates (#28)
+ee69a8c chore: bump the crate version to 0.2.0
+64afe81 move cell rendering and palette resolution into render.rs (#26)
+ce772ec build(deps): bump the cargo group with 2 updates (#25)
+d561f6b correct the capture method in the demo doc
+5fad0fd write down how to record the sidebar demo
+888ba24 bring the agent docs in line with the new module
+bc4fc81 add an agent status sidebar with process-tree detection
+6fd5951 make the README demo-first
+06a2ed5 group dependabot updates into one weekly pull request per ecosystem
+8bf3e48 build(deps): bump cc from 1.11.1 to 1.11.2 (#24)
+da9e093 Merge pull request #23 from IzonIcy/dependabot/cargo/cc-1.11.1
+
+--- files ---
+src/agent_status.rs
+src/app.rs
+src/pty.rs
+src/main.rs
+src/chrome.rs
+src/render.rs
+src/config.rs
+AGENTS.md
+mise.toml
+README.md
+docs/demo.md
+docs/images/demo.png
+Cargo.lock
+Dockerfile
+setup-hooks.sh
+LICENSE
+rustfmt.toml
+Cargo.toml
+
+--- agent_status tests ---
+10:use std::time::{Duration, Instant};
+16:pub const POLL_INTERVAL: Duration = Duration::from_secs(3);
+18:/// An agent that has produced no terminal output for this long is Idle
+19:/// rather than Running.
+20:pub const IDLE_AFTER: Duration = Duration::from_secs(10);
+23:pub const NOTIFY_MIN_RUN: Duration = Duration::from_secs(10);
+99:    Running,
+101:    Idle,
+110:    pub ran_for: Duration,
+129:/// that goes quiet flips to Idle without waiting for the next scan.
+162:    pub fn state(&self, output_age: Duration) -> AgentState {
+164:            Some(_) if output_age < IDLE_AFTER => AgentState::Running,
+165:            Some(_) => AgentState::Idle,
+328:#[cfg(test)]
+422:    fn agent_moves_from_running_to_idle_to_exited() {
+425:        assert_eq!(status.state(Duration::ZERO), AgentState::None);
+433:        assert_eq!(status.state(Duration::from_secs(1)), AgentState::Running);
+436:            AgentState::Idle,
+437:            "a quiet agent is idle, not running"
+439:        assert_eq!(status.state(Duration::from_secs(60)), AgentState::Idle);
+442:            .record(None, started + Duration::from_secs(30))
+445:        assert_eq!(exit.ran_for, Duration::from_secs(30));
+449:            status.state(Duration::ZERO),
+455:            status.record(None, started + Duration::from_secs(40)),
+459:        assert_eq!(status.state(Duration::ZERO), AgentState::Exited);
+465:        status.record(Some(codex), started + Duration::from_secs(50));
+466:        assert_eq!(status.state(Duration::ZERO), AgentState::Running);
+480:            started + Duration::from_secs(5),
+484:            .record(None, started + Duration::from_secs(8))
+489:            Duration::from_secs(3),
+498:            ran_for: NOTIFY_MIN_RUN - Duration::from_secs(1),
+506:        assert!(long.should_notify(), "the threshold is inclusive");
+514:            ran_for: Duration::ZERO,
+
+exec
+/bin/zsh -lc "sed -n '1,210p' src/agent_status.rs && sed -n '300,540p' src/agent_status.rs" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zsO4XI/worktree
+ succeeded in 0ms:
+//! Which coding agent, if any, is running inside a tab's shell.
+//!
+//! Detection is a process-tree walk over one `ps` snapshot, so it needs no
+//! shell hooks, no environment variables, and no cooperation from the agent.
+
+use std::collections::{HashMap, HashSet, VecDeque};
+use std::process::{Command, Stdio};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
+use std::thread::{self, JoinHandle};
+use std::time::{Duration, Instant};
+
+/// Executable basenames treated as coding agents.
+pub const AGENT_NAMES: [&str; 6] = ["aider", "claude", "codex", "droid", "gemini", "opencode"];
+
+/// How often the background scanner takes a fresh `ps` snapshot.
+pub const POLL_INTERVAL: Duration = Duration::from_secs(3);
+
+/// An agent that has produced no terminal output for this long is Idle
+/// rather than Running.
+pub const IDLE_AFTER: Duration = Duration::from_secs(10);
+
+/// An agent that ran for less than this is not worth a notification.
+pub const NOTIFY_MIN_RUN: Duration = Duration::from_secs(10);
+
+/// A recognised agent process found under a tab's shell.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct AgentProcess {
+    pub pid: u32,
+    pub name: &'static str,
+}
+
+/// One row of `ps -axo pid,ppid,comm`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ProcessEntry {
+    pub pid: u32,
+    pub ppid: u32,
+    pub comm: String,
+}
+
+/// Parses the `ps` table. The header line drops out on its own because "PID"
+/// is not a number, and `comm` is kept whole so a name with spaces in it still
+/// compares against the agent list.
+pub fn parse_ps_table(output: &str) -> Vec<ProcessEntry> {
+    output
+        .lines()
+        .filter_map(|line| {
+            let mut fields = line.split_whitespace();
+            let pid = fields.next()?.parse().ok()?;
+            let ppid = fields.next()?.parse().ok()?;
+            let comm = fields.collect::<Vec<_>>().join(" ");
+            if comm.is_empty() {
+                return None;
+            }
+            Some(ProcessEntry { pid, ppid, comm })
+        })
+        .collect()
+}
+
+/// The agent name for an executable path, matched on the basename only.
+pub fn agent_name(comm: &str) -> Option<&'static str> {
+    let basename = comm.rsplit('/').next()?;
+    AGENT_NAMES.iter().copied().find(|name| *name == basename)
+}
+
+/// The nearest agent process below `root`, breadth-first. Processes outside
+/// that tree belong to other tabs and are never returned.
+pub fn find_agent_descendant(entries: &[ProcessEntry], root: u32) -> Option<AgentProcess> {
+    let mut children: HashMap<u32, Vec<&ProcessEntry>> = HashMap::new();
+    for entry in entries {
+        children.entry(entry.ppid).or_default().push(entry);
+    }
+
+    let mut queue = VecDeque::from([root]);
+    // A torn `ps` snapshot can report a pid as its own ancestor; without this
+    // the walk would spin instead of returning.
+    let mut visited = HashSet::from([root]);
+    while let Some(pid) = queue.pop_front() {
+        for child in children.get(&pid).map(Vec::as_slice).unwrap_or_default() {
+            if let Some(name) = agent_name(&child.comm) {
+                return Some(AgentProcess {
+                    pid: child.pid,
+                    name,
+                });
+            }
+            if visited.insert(child.pid) {
+                queue.push_back(child.pid);
+            }
+        }
+    }
+    None
+}
+
+/// What the sidebar shows for one tab.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AgentState {
+    /// No agent process under this tab's shell.
+    None,
+    /// An agent process is alive and the tab produced output recently.
+    Running,
+    /// An agent process is alive but the tab has been quiet for `IDLE_AFTER`.
+    Idle,
+    /// An agent this tab had running is gone.
+    Exited,
+}
+
+/// An agent that disappeared, and how long this app watched it run.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct AgentExit {
+    pub name: &'static str,
+    pub ran_for: Duration,
+}
+
+impl AgentExit {
+    pub fn should_notify(&self) -> bool {
+        self.ran_for >= NOTIFY_MIN_RUN
+    }
+
+    pub fn notification_body(&self, tab_title: &str) -> String {
+        format!(
+            "{} exited in {tab_title} after {}s",
+            self.name,
+            self.ran_for.as_secs()
+        )
+    }
+}
+
+/// Per-tab agent state. Holds the last scan's observation and derives the
+/// visible state from it plus how long the tab has been silent, so an agent
+/// that goes quiet flips to Idle without waiting for the next scan.
+#[derive(Debug, Default)]
+pub struct AgentStatus {
+    observed: Option<AgentProcess>,
+    seen_at: Option<Instant>,
+    exited: bool,
+}
+
+impl AgentStatus {
+    /// Folds in one scan result. Returns an exit when the agent this status
+    /// was tracking is gone; a scan that merely repeats `None` returns nothing.
+    pub fn record(&mut self, observed: Option<AgentProcess>, now: Instant) -> Option<AgentExit> {
+        match observed {
+            Some(agent) => {
+                if self.observed.map(|known| known.pid) != Some(agent.pid) {
+                    self.seen_at = Some(now);
+                }
+                self.observed = Some(agent);
+                self.exited = false;
+                None
+            }
+            None => {
+                let previous = self.observed.take()?;
+                self.exited = true;
+                let started = self.seen_at.take().unwrap_or(now);
+                Some(AgentExit {
+                    name: previous.name,
+                    ran_for: now.saturating_duration_since(started),
+                })
+            }
+        }
+    }
+
+    pub fn state(&self, output_age: Duration) -> AgentState {
+        match self.observed {
+            Some(_) if output_age < IDLE_AFTER => AgentState::Running,
+            Some(_) => AgentState::Idle,
+            None if self.exited => AgentState::Exited,
+            None => AgentState::None,
+        }
+    }
+
+    pub fn agent_name(&self) -> Option<&'static str> {
+        self.observed.map(|agent| agent.name)
+    }
+}
+
+/// One tab the scanner should watch.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct WatchTarget {
+    pub id: u64,
+    pub shell_pid: Option<u32>,
+}
+
+/// One tab's scan result.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct AgentObservation {
+    pub id: u64,
+    pub agent: Option<AgentProcess>,
+}
+
+/// Runs the process scan on a worker thread and hands results back through a
+/// channel, so no `ps` spawn, `wait`, or parse ever touches the render thread.
+pub struct AgentMonitor {
+    watch_tx: Option<Sender<Vec<WatchTarget>>>,
+    results_rx: Receiver<Vec<AgentObservation>>,
+    last_targets: Vec<WatchTarget>,
+    worker: Option<JoinHandle<()>>,
+}
+
+impl AgentMonitor {
+    pub fn new() -> Self {
+        let (watch_tx, watch_rx) = mpsc::channel();
+        let (results_tx, results_rx) = mpsc::channel();
+        let worker = thread::Builder::new()
+            .name("lumi-term-agent-scan".to_owned())
+            .spawn(move || watch_loop(watch_rx, results_tx))
+            .ok();
+        Self {
+            watch_tx: Some(watch_tx),
+            results_rx,
+            last_targets: Vec::new(),
+    #[cfg(target_os = "macos")]
+    {
+        let script = format!(
+            "display notification \"{}\" with title \"Lumi-Term\"",
+            escape_applescript(body)
+        );
+        let _ = thread::Builder::new()
+            .name("lumi-term-notifier".to_owned())
+            .spawn(move || {
+                let _ = Command::new("osascript")
+                    .args(["-e", &script])
+                    .stdin(Stdio::null())
+                    .stdout(Stdio::null())
+                    .stderr(Stdio::null())
+                    .status();
+            });
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = body;
+    }
+}
+
+#[cfg(target_os = "macos")]
+fn escape_applescript(text: &str) -> String {
+    text.replace('\\', "\\\\").replace('"', "\\\"")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const PS_FIXTURE: &str = "  PID  PPID COMM
+    1     0 /sbin/launchd
+   40     1 /System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow
+  100     1 /bin/zsh
+  200   100 zsh
+  300   200 node
+  400   300 /Users/ryan/.local/bin/claude
+";
+
+    const AGENT: AgentProcess = AgentProcess {
+        pid: 400,
+        name: "claude",
+    };
+
+    #[test]
+    fn parses_the_ps_table_and_skips_the_header() {
+        let table = parse_ps_table(PS_FIXTURE);
+        assert_eq!(table.len(), 6);
+        assert_eq!(
+            table[0],
+            ProcessEntry {
+                pid: 1,
+                ppid: 0,
+                comm: "/sbin/launchd".to_owned(),
+            }
+        );
+        assert_eq!(
+            table[1].comm,
+            "/System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow",
+            "a comm with no spaces survives intact"
+        );
+        assert_eq!(table[5].pid, 400);
+        assert_eq!(table[5].ppid, 300);
+    }
+
+    #[test]
+    fn matches_agents_by_executable_basename_only() {
+        assert_eq!(agent_name("claude"), Some("claude"));
+        assert_eq!(agent_name("/opt/homebrew/bin/codex"), Some("codex"));
+        assert_eq!(agent_name("opencode"), Some("opencode"));
+        assert_eq!(agent_name("gemini"), Some("gemini"));
+        assert_eq!(agent_name("droid"), Some("droid"));
+        assert_eq!(agent_name("aider"), Some("aider"));
+
+        assert_eq!(agent_name("node"), None, "the interpreter is not the agent");
+        assert_eq!(
+            agent_name("claude-helper"),
+            None,
+            "basename must match whole"
+        );
+        assert_eq!(agent_name("/tmp/my-aider"), None);
+        assert_eq!(agent_name("Claude"), None, "names are case-sensitive");
+    }
+
+    #[test]
+    fn walks_a_multi_level_tree_from_the_shell_down() {
+        let table = parse_ps_table(PS_FIXTURE);
+        assert_eq!(find_agent_descendant(&table, 100), Some(AGENT));
+        assert_eq!(
+            find_agent_descendant(&table, 300),
+            Some(AGENT),
+            "an intermediate process is a valid root"
+        );
+        assert_eq!(
+            find_agent_descendant(&table, 200),
+            Some(AGENT),
+            "three levels below the shell"
+        );
+        assert_eq!(
+            find_agent_descendant(&table, 40),
+            None,
+            "loginwindow has no agent under it"
+        );
+
+        let sibling = parse_ps_table("100 1 zsh\n200 100 zsh\n700 999 codex\n");
+        assert_eq!(
+            find_agent_descendant(&sibling, 100),
+            None,
+            "an agent in another process tree is not this tab's"
+        );
+
+        let cycle = parse_ps_table("50 50 zsh\n60 60 bash\n");
+        assert_eq!(
+            find_agent_descendant(&cycle, 50),
+            None,
+            "a pid that parents itself must end the walk, not hang it"
+        );
+    }
+
+    #[test]
+    fn agent_moves_from_running_to_idle_to_exited() {
+        let started = Instant::now();
+        let mut status = AgentStatus::default();
+        assert_eq!(status.state(Duration::ZERO), AgentState::None);
+
+        assert_eq!(
+            status.record(Some(AGENT), started),
+            None,
+            "appearing is not an exit"
+        );
+        assert_eq!(status.agent_name(), Some("claude"));
+        assert_eq!(status.state(Duration::from_secs(1)), AgentState::Running);
+        assert_eq!(
+            status.state(IDLE_AFTER),
+            AgentState::Idle,
+            "a quiet agent is idle, not running"
+        );
+        assert_eq!(status.state(Duration::from_secs(60)), AgentState::Idle);
+
+        let exit = status
+            .record(None, started + Duration::from_secs(30))
+            .expect("the tracked agent is gone");
+        assert_eq!(exit.name, "claude");
+        assert_eq!(exit.ran_for, Duration::from_secs(30));
+        assert!(exit.should_notify());
+        assert_eq!(status.agent_name(), None);
+        assert_eq!(
+            status.state(Duration::ZERO),
+            AgentState::Exited,
+            "exited latches until another agent appears"
+        );
+
+        assert_eq!(
+            status.record(None, started + Duration::from_secs(40)),
+            None,
+            "a second empty scan must not report the same exit twice"
+        );
+        assert_eq!(status.state(Duration::ZERO), AgentState::Exited);
+
+        let codex = AgentProcess {
+            pid: 900,
+            name: "codex",
+        };
+        status.record(Some(codex), started + Duration::from_secs(50));
+        assert_eq!(status.state(Duration::ZERO), AgentState::Running);
+        assert_eq!(status.agent_name(), Some("codex"));
+    }
+
+    #[test]
+    fn a_new_agent_pid_restarts_the_run_clock() {
+        let started = Instant::now();
+        let mut status = AgentStatus::default();
+        status.record(Some(AGENT), started);
+        status.record(
+            Some(AgentProcess {
+                pid: 500,
+                name: "aider",
+            }),
+            started + Duration::from_secs(5),
+        );
+
+        let exit = status
+            .record(None, started + Duration::from_secs(8))
+            .expect("aider is gone");
+        assert_eq!(exit.name, "aider");
+        assert_eq!(
+            exit.ran_for,
+            Duration::from_secs(3),
+            "the clock starts at the current agent, not the first one ever seen"
+        );
+    }
+
+    #[test]
+    fn notifications_skip_short_agent_runs() {
+        let quick = AgentExit {
+            name: "aider",
+            ran_for: NOTIFY_MIN_RUN - Duration::from_secs(1),
+        };
+        assert!(!quick.should_notify(), "a few seconds is not worth a toast");
+
+        let long = AgentExit {
+            name: "aider",
+            ran_for: NOTIFY_MIN_RUN,
+        };
+        assert!(long.should_notify(), "the threshold is inclusive");
+        assert_eq!(
+            long.notification_body("Shell 2"),
+            "aider exited in Shell 2 after 10s"
+        );
+
+        let barely_seen = AgentExit {
+            name: "claude",
+            ran_for: Duration::ZERO,
+        };
+        assert!(!barely_seen.should_notify());
+    }
+}
+
+exec
+/bin/zsh -lc 'git status --short && cargo test agent_status' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zsO4XI/worktree
+ exited 101 in 406ms:
+error: failed to open: /Users/ryanbahadori/.cache/taskrun/cargo-target/debug/.cargo-build-lock
+
+Caused by:
+  Operation not permitted (os error 1)
+
+codex
+The existing test checks `IDLE_AFTER` itself, so it would pass even if the constant were changed incorrectly. I’m adding a boundary test with the contract encoded directly: 9.999 seconds is still Running, and exactly 10 seconds is Idle. The initial test run was blocked by a preconfigured target directory outside the writable workspace, so I’ll use a temporary target directory for verification.
+apply patch
+patch: completed
+/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zsO4XI/worktree/src/agent_status.rs
+diff --git a/src/agent_status.rs b/src/agent_status.rs
+index 0447772cc0b7d0412f6367677d3deb0e264cf110..d071cc1720e2090cca769ada17a115f8ef49ab4d
+--- a/src/agent_status.rs
++++ b/src/agent_status.rs
+@@ -468,6 +468,23 @@
+     }
+ 
+     #[test]
++    fn agent_becomes_idle_after_ten_seconds_of_silence() {
++        let mut status = AgentStatus::default();
++        status.record(Some(AGENT), Instant::now());
++
++        assert_eq!(
++            status.state(Duration::from_millis(9_999)),
++            AgentState::Running,
++            "the agent is running before ten seconds of silence"
++        );
++        assert_eq!(
++            status.state(Duration::from_secs(10)),
++            AgentState::Idle,
++            "the agent becomes idle at ten seconds of silence"
++        );
++    }
++
++    #[test]
+     fn a_new_agent_pid_restarts_the_run_clock() {
+         let started = Instant::now();
+         let mut status = AgentStatus::default();
+
+exec
+/bin/zsh -lc 'test_target_dir=$(mktemp -d /private/tmp/lumi-term-target.XXXXXX) && CARGO_TARGET_DIR="$test_target_dir" cargo test && cargo fmt --check && CARGO_TARGET_DIR="$test_target_dir" cargo clippy --all-targets --all-features -- -D warnings' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zsO4XI/worktree
+codex
+The regression test is in place with a strict pre-threshold and exact-threshold check. The full test/check command is still compiling in the temporary target directory; I’m waiting for its result now.
+codex
+All 79 unit tests pass, including the new boundary test. The chained formatting and clippy checks are still running after the test phase; I’m waiting for those final checks before handing this back.
+ succeeded in 145176ms:
+   Compiling proc-macro2 v1.0.106
+   Compiling unicode-ident v1.0.24
+   Compiling quote v1.0.45
+   Compiling bitflags v2.13.1
+   Compiling libc v0.2.186
+   Compiling cfg-if v1.0.4
+   Compiling objc2-encode v4.1.0
+   Compiling stable_deref_trait v1.2.1
+   Compiling smallvec v1.16.3
+   Compiling foldhash v0.2.0
+   Compiling autocfg v1.5.1
+   Compiling libm v0.2.16
+   Compiling objc2 v0.6.5
+   Compiling hashbrown v0.17.1
+   Compiling cfg_aliases v0.2.1
+   Compiling once_cell v1.21.4
+   Compiling num-traits v0.2.19
+   Compiling arrayvec v0.7.6
+   Compiling thiserror v2.0.18
+   Compiling zerocopy v0.8.50
+   Compiling log v0.4.35
+   Compiling crc32fast v1.5.0
+   Compiling simd-adler32 v0.3.9
+   Compiling adler2 v2.0.1
+   Compiling parking_lot_core v0.9.12
+   Compiling fdeflate v0.3.7
+   Compiling miniz_oxide v0.8.9
+   Compiling syn v2.0.117
+   Compiling syn v3.0.4
+   Compiling scopeguard v1.2.0
+   Compiling objc-sys v0.3.5
+   Compiling lock_api v0.4.14
+   Compiling objc2-core-foundation v0.3.2
+   Compiling block2 v0.6.2
+   Compiling flate2 v1.1.9
+   Compiling polycool v0.4.0
+   Compiling equivalent v1.0.2
+   Compiling raw-window-handle v0.6.2
+   Compiling linebender_resource_handle v0.1.1
+   Compiling parking_lot v0.12.5
+   Compiling png v0.18.1
+   Compiling kurbo v0.13.1
+   Compiling indexmap v2.14.0
+   Compiling euclid v0.22.14
+   Compiling rustc-hash v1.1.0
+   Compiling unicode-width v0.2.2
+   Compiling objc2-foundation v0.3.2
+   Compiling objc2-core-graphics v0.3.2
+   Compiling litemap v0.8.2
+   Compiling writeable v0.6.3
+   Compiling static_assertions v1.1.0
+   Compiling profiling v1.0.18
+   Compiling guillotiere v0.7.0
+   Compiling objc2 v0.5.2
+   Compiling naga v30.0.0
+   Compiling icu_normalizer_data v2.2.0
+   Compiling fearless_simd v1.3.0
+   Compiling icu_properties_data v2.2.0
+   Compiling bit-vec v0.9.1
+   Compiling utf8_iter v1.0.4
+   Compiling version_check v0.9.5
+   Compiling bit-set v0.10.0
+   Compiling block2 v0.5.1
+   Compiling codespan-reporting v0.13.1
+   Compiling unicode-general-category v1.1.0
+   Compiling ahash v0.8.12
+   Compiling uuid v1.23.2
+   Compiling core-foundation-sys v0.8.7
+   Compiling synstructure v0.13.2
+   Compiling dispatch v0.2.0
+   Compiling core-foundation v0.9.4
+   Compiling objc2-foundation v0.2.2
+   Compiling accesskit v0.25.2
+   Compiling fearless_simd_macros v0.1.0
+   Compiling wgpu-hal v30.0.0
+   Compiling litrs v1.0.0
+   Compiling bitflags v1.3.2
+   Compiling foreign-types-shared v0.3.1
+   Compiling core-graphics-types v0.1.3
+   Compiling winit v0.30.13
+   Compiling document-features v0.2.12
+   Compiling unicode-properties v0.1.5
+   Compiling unicode-segmentation v1.13.3
+   Compiling epaint_default_fonts v0.38.0
+   Compiling nohash-hasher v0.2.0
+   Compiling self_cell v1.3.0
+   Compiling bytemuck_derive v1.10.2
+   Compiling zerofrom-derive v0.1.7
+   Compiling yoke-derive v0.8.2
+   Compiling zerocopy-derive v0.8.50
+   Compiling thiserror-impl v2.0.18
+   Compiling zerovec-derive v0.11.3
+   Compiling zerofrom v0.1.8
+   Compiling bytemuck v1.25.0
+   Compiling displaydoc v0.2.6
+   Compiling yoke v0.8.2
+   Compiling font-types v0.12.7
+   Compiling color v0.3.3
+   Compiling naga-types v30.0.0
+   Compiling read-fonts v0.46.0
+   Compiling objc2-metal v0.3.2
+   Compiling zerovec v0.11.6
+   Compiling zerotrie v0.2.4
+   Compiling peniko v0.6.1
+   Compiling wgpu-types v30.0.0
+   Compiling emath v0.38.0
+   Compiling tinystr v0.8.3
+   Compiling potential_utf v0.1.5
+   Compiling icu_collections v2.2.0
+   Compiling icu_locale_core v2.2.0
+   Compiling vello_common v0.4.0
+   Compiling foreign-types-macros v0.2.3
+   Compiling icu_provider v2.2.0
+   Compiling icu_properties v2.2.0
+   Compiling icu_normalizer v2.2.0
+   Compiling foreign-types v0.5.0
+   Compiling half v2.7.1
+   Compiling ecolor v0.38.0
+   Compiling objc2-quartz-core v0.3.2
+   Compiling objc2-app-kit v0.2.2
+   Compiling tracing-core v0.1.36
+   Compiling raw-window-metal v1.1.0
+   Compiling zune-core v0.5.1
+   Compiling pin-project-lite v0.2.17
+   Compiling serde_core v1.0.230
+   Compiling zune-jpeg v0.5.15
+   Compiling tracing v0.1.44
+   Compiling idna_adapter v1.2.2
+   Compiling core-graphics v0.23.2
+   Compiling wgpu-core v30.0.0
+   Compiling fax v0.2.7
+   Compiling either v1.17.0
+   Compiling quick-error v2.0.1
+   Compiling percent-encoding v2.3.2
+   Compiling pxfm v0.1.29
+   Compiling weezl v0.1.12
+   Compiling cursor-icon v1.2.0
+   Compiling smol_str v0.2.2
+   Compiling dpi v0.1.2
+   Compiling tiff v0.11.3
+   Compiling form_urlencoded v1.2.2
+   Compiling itertools v0.15.0
+   Compiling idna v1.1.0
+   Compiling moxcms v0.8.1
+   Compiling objc2-app-kit v0.3.2
+   Compiling accesskit_consumer v0.39.3
+   Compiling wgpu v30.0.0
+   Compiling byteorder-lite v0.1.0
+   Compiling cfg_aliases v0.1.1
+   Compiling thiserror v1.0.69
+   Compiling nix v0.28.0
+   Compiling accesskit_macos v0.27.3
+   Compiling url v2.5.8
+   Compiling thiserror-impl v1.0.69
+   Compiling image v0.25.10
+   Compiling wgpu-naga-bridge v30.0.0
+   Compiling objc2-core-text v0.3.2
+   Compiling memmap2 v0.9.12
+   Compiling web-time v1.1.0
+   Compiling rustix v1.1.4
+   Compiling parlance v0.1.1
+   Compiling getrandom v0.4.2
+   Compiling rustc-hash v2.1.2
+   Compiling anyhow v1.0.105
+   Compiling type-map v0.5.1
+   Compiling webbrowser v1.2.4
+   Compiling accesskit_winit v0.34.3
+   Compiling poll-promise v0.3.0
+   Compiling errno v0.3.14
+   Compiling option-ext v0.2.0
+   Compiling serde v1.0.230
+   Compiling sys-locale v0.3.2
+   Compiling memchr v2.8.1
+   Compiling unicode-script v0.5.9
+   Compiling wgpu-core-deps-apple v30.0.0
+   Compiling arboard v3.7.0
+   Compiling winnow v1.0.3
+   Compiling skrifa v0.49.0
+   Compiling harfrust v0.15.0
+   Compiling fontique v0.13.0
+   Compiling toml_parser v1.1.3+spec-1.1.0
+   Compiling vte v0.15.0
+   Compiling glifo v0.5.0
+   Compiling dirs-sys v0.5.0
+   Compiling vello_cpu v0.4.0
+   Compiling filedescriptor v0.8.3
+   Compiling serde_spanned v1.1.1
+   Compiling toml_datetime v1.1.1+spec-1.1.0
+   Compiling serde_derive v1.0.230
+   Compiling serial2 v0.2.37
+   Compiling toml_writer v1.1.2+spec-1.1.0
+   Compiling downcast-rs v1.2.1
+   Compiling shell-words v1.1.1
+   Compiling itoa v1.0.18
+   Compiling fastrand v2.4.1
+   Compiling pollster v1.0.1
+   Compiling vt100 v0.18.1
+   Compiling portable-pty v0.9.0
+   Compiling tempfile v3.27.0
+   Compiling epaint v0.38.0
+   Compiling toml v1.1.6+spec-1.1.0
+   Compiling directories v6.0.0
+   Compiling egui v0.38.0
+   Compiling egui_system_font_provider v0.38.0
+   Compiling egui-wgpu v0.38.0
+   Compiling egui-winit v0.38.0
+   Compiling eframe v0.38.0
+   Compiling lumi-term v0.2.0 (/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zsO4XI/worktree)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 52s
+     Running unittests src/main.rs (/private/tmp/lumi-term-target.mKcGYu/debug/deps/lumi_term-f483273540dc4446)
+
+running 79 tests
+test agent_status::tests::agent_moves_from_running_to_idle_to_exited ... ok
+test agent_status::tests::agent_becomes_idle_after_ten_seconds_of_silence ... ok
+test agent_status::tests::notifications_skip_short_agent_runs ... ok
+test agent_status::tests::matches_agents_by_executable_basename_only ... ok
+test agent_status::tests::a_new_agent_pid_restarts_the_run_clock ... ok
+test app::tests::alt_modified_sequence_uses_modifier_4_with_shift ... ok
+test app::tests::alt_modified_sequence_uses_modifier_3_without_shift ... ok
+test app::tests::append_span_applies_bold_brightening_and_inverse ... ok
+test app::tests::chrome_palette_default_matches_the_default_opacity_profile ... ok
+test agent_status::tests::parses_the_ps_table_and_skips_the_header ... ok
+test app::tests::chrome_palette_wires_each_alpha_slot_independently ... ok
+test app::tests::append_span_maps_cell_style_to_text_format ... ok
+test agent_status::tests::walks_a_multi_level_tree_from_the_shell_down ... ok
+test app::tests::ctrl_key_to_byte_covers_all_letters_in_order ... ok
+test app::tests::ctrl_takes_precedence_over_alt_for_letter_keys ... ok
+test app::tests::ctrl_with_unmappable_key_falls_through_to_plain_mapping ... ok
+test app::tests::maps_alt_arrows_to_csi_modifier_3_sequences ... ok
+test app::tests::maps_alt_shift_arrows_to_csi_modifier_4_sequences ... ok
+test app::tests::error_app_starts_with_no_tabs_and_minimal_grid ... ok
+test app::tests::maps_function_keys_to_ss3_and_csi_sequences ... ok
+test app::tests::maps_ctrl_letters_to_control_bytes ... ok
+test app::tests::maps_plain_editing_keys_to_terminal_sequences ... ok
+test app::tests::config_reload_treats_missing_file_as_invalid_not_fatal ... ok
+test app::tests::paste_keeps_line_structure_and_drops_other_controls ... ok
+test app::tests::config_reload_unchanged_when_mtime_matches ... ok
+test app::tests::paste_is_wrapped_only_when_the_shell_asked_for_brackets ... ok
+test app::tests::shift_tab_emits_backwards_tab_sequence ... ok
+test app::tests::snapshot_to_plain_text_empty_snapshot_is_empty_string ... ok
+test app::tests::snapshot_to_plain_text_trims_trailing_spaces_per_row ... ok
+test app::tests::unmapped_keys_produce_no_bytes ... ok
+test chrome::tests::active_tab_clamps_to_last_tab_when_out_of_range ... ok
+test chrome::tests::default_opacity_profile_sets_each_alpha ... ok
+test chrome::tests::initializes_active_tab_to_zero ... ok
+test chrome::tests::next_tab_wraps_around_to_first_tab ... ok
+test chrome::tests::previous_tab_wraps_around_to_last_tab ... ok
+test chrome::tests::reducing_tab_count_clamps_active_tab ... ok
+test chrome::tests::set_active_tab_is_noop_when_there_are_no_tabs ... ok
+test chrome::tests::toggle_maximized_flips_window_state ... ok
+test chrome::tests::zero_tab_count_resets_active_tab ... ok
+test config::tests::config_path_targets_lumi_term_toml ... ok
+test config::tests::creates_default_config_when_missing ... ok
+test config::tests::rejects_config_with_wrong_field_types ... ok
+test config::tests::rejects_config_missing_required_fields ... ok
+test config::tests::ignores_unknown_fields ... ok
+test pty::tests::colors_roundtrip_through_cell_style ... ok
+test pty::tests::cursor_inversion_disappears_in_scrollback ... ok
+test config::tests::roundtrips_through_toml ... ok
+test pty::tests::cursor_is_rendered_inverse_on_live_screen_only ... ok
+test pty::tests::empty_screen_has_one_space_span_per_cell ... ok
+test config::tests::rejects_invalid_toml ... ok
+test pty::tests::plain_text_becomes_single_span_per_row ... ok
+test pty::tests::search_finds_a_match_in_scrollback_and_leaves_it_visible ... ok
+test pty::tests::scrolling_saturates_at_both_ends ... ok
+test config::tests::write_to_disk_creates_missing_parent_directories ... ok
+test pty::tests::search_ignores_empty_and_whitespace_only_queries ... ok
+test pty::tests::search_returns_the_nearest_match_not_the_oldest ... ok
+test pty::tests::sgr_attributes_roundtrip_through_cell_style ... ok
+test pty::tests::search_without_a_match_restores_the_previous_position ... ok
+test pty::tests::sgr_intensity_is_a_single_axis_with_last_one_wins ... ok
+test pty::tests::style_changes_split_spans ... ok
+test pty::tests::wide_characters_occupy_two_columns_but_one_span ... ok
+test render::tests::degenerate_cell_metrics_are_floored_at_one_pixel ... ok
+test render::tests::estimates_grid_from_window_and_cell_metrics ... ok
+test render::tests::fallback_cell_metrics_scale_with_font_size ... ok
+test render::tests::grid_size_never_drops_below_minimum ... ok
+test render::tests::resolve_colors_bold_brightens_and_dim_darkens ... ok
+test render::tests::resolve_colors_default_style_uses_theme_palette ... ok
+test render::tests::resolve_colors_inverse_swaps_foreground_and_background ... ok
+test render::tests::resolve_vt_color_maps_each_color_variant ... ok
+test render::tests::xterm_ansi_16_colors_match_palette ... ok
+test render::tests::xterm_color_cube_edges_are_consistent ... ok
+test render::tests::xterm_gray_ramp_starts_at_8_and_steps_by_10 ... ok
+test app::tests::config_reload_reports_invalid_edit_without_crashing ... ok
+test app::tests::config_reload_reloads_valid_changes ... ok
+test pty::tests::shutdown_then_drop_is_idempotent ... ok
+test app::tests::scrolling_a_tab_redraws_the_grid_it_draws ... ok
+test pty::tests::dropping_a_session_kills_and_reaps_the_shell ... ok
+test app::tests::parsed_output_marks_the_view_stale_until_it_is_rebuilt ... ok
+test pty::tests::search_terminates_and_is_responsive_on_a_deep_scrollback ... ok
+
+test result: ok. 79 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.89s
+
+   Compiling unicode-ident v1.0.24
+    Checking bitflags v2.13.1
+    Checking cfg-if v1.0.4
+    Checking objc2-encode v4.1.0
+    Checking smallvec v1.16.3
+    Checking stable_deref_trait v1.2.1
+    Checking libc v0.2.186
+    Checking foldhash v0.2.0
+    Checking libm v0.2.16
+    Checking arrayvec v0.7.6
+   Compiling proc-macro2 v1.0.106
+    Checking hashbrown v0.17.1
+    Checking objc2 v0.6.5
+    Checking once_cell v1.21.4
+    Checking log v0.4.35
+    Checking simd-adler32 v0.3.9
+    Checking adler2 v2.0.1
+    Checking crc32fast v1.5.0
+    Checking scopeguard v1.2.0
+    Checking lock_api v0.4.14
+    Checking parking_lot_core v0.9.12
+    Checking polycool v0.4.0
+    Checking miniz_oxide v0.8.9
+    Checking fdeflate v0.3.7
+   Compiling quote v1.0.45
+    Checking linebender_resource_handle v0.1.1
+    Checking raw-window-handle v0.6.2
+    Checking equivalent v1.0.2
+    Checking parking_lot v0.12.5
+    Checking num-traits v0.2.19
+    Checking indexmap v2.14.0
+    Checking kurbo v0.13.1
+    Checking objc-sys v0.3.5
+   Compiling syn v2.0.117
+    Checking flate2 v1.1.9
+   Compiling syn v3.0.4
+    Checking static_assertions v1.1.0
+    Checking writeable v0.6.3
+    Checking objc2-core-foundation v0.3.2
+    Checking block2 v0.6.2
+    Checking png v0.18.1
+    Checking euclid v0.22.14
+    Checking rustc-hash v1.1.0
+    Checking unicode-width v0.2.2
+    Checking profiling v1.0.18
+    Checking litemap v0.8.2
+    Checking guillotiere v0.7.0
+    Checking objc2 v0.5.2
+    Checking bit-vec v0.9.1
+    Checking fearless_simd v1.3.0
+    Checking utf8_iter v1.0.4
+    Checking codespan-reporting v0.13.1
+    Checking core-foundation-sys v0.8.7
+    Checking bit-set v0.10.0
+    Checking objc2-foundation v0.3.2
+    Checking objc2-core-graphics v0.3.2
+    Checking dispatch v0.2.0
+    Checking uuid v1.23.2
+    Checking core-foundation v0.9.4
+    Checking block2 v0.5.1
+    Checking accesskit v0.25.2
+    Checking icu_normalizer_data v2.2.0
+    Checking objc2-foundation v0.2.2
+    Checking icu_properties_data v2.2.0
+    Checking foreign-types-shared v0.3.1
+    Checking bitflags v1.3.2
+    Checking unicode-general-category v1.1.0
+    Checking zune-core v0.5.1
+    Checking core-graphics-types v0.1.3
+    Checking nohash-hasher v0.2.0
+    Checking epaint_default_fonts v0.38.0
+    Checking unicode-segmentation v1.13.3
+    Checking self_cell v1.3.0
+    Checking unicode-properties v0.1.5
+    Checking pin-project-lite v0.2.17
+    Checking tracing-core v0.1.36
+    Checking zune-jpeg v0.5.15
+    Checking dpi v0.1.2
+    Checking fax v0.2.7
+    Checking tracing v0.1.44
+    Checking quick-error v2.0.1
+    Checking either v1.17.0
+    Checking weezl v0.1.12
+    Checking pxfm v0.1.29
+    Checking smol_str v0.2.2
+    Checking percent-encoding v2.3.2
+    Checking cursor-icon v1.2.0
+    Checking itertools v0.15.0
+    Checking form_urlencoded v1.2.2
+   Compiling synstructure v0.13.2
+    Checking serde_core v1.0.230
+   Compiling fearless_simd_macros v0.1.0
+    Checking accesskit_consumer v0.39.3
+    Checking objc2-metal v0.3.2
+    Checking moxcms v0.8.1
+    Checking objc2-app-kit v0.3.2
+    Checking objc2-app-kit v0.2.2
+    Checking byteorder-lite v0.1.0
+   Compiling zerofrom-derive v0.1.7
+   Compiling bytemuck_derive v1.10.2
+   Compiling yoke-derive v0.8.2
+   Compiling thiserror-impl v2.0.18
+   Compiling zerocopy-derive v0.8.50
+    Checking bytemuck v1.25.0
+    Checking zerofrom v0.1.8
+    Checking yoke v0.8.2
+   Compiling zerovec-derive v0.11.3
+   Compiling displaydoc v0.2.6
+    Checking thiserror v2.0.18
+    Checking font-types v0.12.7
+    Checking color v0.3.3
+    Checking read-fonts v0.46.0
+    Checking zerocopy v0.8.50
+    Checking zerovec v0.11.6
+    Checking zerotrie v0.2.4
+    Checking peniko v0.6.1
+    Checking naga-types v30.0.0
+    Checking objc2-quartz-core v0.3.2
+    Checking wgpu-types v30.0.0
+    Checking vello_common v0.4.0
+    Checking emath v0.38.0
+    Checking tinystr v0.8.3
+    Checking potential_utf v0.1.5
+   Compiling foreign-types-macros v0.2.3
+    Checking icu_locale_core v2.2.0
+    Checking icu_collections v2.2.0
+    Checking ecolor v0.38.0
+    Checking raw-window-metal v1.1.0
+    Checking accesskit_macos v0.27.3
+   Compiling thiserror-impl v1.0.69
+    Checking foreign-types v0.5.0
+    Checking core-graphics v0.23.2
+    Checking objc2-core-text v0.3.2
+    Checking icu_provider v2.2.0
+    Checking memmap2 v0.9.12
+    Checking winit v0.30.13
+    Checking rustc-hash v2.1.2
+    Checking parlance v0.1.1
+    Checking icu_normalizer v2.2.0
+    Checking icu_properties v2.2.0
+    Checking web-time v1.1.0
+    Checking type-map v0.5.1
+    Checking poll-promise v0.3.0
+    Checking sys-locale v0.3.2
+    Checking option-ext v0.2.0
+    Checking unicode-script v0.5.9
+    Checking memchr v2.8.1
+    Checking thiserror v1.0.69
+    Checking winnow v1.0.3
+    Checking vte v0.15.0
+    Checking dirs-sys v0.5.0
+    Checking filedescriptor v0.8.3
+    Checking nix v0.28.0
+    Checking anyhow v1.0.105
+    Checking serde_spanned v1.1.1
+    Checking toml_parser v1.1.3+spec-1.1.0
+    Checking toml_datetime v1.1.1+spec-1.1.0
+   Compiling serde_derive v1.0.230
+    Checking idna_adapter v1.2.2
+    Checking idna v1.1.0
+    Checking serial2 v0.2.37
+    Checking errno v0.3.14
+    Checking url v2.5.8
+    Checking downcast-rs v1.2.1
+    Checking toml_writer v1.1.2+spec-1.1.0
+    Checking accesskit_winit v0.34.3
+    Checking itoa v1.0.18
+    Checking pollster v1.0.1
+    Checking shell-words v1.1.1
+    Checking vt100 v0.18.1
+    Checking toml v1.1.6+spec-1.1.0
+    Checking rustix v1.1.4
+    Checking portable-pty v0.9.0
+    Checking webbrowser v1.2.4
+    Checking directories v6.0.0
+    Checking getrandom v0.4.2
+    Checking fastrand v2.4.1
+    Checking half v2.7.1
+    Checking ahash v0.8.12
+    Checking naga v30.0.0
+    Checking tiff v0.11.3
+    Checking tempfile v3.27.0
+    Checking image v0.25.10
+    Checking serde v1.0.230
+    Checking arboard v3.7.0
+    Checking skrifa v0.49.0
+    Checking harfrust v0.15.0
+    Checking fontique v0.13.0
+    Checking wgpu-naga-bridge v30.0.0
+    Checking wgpu-hal v30.0.0
+    Checking glifo v0.5.0
+    Checking wgpu-core-deps-apple v30.0.0
+    Checking wgpu-core v30.0.0
+    Checking vello_cpu v0.4.0
+    Checking epaint v0.38.0
+    Checking egui v0.38.0
+    Checking egui_system_font_provider v0.38.0
+    Checking wgpu v30.0.0
+    Checking egui-winit v0.38.0
+    Checking egui-wgpu v0.38.0
+    Checking eframe v0.38.0
+    Checking lumi-term v0.2.0 (/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zsO4XI/worktree)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 28.62s
+
+exec
+/bin/zsh -lc 'git diff --check && git diff -- src/agent_status.rs && git status --short' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zsO4XI/worktree
+ succeeded in 0ms:
+diff --git a/src/agent_status.rs b/src/agent_status.rs
+index 0447772..d071cc1 100644
+--- a/src/agent_status.rs
++++ b/src/agent_status.rs
+@@ -467,6 +467,23 @@ mod tests {
+         assert_eq!(status.agent_name(), Some("codex"));
+     }
+ 
++    #[test]
++    fn agent_becomes_idle_after_ten_seconds_of_silence() {
++        let mut status = AgentStatus::default();
++        status.record(Some(AGENT), Instant::now());
++
++        assert_eq!(
++            status.state(Duration::from_millis(9_999)),
++            AgentState::Running,
++            "the agent is running before ten seconds of silence"
++        );
++        assert_eq!(
++            status.state(Duration::from_secs(10)),
++            AgentState::Idle,
++            "the agent becomes idle at ten seconds of silence"
++        );
++    }
++
+     #[test]
+     fn a_new_agent_pid_restarts_the_run_clock() {
+         let started = Instant::now();
+ M src/agent_status.rs
+
+codex
+Added `agent_becomes_idle_after_ten_seconds_of_silence` in [src/agent_status.rs](/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zsO4XI/worktree/src/agent_status.rs:470).
+
+It verifies:
+
+- 9.999 seconds → `Running`
+- 10 seconds → `Idle`
+
+Checks passed:
+
+- 79 tests
+- `cargo fmt --check`
+- `cargo clippy --all-targets --all-features -- -D warnings`
+tokens used
+35,818

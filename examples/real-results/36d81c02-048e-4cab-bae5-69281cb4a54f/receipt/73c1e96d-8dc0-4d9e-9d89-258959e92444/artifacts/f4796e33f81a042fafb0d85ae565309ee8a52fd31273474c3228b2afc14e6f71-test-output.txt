@@ -1,0 +1,2 @@
+JOBS= sh tests/run_suites.sh
+all suites passed (25 suites, 37802ms of suite time, 8 at a time)

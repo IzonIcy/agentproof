@@ -1,0 +1,3 @@
+Centralized active-tab updates in `activate_tab` and routed tab creation, closing, and switching through it. Tab cycling still wraps around as before.
+
+`cargo test` passed: 78 passed, 0 failed. `git diff --check` passed.

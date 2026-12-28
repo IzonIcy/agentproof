@@ -1,0 +1,285 @@
+[0m
+> build · gemini-3.1-flash-lite
+[0m→ [0mRead src/app.rs 
+> build · gemini-3.1-flash-lite
+[0m← [0mEdit src/app.rs
+Index: src/app.rs
+===================================================================
+--- src/app.rs
++++ src/app.rs
+@@ -167,8 +167,9 @@
+ 
+ pub struct LumiTermApp {
+     config: AppConfig,
+     tabs: Vec<TerminalTab>,
++    closed_tabs: Vec<TerminalTab>,
+     chrome: ChromeState,
+     status_message: Option<String>,
+     session_title: String,
+     rows: u16,
+
+> build · gemini-3.1-flash-lite
+[0m← [0mEdit src/app.rs
+Index: src/app.rs
+===================================================================
+--- src/app.rs
++++ src/app.rs
+@@ -187,8 +187,9 @@
+     fn blank(config: AppConfig, status_message: Option<String>) -> Self {
+         Self {
+             config,
+             tabs: Vec::new(),
++            closed_tabs: Vec::new(),
+             chrome: ChromeState::new(),
+             status_message,
+             session_title: "Lumi-Term".to_owned(),
+             rows: MIN_TERM_ROWS,
+
+> build · gemini-3.1-flash-lite
+[0m← [0mEdit src/app.rs
+Index: src/app.rs
+===================================================================
+--- src/app.rs
++++ src/app.rs
+@@ -263,14 +263,23 @@
+         if self.tabs.len() <= 1 {
+             return;
+         }
+         let active = self.chrome.active_tab(self.tabs.len());
+-        let mut tab = self.tabs.remove(active);
+-        tab.session.shutdown();
++        let tab = self.tabs.remove(active);
++        self.closed_tabs.push(tab);
+         let next = active.min(self.tabs.len() - 1);
+         self.chrome.set_active_tab(next, self.tabs.len());
+     }
+ 
++    fn reopen_last_tab(&mut self) {
++        if let Some(mut tab) = self.closed_tabs.pop() {
++            tab.session_closed = false;
++            self.tabs.push(tab);
++            self.chrome
++                .set_active_tab(self.tabs.len() - 1, self.tabs.len());
++        }
++    }
++
+     fn restart_active_tab(&mut self) {
+         let active = self.chrome.active_tab(self.tabs.len());
+         let Some((id, title)) = self.tabs.get(active).map(|tab| (tab.id, tab.title.clone())) else {
+             return;
+
+> build · gemini-3.1-flash-lite
+[0m← [0mEdit src/app.rs
+Index: src/app.rs
+===================================================================
+--- src/app.rs
++++ src/app.rs
+@@ -357,8 +357,12 @@
+                     if key == egui::Key::W && modifiers.command && modifiers.shift {
+                         self.close_active_tab();
+                         continue;
+                     }
++                    if key == egui::Key::T && modifiers.command && modifiers.shift {
++                        self.reopen_last_tab();
++                        continue;
++                    }
+                     if key == egui::Key::T && modifiers.command {
+                         self.create_tab("Shell");
+                         continue;
+                     }
+
+> build · gemini-3.1-flash-lite
+[0m← [0mEdit src/app.rs
+Index: src/app.rs
+===================================================================
+--- src/app.rs
++++ src/app.rs
+@@ -1430,9 +1430,27 @@
+         );
+     }
+ 
+     #[test]
+-    fn unmapped_keys_produce_no_bytes() {
++    fn reopen_last_closed_tab() {
++        let config = AppConfig::default();
++        let mut app = LumiTermApp::new(config).expect("create app");
++        
++        // Ensure we have at least 2 tabs so we can close one
++        app.create_tab("Shell 2");
++        assert_eq!(app.tabs.len(), 2);
++        
++        // Close one
++        app.chrome.set_active_tab(1, 2);
++        app.close_active_tab();
++        assert_eq!(app.tabs.len(), 1);
++        assert_eq!(app.closed_tabs.len(), 1);
++        
++        // Reopen
++        app.reopen_last_tab();
++        assert_eq!(app.tabs.len(), 2);
++        assert_eq!(app.closed_tabs.len(), 0);
++    }
+         assert_eq!(
+             map_key_to_bytes(egui::Key::Space, egui::Modifiers::NONE),
+             None
+         );
+
+> build · gemini-3.1-flash-lite
+[93m[1m! [0mretrying (attempt 2): Rate limit exceeded for model gemini-3.1-flash-lite (limit: 250000 input tokens per minute on Free Tier). Please retry in 49s or upgrade your tier at https://aistudio.google.com/rate-limit.
+[0m$ [0mcargo test reopen_last_closed_tab
+Compiling lumi-term v0.2.0 (/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-0igSrB/worktree)
+error: unexpected closing delimiter: `}`
+    --> src/app.rs:1803:1
+     |
+1145 | mod tests {
+     |           - this delimiter might not be properly closed...
+...
+1164 |             ConfigReload::Unchanged => {}
+     |                                        -- block is empty, you might have not meant to close it
+...
+1462 |     }
+     |     - ...as it matches this but it has different indentation
+...
+1803 | }
+     | ^ unexpected closing delimiter
+
+error: could not compile `lumi-term` (bin "lumi-term" test) due to 1 previous error
+> build · gemini-3.1-flash-lite
+[0m→ [0mRead src/app.rs [90m[limit=50, offset=1432][0m
+> build · gemini-3.1-flash-lite
+[0m← [0mEdit src/app.rs
+Index: src/app.rs
+===================================================================
+--- src/app.rs
++++ src/app.rs
+@@ -1433,24 +1433,27 @@
+     #[test]
+     fn reopen_last_closed_tab() {
+         let config = AppConfig::default();
+         let mut app = LumiTermApp::new(config).expect("create app");
+-        
++
+         // Ensure we have at least 2 tabs so we can close one
+         app.create_tab("Shell 2");
+         assert_eq!(app.tabs.len(), 2);
+-        
++
+         // Close one
+         app.chrome.set_active_tab(1, 2);
+         app.close_active_tab();
+         assert_eq!(app.tabs.len(), 1);
+         assert_eq!(app.closed_tabs.len(), 1);
+-        
++
+         // Reopen
+         app.reopen_last_tab();
+         assert_eq!(app.tabs.len(), 2);
+         assert_eq!(app.closed_tabs.len(), 0);
+     }
++
++    #[test]
++    fn unmapped_keys_produce_no_bytes() {
+         assert_eq!(
+             map_key_to_bytes(egui::Key::Space, egui::Modifiers::NONE),
+             None
+         );
+
+> build · gemini-3.1-flash-lite
+[0m$ [0mcargo test reopen_last_closed_tab
+Compiling lumi-term v0.2.0 (/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-0igSrB/worktree)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.94s
+     Running unittests src/main.rs (/Users/ryanbahadori/.cache/taskrun/cargo-target/debug/deps/lumi_term-f483273540dc4446)
+
+running 1 test
+test app::tests::reopen_last_closed_tab ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 78 filtered out; finished in 0.14s
+> build · gemini-3.1-flash-lite
+[0m$ [0mcargo test
+Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
+     Running unittests src/main.rs (/Users/ryanbahadori/.cache/taskrun/cargo-target/debug/deps/lumi_term-f483273540dc4446)
+
+running 79 tests
+test agent_status::tests::a_new_agent_pid_restarts_the_run_clock ... ok
+test agent_status::tests::matches_agents_by_executable_basename_only ... ok
+test agent_status::tests::agent_moves_from_running_to_idle_to_exited ... ok
+test agent_status::tests::notifications_skip_short_agent_runs ... ok
+test app::tests::alt_modified_sequence_uses_modifier_3_without_shift ... ok
+test app::tests::alt_modified_sequence_uses_modifier_4_with_shift ... ok
+test agent_status::tests::parses_the_ps_table_and_skips_the_header ... ok
+test app::tests::append_span_applies_bold_brightening_and_inverse ... ok
+test app::tests::append_span_maps_cell_style_to_text_format ... ok
+test app::tests::chrome_palette_default_matches_the_default_opacity_profile ... ok
+test app::tests::chrome_palette_wires_each_alpha_slot_independently ... ok
+test agent_status::tests::walks_a_multi_level_tree_from_the_shell_down ... ok
+test app::tests::ctrl_key_to_byte_covers_all_letters_in_order ... ok
+test app::tests::ctrl_takes_precedence_over_alt_for_letter_keys ... ok
+test app::tests::ctrl_with_unmappable_key_falls_through_to_plain_mapping ... ok
+test app::tests::maps_alt_arrows_to_csi_modifier_3_sequences ... ok
+test app::tests::maps_ctrl_letters_to_control_bytes ... ok
+test app::tests::maps_alt_shift_arrows_to_csi_modifier_4_sequences ... ok
+test app::tests::error_app_starts_with_no_tabs_and_minimal_grid ... ok
+test app::tests::maps_function_keys_to_ss3_and_csi_sequences ... ok
+test app::tests::maps_plain_editing_keys_to_terminal_sequences ... ok
+test app::tests::paste_is_wrapped_only_when_the_shell_asked_for_brackets ... ok
+test app::tests::paste_keeps_line_structure_and_drops_other_controls ... ok
+test app::tests::shift_tab_emits_backwards_tab_sequence ... ok
+test app::tests::snapshot_to_plain_text_empty_snapshot_is_empty_string ... ok
+test app::tests::snapshot_to_plain_text_trims_trailing_spaces_per_row ... ok
+test app::tests::unmapped_keys_produce_no_bytes ... ok
+test chrome::tests::active_tab_clamps_to_last_tab_when_out_of_range ... ok
+test chrome::tests::default_opacity_profile_sets_each_alpha ... ok
+test chrome::tests::initializes_active_tab_to_zero ... ok
+test chrome::tests::next_tab_wraps_around_to_first_tab ... ok
+test chrome::tests::previous_tab_wraps_around_to_last_tab ... ok
+test app::tests::config_reload_unchanged_when_mtime_matches ... ok
+test app::tests::config_reload_treats_missing_file_as_invalid_not_fatal ... ok
+test chrome::tests::reducing_tab_count_clamps_active_tab ... ok
+test chrome::tests::set_active_tab_is_noop_when_there_are_no_tabs ... ok
+test chrome::tests::toggle_maximized_flips_window_state ... ok
+test config::tests::config_path_targets_lumi_term_toml ... ok
+test chrome::tests::zero_tab_count_resets_active_tab ... ok
+test config::tests::creates_default_config_when_missing ... ok
+test config::tests::rejects_config_missing_required_fields ... ok
+test config::tests::ignores_unknown_fields ... ok
+test config::tests::rejects_config_with_wrong_field_types ... ok
+test config::tests::roundtrips_through_toml ... ok
+test pty::tests::colors_roundtrip_through_cell_style ... ok
+test pty::tests::cursor_inversion_disappears_in_scrollback ... ok
+test pty::tests::cursor_is_rendered_inverse_on_live_screen_only ... ok
+test config::tests::rejects_invalid_toml ... ok
+test pty::tests::empty_screen_has_one_space_span_per_cell ... ok
+test config::tests::write_to_disk_creates_missing_parent_directories ... ok
+test pty::tests::plain_text_becomes_single_span_per_row ... ok
+test pty::tests::scrolling_saturates_at_both_ends ... ok
+test pty::tests::search_finds_a_match_in_scrollback_and_leaves_it_visible ... ok
+test pty::tests::search_ignores_empty_and_whitespace_only_queries ... ok
+test pty::tests::search_returns_the_nearest_match_not_the_oldest ... ok
+test pty::tests::search_without_a_match_restores_the_previous_position ... ok
+test pty::tests::sgr_attributes_roundtrip_through_cell_style ... ok
+test pty::tests::sgr_intensity_is_a_single_axis_with_last_one_wins ... ok
+test app::tests::config_reload_reports_invalid_edit_without_crashing ... ok
+test pty::tests::style_changes_split_spans ... ok
+test pty::tests::wide_characters_occupy_two_columns_but_one_span ... ok
+test render::tests::degenerate_cell_metrics_are_floored_at_one_pixel ... ok
+test render::tests::estimates_grid_from_window_and_cell_metrics ... ok
+test render::tests::fallback_cell_metrics_scale_with_font_size ... ok
+test render::tests::grid_size_never_drops_below_minimum ... ok
+test render::tests::resolve_colors_bold_brightens_and_dim_darkens ... ok
+test render::tests::resolve_colors_default_style_uses_theme_palette ... ok
+test render::tests::resolve_colors_inverse_swaps_foreground_and_background ... ok
+test render::tests::resolve_vt_color_maps_each_color_variant ... ok
+test render::tests::xterm_ansi_16_colors_match_palette ... ok
+test render::tests::xterm_color_cube_edges_are_consistent ... ok
+test render::tests::xterm_gray_ramp_starts_at_8_and_steps_by_10 ... ok
+test app::tests::config_reload_reloads_valid_changes ... ok
+test pty::tests::shutdown_then_drop_is_idempotent ... ok
+test pty::tests::dropping_a_session_kills_and_reaps_the_shell ... ok
+test app::tests::scrolling_a_tab_redraws_the_grid_it_draws ... ok
+test app::tests::parsed_output_marks_the_view_stale_until_it_is_rebuilt ... ok
+test app::tests::reopen_last_closed_tab ... ok
+test pty::tests::search_terminates_and_is_responsive_on_a_deep_scrollback ... ok
+
+test result: ok. 79 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+> build · gemini-3.1-flash-lite
+[93m[1m! [0mretrying (attempt 2): Rate limit exceeded for model gemini-3.1-flash-lite (limit: 250000 input tokens per minute on Free Tier). Please retry in 51s or upgrade your tier at https://aistudio.google.com/rate-limit.

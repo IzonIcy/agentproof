@@ -1,0 +1,91 @@
+diff --git a/src/app.rs b/src/app.rs
+index 4d8244b..1eeaec4 100644
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -180,6 +180,7 @@ pub struct LumiTermApp {
+     agent_monitor: AgentMonitor,
+     agent_sidebar_open: bool,
+     next_tab_id: u64,
++    closed_tabs: Vec<TerminalTab>,
+ }
+ 
+ impl LumiTermApp {
+@@ -199,6 +200,7 @@ impl LumiTermApp {
+             agent_monitor: AgentMonitor::new(),
+             agent_sidebar_open: true,
+             next_tab_id: 1,
++            closed_tabs: Vec::new(),
+         }
+     }
+ 
+@@ -264,10 +266,33 @@ impl LumiTermApp {
+         let active = self.chrome.active_tab(self.tabs.len());
+         let mut tab = self.tabs.remove(active);
+         tab.session.shutdown();
++        self.closed_tabs.push(tab);
+         let next = active.min(self.tabs.len() - 1);
+         self.chrome.set_active_tab(next, self.tabs.len());
+     }
+ 
++    fn reopen_closed_tab(&mut self) {
++        if let Some(tab) = self.closed_tabs.pop() {
++            // Need a fresh session because the old one was shut down.
++            match TerminalTab::spawn(
++                tab.id,
++                tab.title.clone(),
++                self.rows,
++                self.cols,
++                &self.config.terminal,
++            ) {
++                Ok(new_tab) => {
++                    self.tabs.push(new_tab);
++                    self.chrome
++                        .set_active_tab(self.tabs.len() - 1, self.tabs.len());
++                }
++                Err(error) => {
++                    self.status_message = Some(format!("reopen tab failed: {error}"));
++                }
++            }
++        }
++    }
++
+     fn restart_active_tab(&mut self) {
+         let active = self.chrome.active_tab(self.tabs.len());
+         let Some((id, title)) = self.tabs.get(active).map(|tab| (tab.id, tab.title.clone())) else {
+@@ -347,6 +372,10 @@ impl LumiTermApp {
+                         self.close_active_tab();
+                         continue;
+                     }
++                    if key == egui::Key::T && modifiers.command && modifiers.shift {
++                        self.reopen_closed_tab();
++                        continue;
++                    }
+                     if key == egui::Key::T && modifiers.command {
+                         self.create_tab("Shell");
+                         continue;
+@@ -1132,6 +1161,25 @@ mod tests {
+     use crate::pty::{CellStyle, StyledSpan};
+     use vt100::Color;
+ 
++    #[test]
++    fn reopen_closed_tab_restores_last_closed() {
++        let config = AppConfig::default();
++        let mut app = LumiTermApp::new(config).expect("create app");
++
++        // Start with 1 tab ("Shell 1")
++        app.create_tab("Shell 2");
++        app.create_tab("Shell 3");
++        assert_eq!(app.tabs.len(), 3);
++
++        app.close_active_tab(); // closes Shell 3
++        assert_eq!(app.tabs.len(), 2);
++        assert_eq!(app.closed_tabs.len(), 1);
++
++        app.reopen_closed_tab();
++        assert_eq!(app.tabs.len(), 3);
++        assert_eq!(app.tabs.last().unwrap().title, "Shell 3");
++    }
++
+     #[test]
+     fn config_reload_unchanged_when_mtime_matches() {
+         let dir = tempfile::tempdir().expect("temp dir");

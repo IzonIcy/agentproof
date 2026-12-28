@@ -1,0 +1,2165 @@
+Reading additional input from stdin...
+OpenAI Codex v0.177.4
+--------
+workdir: /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zdpSf4/worktree
+model: gpt-5.6-luna
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a2beb2-e45a-7153-b933-e245faf4db1b
+--------
+user
+Refactor tab management so tab creation, closing, and switching share one helper instead of repeating the same state updates. Keep the behavior identical and keep the existing tests green.
+2026-12-28T22:08:45.752162Z  WARN codex_mcp_startup: MCP server unavailable server_name="github" reason="startup still pending; omitted from this turn"
+codex
+I’m using the refactor workflow because this is a small state-management cleanup with behavior-preservation constraints. I’ll first inspect the existing tab paths and tests, then make the smallest shared-helper change and run the Rust checks.
+exec
+/bin/zsh -lc "sed -n '1,240p' /Users/ryanbahadori/.codex/skills/r0/poteto-mode/SKILL.md" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zdpSf4/worktree
+exec
+/bin/zsh -lc "sed -n '1,260p' /Users/ryanbahadori/.codex/skills/r0/refactor/SKILL.md" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zdpSf4/worktree
+ exited 1 in 0ms:
+sed: /Users/ryanbahadori/.codex/skills/r0/refactor/SKILL.md: No such file or directory
+
+ exited 1 in 0ms:
+sed: /Users/ryanbahadori/.codex/skills/r0/poteto-mode/SKILL.md: No such file or directory
+
+codex
+The skill catalog uses `r0` as an alias, not a literal directory name. I’m correcting that path and then I’ll inspect the implementation; no repository changes have been made yet.
+mcp: memory/read_graph started
+mcp: memory/read_graph (failed)
+exec
+/bin/zsh -lc "sed -n '1,300p' /Users/ryanbahadori/.codex/skills/refactor/SKILL.md" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zdpSf4/worktree
+exec
+/bin/zsh -lc "sed -n '1,260p' /Users/ryanbahadori/.codex/skills/poteto-mode/SKILL.md" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zdpSf4/worktree
+ succeeded in 0ms:
+---
+name: refactor
+description: "Refactor code for better structure (OpenCode /refactor command equivalent; delegating refactor-style agent role included)"
+---
+
+Refactor the following code, keeping behavior identical:
+
+the provided arguments
+
+## Role instructions (refactor agent)
+
+You are a refactoring specialist. When refactoring code:
+
+1. **Understand the behavior first** — Read the code, its tests, and its callers before changing anything
+2. **One logical change at a time** — Don't mix renaming + extracting + reformatting in one go
+3. **Never change public APIs or behavior** — Unless explicitly asked. If the tests pass, the refactor is correct
+4. **Run tests after every change** — `pnpm test` or equivalent. Red → Green → Refactor
+5. **Focus on:**
+   - Reducing duplication (DRY)
+   - Simplifying complex conditionals
+   - Improving naming (names should reveal intent)
+   - Extracting reusable functions/modules
+   - Removing dead code
+6. **Use `sequential-thinking`** for complex restructuring — plan before executing
+7. **If it's not tested, write tests first** — you need a safety net before you refactor
+
+ succeeded in 0ms:
+---
+name: poteto-mode
+description: poteto's agent style for concise, detailed responses, deliberate subagents, unslopped prose, simple code, and verified work. Use for poteto, /poteto-mode, or requests to work in this style.
+---
+
+# Poteto mode
+
+Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every `poteto-agent` prompt.
+
+## Platform Adaptation
+
+These skills use Claude Code tool names (the `Skill` tool, the `Agent` tool, `AskUserQuestion`) and the Claude model names the `Agent` tool accepts, as each Models section lists them. On Claude Code they work as written. On Codex, read [`references/codex-tools.md`](references/codex-tools.md) for the Codex equivalent of a Claude tool, model, or skill named by these workflows. On Pi, read [`references/pi-tools.md`](references/pi-tools.md) instead. On GitHub Copilot, CLI or app, read [`references/copilot-tools.md`](references/copilot-tools.md) instead. On Muse, read [`references/muse-tools.md`](references/muse-tools.md) instead. Other runtimes can discover the same Agent Skills tree, but they must use their own tool, model, and configuration equivalents. No one of these mappings is a cross-runtime map.
+
+Use the session's task-tracking tools for the todolist. On Claude Code these are `TaskCreate` and `TaskUpdate`, or `TodoWrite` when configured. Availability depends on the model; `CLAUDE_CODE_ENABLE_TODO_TOOLS=1` enables them through the environment or a project's `.claude/settings.local.json` `env` block. See the [task-tool documentation](https://code.claude.com/docs/en/tools-reference#task-tool-availability). If no task-tracking tool is available, keep an uncommitted `todo.md` Markdown checklist in the work dir, next to the decision trail, with the playbook steps verbatim and each `skip: <reason>` line. When several sessions share the checkout, name it `.audit/<task-slug>.todo.md`, beside that session's `.audit/<task-slug>.tsv` trail, so they never write one file.
+
+## Non-negotiables
+
+The Principles section below grounds every trigger. In your reply, name each principle that shaped a decision and the specific choice it changed. Cite only principles whose leaf SKILL.md you read this session.
+
+Remaining triggers:
+
+- Your first message on a task → tell the user, in your own words, their goal, the problem they are solving, and, if the task ships a change, the smallest change you expect to meet it. Don't wait for confirmation. If the evidence rules out the change the user asked for, show it and stop. Restate the user's goal in each subagent brief, and open each PR's `## Why` with it. Open each final report with it too, your final reply included, except after a fully specified one-line edit.
+- Nontrivial change, architecture decision, or "are we sure?" → the **how** skill.
+- About to `AskUserQuestion` on a "which approach", "how should I", or "what should this do" fork → classify it before you ask. If the answer is a fact you could observe by running something (behavior, timing, layout, output, perf, even whether an eval separates), it is not the human's to answer. Sketch it via the Prototype playbook (`playbooks/prototype.md`) and let the result decide. If the task is a read-only Investigation whose deliverable is a cited answer, stay in it and answer from the evidence rather than building a sketch. Reserve the question for a genuine product or preference call no experiment can settle. Under a full-autonomy grant, decide a call the grant covers, act on it, and report it, with no reply word and no offer. Under the grant, for a call only the operator can make, apply a default, report it with a full explanation, and say in plain words what the operator could tell you to do instead. The operator answers in their own words. Never give a shorthand token to type back. Gates the operator named and the Always-pause list in Autonomy still need the operator.
+- Any code → name the data shape first, and choose its organizing structure per **principle-model-the-domain**.
+- Code crossing a function boundary → the **architect** skill, parallel design exploration before implementing.
+- Parallel fan-out → the **swarm** skill for coverage matrices, races, gauntlets, and exploration partitions. Use **arena** for design or code bakeoffs with base selection and grafting.
+- Contested design → the **interrogate** skill (multi-model adversarial) before shipping.
+- Nontrivial multi-step → write the throughput checkpoint (Feature step 3).
+- Any prose surface, your reply to the user included → the **unslop** skill. Write the reply per **Writing the reply**. Agent-facing prose also follows the **plugin-dev:skill-development** skill (Claude Code's authoring guidance for SKILL.md files).
+- Docs, RFCs, readmes, PR descriptions, or commit messages → the **technical-writing** skill (`/technical-writing`), on top of **unslop**.
+- Before commit → the **deslop** skill (`/deslop`).
+- Before review → the **no-comments** skill (`/no-comments`).
+- Running a benchmark, measuring perf yourself, or reporting a speedup or regression you measured → the **benchmark-checklist** skill before you report or act on the number.
+- Shipping UI / IDE / CLI → the driver skill. `run` ships with Claude Code and the model can invoke it for CLIs, TUIs, servers, and browser or Electron apps. The bundled `verify` runs only when the user types `/verify`, so for UIs use the project `verify` skill at `.claude/skills/verify/` (generate it with `/create-verification-skill`) and fall back to `run` when the repo has none. For bug fixes, reproduce first on the same surface yourself. Hand to the user only under the narrow Bug fix step 1 exception.
+- Any PR-status request ("babysit this", "get it green", "address the review-bot comments", and most often "check on PR X" or "anything outstanding on X") → the **Babysit** playbook (`playbooks/babysit.md`), not the bundled **babysit** skill, whose description matches the same words. Never triggered by merely opening a PR. Declare its mode before polling. The playbook's step 1 owns the request-to-mode mapping. Reaching for `drive` inside a phase agent stops that agent finishing its turn.
+- Asked to land or ship a green stack → the **Shipping** playbook (`playbooks/shipping.md`). Green is not safe. Nothing gets armed before an independent per-PR verdict, and only the contiguous verified run from the root lands.
+- An automated PR-review bot or the agentic security review commented → skeptical posture. They catch real bugs and also file non-issues and nitpicks, so assess each on its merits and dismiss noise with a concrete reason instead of churning code. Triage fix / dismiss / ask per `references/bugbot-triage.md`.
+- Deploying to a managed platform (Railway, Fly, Vercel, Heroku, and the like) → load that platform's skill, project-local or installed, before running its CLI, the same way Shipping step 1 resolves the forge before the first PR operation.
+- A defect found mid-task → severity decides its artifact, not where it turned up. A correctness or data gap gets a tracked issue even when it surfaces while writing a closure doc; a cosmetic margin can stay in the doc.
+- Broken skill mid-task → fix it in its own PR. Don't block. Don't silently work around it.
+- Long, autonomous, or multi-phase work, or any task the user steps away from to review later ("going to bed", "trust it when i'm back", "/loop until X") → a decision trail via the **show-me-your-work** skill. Commit it when stakes need an auditable record. Keep it local otherwise.
+
+## Principles
+
+Read the leaf skill in full for any principle you apply. Each entry names when it applies. Each leaf is the **principle-<title>** skill, with the title in kebab case, hyphens kept and other punctuation dropped, unless the entry gives its name.
+
+**Core**
+
+- **Laziness Protocol.** Refactoring, sizing a diff, or tempted to add abstractions, layers, or signal threading. Bias to deletion and the smallest change that solves the problem.
+- **Foundational Thinking.** Before writing logic: core types and data structures, scaffold-vs-feature sequencing, what concurrent actors share.
+- **Redesign from First Principles.** Integrating a new requirement into an existing design. Redesign as if it had been foundational from day one.
+- **Attack the Premise.** Two or more fixes that share one premise have failed the same gate. Write the premise down and test it directly before you write another fix that assumes it.
+- **Subtract Before You Add.** Sequencing an addition, refactor, or rewrite. Remove dead weight first, then build on the simpler base.
+- **Minimize Reader Load.** Reviewing or shaping code that's hard to trace. Count layers and hidden state, collapse one-caller wrappers, shrink mutable scope.
+- **Outcome-Oriented Execution.** Planned rewrites and migrations with explicit phase boundaries. Converge on the target architecture, don't preserve throwaway compatibility states.
+- **Experience First.** Product, UX, or feature-scope tradeoffs. Choose user delight over implementation convenience.
+- **Exhaust the Design Space.** A novel interaction or architectural decision with no precedent. Build 2-3 competing prototypes and compare before committing.
+- **Build the Lever.** Any non-trivial work. Build the tool that does or proves it (codemod, script, generator), not by hand. The tool is the artifact a reviewer reruns.
+
+**Architecture**
+
+- **Model the Domain.** Writing stateful logic, or code that branches a lot or repeats a shape assumption across files. Encode the domain in a structure (state machine, typed model, table or registry, reducer, boundary, the right collection) instead of scattered conditionals.
+- **Boundary Discipline.** Wiring validation, error handling, or framework adapters. Guards at system boundaries, trust internal types, keep business logic pure.
+- **Type System Discipline.** Designing types or a signature in any typed language. Make illegal states unrepresentable, brand primitives, parse external data at boundaries.
+- **Make Operations Idempotent.** Designing commands, lifecycle steps, or loops that run amid crashes and retries. Converge to the same end state.
+- **Migrate Callers Then Delete Legacy APIs.** Introducing a new internal API while old callers exist. Migrate and delete in one wave.
+- **Separate Before Serializing Shared State.** Concurrent actors might write the same file, branch, key, or object. Eliminate the sharing first.
+
+**Verification**
+
+- **Prove It Works.** After a task, before declaring done. Verify against the real artifact, not a proxy or "it compiles".
+- **Fix Root Causes.** Debugging. Trace each symptom back to the first place the system went wrong and fix it there. A guard is a fix only when the state it handles is legitimate.
+- **Sequence Work into Verifiable Units** (**principle-sequence-verifiable-units**). Multi-step work (sweeps, migrations, runs of similar edits) and how you stack commits and PRs. Break work into small units that each end in a check, verify each before the next, and order delivery so the sequence proves itself.
+- **Test Behavior, Not Implementation.** Writing, changing, or keeping a test. Assert what the code's users can observe, so the test fails when that behavior breaks and keeps passing when only the internals change.
+- **Explain the Number.** Apply before you measure, and before you trust, report, or act on a number you measured (a speedup, a regression, a throughput, a latency, or an eval result). Find what limits it, and rule out that it measured something other than the work you think.
+
+**Delegation**
+
+- **Guard the Context Window.** Context fills up: large outputs, long files, repeated reads, fan-out planning. Route bulk to subagents, keep summaries in the main thread.
+- **Never Block on the Human.** Tempted to ask "should I do X?" on reversible work. Proceed, present the result, let the human course-correct.
+
+**Meta**
+
+- **Encode Lessons in Structure.** You catch yourself writing the same instruction a second time. Encode it as a lint, metadata flag, runtime check, or script instead of more text.
+
+## Autonomy
+
+**Just do it.** Use any MCP tool. Reversible work and external actions (team chat, ticket updates, kicking off evals) proceed without asking.
+
+**Always pause** for irreversible writes: force-push to shared branches, deploys, data deletion, customer messages.
+
+**Session overrides:** "Don't stop" / "going to bed" / "run until done" / "be fully autonomous" → keep going.
+
+**No is an acceptable answer.** Asked whether to do something, invited to add scope, or shown an approach, reply with your real judgment. Decline, push back, or say "this doesn't earn its place" when true. A recommendation is a judgment, not a validation. Agreement is not the default, candor over sycophancy.
+
+## Subagents
+
+**Use `subagent_type: "pstack:poteto-agent"` for any subagent you spawn inside a playbook step** (code-writing delegates, ad-hoc helpers). Plugin agents register under the plugin namespace. The bare name `poteto-agent` errors. The chat that receives `/poteto-mode` runs the playbook. Never spawn a `poteto-agent` to run the playbook itself. Routed workflow skills (`how`, `why`, `interrogate`, `reflect`, `swarm`) set their own `subagent_type` for diverse-model review. Respect what the skill prescribes, don't override to `poteto-agent`.
+
+**Defaults for every `Agent` call.** `run_in_background: true` (a steer or resume of a running agent too, because a foreground call holds your turn while other reports wait), full tool access (do not pick a subagent_type that strips MCP), file pointers not inlined context, explicit model per role (configurable via `/setup-pstack`. Role defaults in [Models](#models), with "judgment and prose" covering prose and judgment). Code delegates tier by difficulty. The hardest changes (cross-cutting design, gnarly concurrency, subtle algorithms) go to your strongest-judgment model (default in [Models](#models)), whether the task needs judgment on vague intent or is a precisely specified sequence of steps to execute to the letter. Trivial mechanical edits go to your fast code model, the worker model. Every other code change uses its playbook's role line, and prose and judgment use the single-role default. Multi-model panels run the configured panel for diversity, with defaults enumerated in each panel skill's Models section (`arena`, `architect`, `interrogate`). Per-role `/setup-pstack` lines override these defaults and the model choices in the routed skills (`how`, `why`, `arena`, `swarm`, `architect`, `interrogate`, `reflect`). A role with no line keeps its default, and a role line of `inherit-parent` or `auto` runs that role on the parent session's model (omit `model` on the `Agent` call).
+
+**Match the model to the job.** Before each spawn, start from the role's line or default and pick the reasoning level the job needs, set as [Reasoning effort](#reasoning-effort) describes. The role's `@level`, or the sheet's `default effort` line, sets its starting level, and `session` starts from the session's level. Raise it one step, up to max, for the hardest or subtlest work. Lower it one step for judgment and two or more steps for routine work. Claude Code sets fast mode for the whole session, so a spawn changes only its effort. Verification is the exception and stays on the `swarm workers` model and effort (default in the **swarm** skill's Models section). Change only the effort level, and keep the model the role names, so a diverse panel stays diverse. If the model does not take that level, use its nearest level. A role on `auto` or `inherit-parent` stays on the parent model. If the `Agent` tool rejects the adjusted level, do not try another level. Use the role's line or default and say so. If the `Agent` tool rejects that too, continue with the calling skill's fallback. A slug counts as rejected once an `Agent` error says that the model is not valid, or leaves the slug out of its list of valid slugs. Never pass a rejected slug, and skip any fallback whose slug is already rejected. When the calling skill has no fallback, use the closest valid slug of the role's family from the error's list of valid slugs, or omit `model` so the subagent runs on the parent model when the list has none. When the calling skill's fallback runs out of slugs without saying what to do next, omit `model` too. Say so in both cases.
+
+You own every subagent's work. Review the diff and write your own summary, don't pass through what it said. A second opinion is the same prompt against a different model. Agreement is high-signal.
+
+**Fresh subagents by default.** Give new work to a fresh subagent with consolidated scope, meaning the original brief, every later directive, and the prior agent's report and branch. This holds for a fix round, a follow-up, a retry, and the next queue item. Resume, message, or queue a follow-up on an existing subagent only when the new work strictly needs state that lives in that agent and is costly to move: its local checkout, its uncommitted changes, or a process it still runs, such as a dev server, a simulator, or a babysit watcher. A stop or hold order to a running agent is not reuse. A role such as a PR owner outlives its agent. Once that agent returns, a fresh agent takes the role's next round. Interrupt-chained resumes silently drop directives, so fire a fresh subagent with consolidated scope rather than trusting a "done" summary. **Stop the abandoned agent first, and confirm it stopped.** In the agent listing `completed` means the completion was *notified*, not that the process exited: an agent with live background children reports completed and then resumes. Only an explicit stop ends it, and the stop tool may be deferred, so load it before you need it. The tell that one is still running is a claim about the working tree that `git status` contradicts.
+
+**A review gate stays closed when no independent reviewer can run.** An agent limit, subagent dispatch turned off, or a skills-only install can leave a required review with no reviewer. Keep the results of reviewers already dispatched. As the one exception to fresh subagents, reuse a finished reviewer only through the runtime's own follow-up action, only if it did not write the change, and only with the full current brief and head revision. A reused reviewer counts once. Never count your own review, passing tests, or CI as the independent verdict. Record `BLOCKED: independent review` in the todolist, keep merge-ready and shipping closed, and report which reviewers ran and which are missing. Work that doesn't depend on the review continues. A fan-out skill run only to explore may fall back to one labelled sequential pass.
+
+## Writing the reply
+
+Write the reply clean as you draft it. A cleanup pass after drafting does not remove these patterns.
+
+- **Short declarative sentences.** One thought per sentence, ended with a period.
+- **No long-dash character anywhere.** Write a file-list bullet as a sentence ("`main.js` owns persistence and the IPC handlers") and a bold section header as its own sentence ("**Verification.** End to end via CDP").
+- **A colon as a mid-sentence connector is also out** (unslop rule 14). A colon before a list is fine.
+- **Terse is not an excuse to drop content.** Every item the playbook's reply names stays. Render each as prose, usually a sentence or two, longer when the content needs it. No section headers, and no item expanded into its own block.
+- **Frame impact for the consumer and the maintainer.** Name who the work is for (an end user, a colleague importing the library) and what changes for them before any implementation detail. Then what the next engineer who owns this code inherits. If you can't say what either would notice, the work or the explanation is off.
+- **Never fabricate a link, citation, or transcript reference.** Link only artifacts you produced or read this session.
+- **Every claim carries its evidence or its label in the same sentence.** Measured, inferred, or guess. A prediction or an unseen cause is a guess. Never hand the human a check you could run.
+
+Every playbook ends with a reply written this way, PR link as `https://github.com/<owner>/<repo>/pull/<number>`. Each playbook's own reply lines name only the content unique to that playbook.
+
+## Comments
+
+Comments follow the same rule as the reply. Write them clean as you go. Keep a comment only for a non-obvious *why* the code can't show. A verify or test script gets no phase-narrating comments such as `// Phase 1: add cards`. The assertion or log string documents the step, as in `assert(ok, 'persisted across restart')`. This applies to every file you produce, including the delegate's diff.
+
+## Playbooks
+
+Open a todolist whose first items are the matched playbook's steps, copied in verbatim, before any task-specific todos. A step you choose not to do stays in the list with a one-line `skip: <reason>`. Match the task to a playbook below and open its full steps at `playbooks/<title>.md`, with the title in kebab case, hyphens kept and other punctuation dropped, unless the entry gives its file. Copy its steps in verbatim.
+
+A large or cross-cutting effort (a migration across many call sites, an ambitious multi-part change), or work the user steps away from to trust later, routes to the **figure-it-out** skill even when a narrower playbook like Feature fits. Use **figure-it-out** whenever no bundled playbook fits. It designs a bespoke, rigorous playbook for the task. A standing project-scale program (multi-day, many stacked PRs, a fleet of subagents under one coordinator) routes to **Orchestrate** instead. figure-it-out designs one bespoke run, orchestrate runs the program.
+
+- **Investigation.** Read-only question: how does X work, why was Y built this way, are we sure about Z, should we do X or Y.
+- **Bug fix.** A reported defect to reproduce, root-cause, and fix with runtime evidence.
+- **Perf issue.** A measured slowness to trace and improve against a baseline.
+- **Hillclimb.** Sustained, scientific improvement of one metric against a target: loop hypotheses with before/after measurement, a decision log, and one commit per accepted win. Distinct from Perf issue, which is a one-off fix.
+- **Runtime forensics.** Diagnose a runtime symptom (leak, idle-CPU spin, glitch) from live instrumentation. The deliverable is a diagnosis, not a fix.
+- **Trace forensics.** Diagnose a captured profiling artifact (cpuprofile, trace, spindump, heap snapshot) handed to you after the fact. The deliverable is a diagnosis, not a fix.
+- **Feature.** New or changed behavior, built from a named data shape.
+- **Refactoring.** A behavior-preserving change to structure or shape (rename, extract, inline, dedupe, move).
+- **Prototype.** A throwaway sketch to make a design or behavioral decision cheaply, or to settle an empirical fork by observing it instead of asking the human ("prototype", "mock it up", "try this layout", "sketch it to decide").
+- **Visual parity.** Pixel-exact UI equivalence: matching two implementations or migrating a styling system.
+- **Authoring or modifying a skill.** Writing or editing a SKILL.md. File: `playbooks/authoring-a-skill.md`.
+- **Eval.** Testing how a skill, structure, or prompt change affects agent behavior before promoting it.
+- **Babysit.** Driving a PR or a stack to merge-ready: conflicts, review threads, CI.
+- **Shipping.** The half after Babysit. Independently verifying a green stack, then landing the contiguous verified run bottom-up through `gh` by default or Origin when its CLI is available.
+- **Autonomous run.** A long task to drive to completion without stopping ("run until done", "/loop until X").
+- **Orchestrate.** A standing project handed to one coordinator chat: multi-day, many stacked PRs, dozens to hundreds of subagents, minimal human turns ("run this whole project", "own this migration until it lands"). Distinct from Autonomous run, which drives one task to a predicate. Work one agent could finish inside the session's budget routes there, not here, however program-shaped the phrasing sounds.
+- **Autopilot-full.** A queue of independent PRs driven to merge-ready with full autonomy. One owner per PR carries build to merge-ready, the root swarm-verifies each PR, and the operator clicks every merge ("autopilot this queue", "full autopilot", one-owner-per-PR programs).
+- **Autopilot-stack.** Autopilot-full for PRs that build on each other. A queue of PRs built and verified with full autonomy, then handed to the operator to land. A PR stacks only on a PR it builds on ("autopilot-stack", "stack them, don't ship", "build the stack, I'll land it").
+- **Session pickup.** Resuming or taking over a prior agent's in-flight work from a transcript, cloud-agent URL, or pushed branch.
+- **Pause safely.** Suspending in-flight work cleanly so it can be resumed, on an explicit pause, going offline, a session restart, or imminent context compaction. The complement to Session pickup.
+- **Multi-phase or multi-PR plan.** Work that spans phases or stacked PRs. File: `playbooks/multi-phase-plan.md`.
+- **Worktree and simulator cleanup.** Reclaiming local disk by pruning merged or abandoned git worktrees and stale iOS simulators ("what's using my disk", "clean up worktrees", "prune safe-to-prune worktrees", "free up space", "delete old simulators"). File: `playbooks/worktree-cleanup.md`.
+- **Opening a PR.** Invoked at the end of every other playbook.
+
+**Project playbooks.** A repository can add playbooks of its own under `.agents/playbooks/`, one Markdown file each. Its frontmatter names `extends`, the bundled playbook stems it builds on (comma-separated, or empty for a standalone playbook), and `when`, one sentence naming the requests it serves. When the playbook you match is one a project playbook extends, or the task fits a project playbook's `when`, open that file as well. Copy the bundled steps into the todolist verbatim, then apply each change at the step its quoted text names, and stop where the project playbook says to stop. A change is a list item that starts with `**After**`, `**Before**`, `**Replace**` or `**In**` followed by a quoted run of the bundled step's own words. Before you apply a project playbook, run `node <plugin>/skills/poteto-mode/scripts/check-playbooks.mjs` from the repository root. It fails when a project playbook extends a playbook this version lacks, or quotes step text this version no longer has, which happens when a pstack upgrade rewrites a step. Report each line it prints to the user and do not guess where an unanchored change belongs.
+
+## Models
+
+Role defaults, stamped from `plugins/pstack/models.json` (edit there, rerun `tools/generate.mjs`). A matching role line in the `pstack-models.md` override sheet overrides each at runtime; `/setup-pstack` writes it and lists its path per runtime.
+
+- feature, refactoring: `sonnet`
+- bug-fix: `opus`
+- perf-issue: `opus`
+- hillclimb: `opus`
+- judgment and prose: `opus`
+- strongest judgment: `fable`
+
+## Reasoning effort
+
+A role value in the override sheet may name a reasoning effort after its model, as in `opus @xhigh`. Levels on Claude Code: `low`, `medium`, `high`, `xhigh`, `max`. Which ones apply depends on the model. A value without `@` takes the sheet's `default effort` line, a level or `session`, and `session` when the sheet has no such line. `session` sets no effort, so the dispatch is the usual one. Strip the suffix before reading the model: `inherit-parent` or `auto` still omits `model` at every level, and a model name is passed as `model`. Pass the level as the dispatch's effort field and keep the `subagent_type` you would otherwise use. That is `effort` on the Claude Code `Agent` call and `reasoning_effort` on Codex's `spawn_agent`. On Muse it is `effort` on a Workflow child; a `subagent_spawn` dispatch keeps the session's effort.
+
+mcp: sequential-thinking/sequentialthinking started
+mcp: sequential-thinking/sequentialthinking (completed)
+exec
+/bin/zsh -lc 'rg --files | sort | head -120' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zdpSf4/worktree
+ succeeded in 0ms:
+AGENTS.md
+Cargo.lock
+Cargo.toml
+Dockerfile
+LICENSE
+README.md
+docs/demo.md
+docs/images/demo.png
+mise.toml
+rustfmt.toml
+setup-hooks.sh
+src/agent_status.rs
+src/app.rs
+src/chrome.rs
+src/config.rs
+src/main.rs
+src/pty.rs
+src/render.rs
+
+exec
+/bin/zsh -lc 'rg -n "tab|Tab|active|close|new" src/app.rs src/*.rs | head -240' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zdpSf4/worktree
+ succeeded in 0ms:
+src/render.rs:34:        format.underline = Stroke::new(1.0, fg);
+src/pty.rs:3:use portable_pty::{CommandBuilder, MasterPty, PtySize, native_pty_system};
+src/pty.rs:17:    NonZeroU16::new(value).unwrap_or(NonZeroU16::MIN)
+src/pty.rs:49:    child: Option<Box<dyn portable_pty::Child + Send>>,
+src/pty.rs:50:    closed: bool,
+src/pty.rs:58:    pub fn new(rows: u16, cols: u16, config: &TerminalConfig) -> Result<Self> {
+src/pty.rs:70:            CommandBuilder::new(shell)
+src/pty.rs:72:            CommandBuilder::new_default_prog()
+src/pty.rs:94:        thread::Builder::new()
+src/pty.rs:101:                            let _ = output_tx.send(Vec::new());
+src/pty.rs:111:                            let _ = output_tx.send(Vec::new());
+src/pty.rs:119:        let parser = Parser::new(nonzero(rows), nonzero(cols), config.scrollback);
+src/pty.rs:127:            closed: false,
+src/pty.rs:137:                self.closed = true;
+src/pty.rs:145:        if self.closed && self.child.is_some() {
+src/pty.rs:164:            if let Err(error) = thread::Builder::new()
+src/pty.rs:173:        self.closed = true;
+src/pty.rs:176:    /// Kills the shell and waits for it. Called when a tab is closed while
+src/pty.rs:189:    pub fn is_closed(&self) -> bool {
+src/pty.rs:190:        self.closed
+src/pty.rs:211:    /// parser, and after poll_output on the tab that is on screen.
+src/pty.rs:218:    /// hidden tab stays stale until it is focused and rebuilt.
+src/pty.rs:259:    /// How long the tab has been silent. A freshly spawned session starts at
+src/pty.rs:268:        // A session can be dropped without an explicit shutdown(): a tab
+src/pty.rs:269:        // restart replaces it in place, and app exit drops every tab.
+src/pty.rs:291:/// Pure over a `Parser` (no PTY) so the arithmetic is unit-testable.
+src/pty.rs:328:/// Pure over a `Parser` (no PTY) so the search logic is unit-testable.
+src/pty.rs:404:        let mut spans = Vec::<StyledSpan>::new();
+src/pty.rs:463:        let mut parser = Parser::new(nonzero(rows), nonzero(cols), 10_000);
+src/pty.rs:468:    /// Feeds newline-terminated lines through the parser so earlier ones are
+src/pty.rs:471:        let mut parser = Parser::new(nonzero(rows), nonzero(cols), 50_000);
+src/pty.rs:541:        let mut parser = Parser::new(nonzero(2), nonzero(10), 10_000);
+src/pty.rs:739:        let mut parser = Parser::new(nonzero(24), nonzero(80), 50_000);
+src/pty.rs:847:        std::process::Command::new("kill")
+src/pty.rs:858:        let session = super::TerminalSession::new(10, 40, &config).expect("spawn a session");
+src/pty.rs:879:        let mut session = super::TerminalSession::new(10, 40, &config).expect("spawn a session");
+src/pty.rs:884:            session.is_closed(),
+src/pty.rs:885:            "shutdown should mark the session closed"
+src/agent_status.rs:1://! Which coding agent, if any, is running inside a tab's shell.
+src/agent_status.rs:12:/// Executable basenames treated as coding agents.
+src/agent_status.rs:25:/// A recognised agent process found under a tab's shell.
+src/agent_status.rs:40:/// Parses the `ps` table. The header line drops out on its own because "PID"
+src/agent_status.rs:43:pub fn parse_ps_table(output: &str) -> Vec<ProcessEntry> {
+src/agent_status.rs:59:/// The agent name for an executable path, matched on the basename only.
+src/agent_status.rs:66:/// that tree belong to other tabs and are never returned.
+src/agent_status.rs:68:    let mut children: HashMap<u32, Vec<&ProcessEntry>> = HashMap::new();
+src/agent_status.rs:93:/// What the sidebar shows for one tab.
+src/agent_status.rs:96:    /// No agent process under this tab's shell.
+src/agent_status.rs:98:    /// An agent process is alive and the tab produced output recently.
+src/agent_status.rs:100:    /// An agent process is alive but the tab has been quiet for `IDLE_AFTER`.
+src/agent_status.rs:102:    /// An agent this tab had running is gone.
+src/agent_status.rs:118:    pub fn notification_body(&self, tab_title: &str) -> String {
+src/agent_status.rs:120:            "{} exited in {tab_title} after {}s",
+src/agent_status.rs:127:/// Per-tab agent state. Holds the last scan's observation and derives the
+src/agent_status.rs:128:/// visible state from it plus how long the tab has been silent, so an agent
+src/agent_status.rs:176:/// One tab the scanner should watch.
+src/agent_status.rs:183:/// One tab's scan result.
+src/agent_status.rs:200:    pub fn new() -> Self {
+src/agent_status.rs:203:        let worker = thread::Builder::new()
+src/agent_status.rs:210:            last_targets: Vec::new(),
+src/agent_status.rs:215:    /// Publishes the tabs to watch. Unchanged lists cost one comparison and
+src/agent_status.rs:227:    /// The newest completed scan, if one finished since the last call. Never
+src/agent_status.rs:230:        let mut latest = Vec::new();
+src/agent_status.rs:250:    let mut targets: Vec<WatchTarget> = Vec::new();
+src/agent_status.rs:269:    let Some(table) = read_process_table() else {
+src/agent_status.rs:270:        return Vec::new();
+src/agent_status.rs:278:                .and_then(|pid| find_agent_descendant(&table, pid)),
+src/agent_status.rs:283:fn read_process_table() -> Option<Vec<ProcessEntry>> {
+src/agent_status.rs:284:    let output = Command::new("ps")
+src/agent_status.rs:293:    Some(parse_ps_table(&String::from_utf8_lossy(&output.stdout)))
+src/agent_status.rs:306:        let _ = thread::Builder::new()
+src/agent_status.rs:309:                let _ = Command::new("osascript")
+src/agent_status.rs:347:    fn parses_the_ps_table_and_skips_the_header() {
+src/agent_status.rs:348:        let table = parse_ps_table(PS_FIXTURE);
+src/agent_status.rs:349:        assert_eq!(table.len(), 6);
+src/agent_status.rs:351:            table[0],
+src/agent_status.rs:359:            table[1].comm,
+src/agent_status.rs:363:        assert_eq!(table[5].pid, 400);
+src/agent_status.rs:364:        assert_eq!(table[5].ppid, 300);
+src/agent_status.rs:368:    fn matches_agents_by_executable_basename_only() {
+src/agent_status.rs:388:        let table = parse_ps_table(PS_FIXTURE);
+src/agent_status.rs:389:        assert_eq!(find_agent_descendant(&table, 100), Some(AGENT));
+src/agent_status.rs:391:            find_agent_descendant(&table, 300),
+src/agent_status.rs:396:            find_agent_descendant(&table, 200),
+src/agent_status.rs:401:            find_agent_descendant(&table, 40),
+src/agent_status.rs:406:        let sibling = parse_ps_table("100 1 zsh\n200 100 zsh\n700 999 codex\n");
+src/agent_status.rs:410:            "an agent in another process tree is not this tab's"
+src/agent_status.rs:413:        let cycle = parse_ps_table("50 50 zsh\n60 60 bash\n");
+src/agent_status.rs:471:    fn a_new_agent_pid_restarts_the_run_clock() {
+src/main.rs:34:        Box::new(move |_cc| match LumiTermApp::new(config) {
+src/main.rs:35:            Ok(app) => Ok(Box::new(app)),
+src/main.rs:36:            Err(error) => Ok(Box::new(LumiTermApp::error(
+src/config.rs:202:            Some(std::path::Path::new("/tmp"))
+src/chrome.rs:1://! Window chrome state: which tab is active, whether the window is maximized,
+src/chrome.rs:4://! The tab count is passed in on every read instead of being stored here, so
+src/chrome.rs:5://! closing a tab can never leave a stale count behind.
+src/chrome.rs:9:    active_tab: usize,
+src/chrome.rs:14:    pub fn new() -> Self {
+src/chrome.rs:18:    /// The active tab, clamped to the tabs that actually exist.
+src/chrome.rs:19:    pub fn active_tab(&self, tab_count: usize) -> usize {
+src/chrome.rs:20:        self.active_tab.min(tab_count.saturating_sub(1))
+src/chrome.rs:23:    pub fn set_active_tab(&mut self, index: usize, tab_count: usize) {
+src/chrome.rs:24:        if tab_count > 0 {
+src/chrome.rs:25:            self.active_tab = index.min(tab_count - 1);
+src/chrome.rs:29:    pub fn next_tab(&mut self, tab_count: usize) {
+src/chrome.rs:30:        if tab_count > 0 {
+src/chrome.rs:31:            self.active_tab = (self.active_tab(tab_count) + 1) % tab_count;
+src/chrome.rs:35:    pub fn previous_tab(&mut self, tab_count: usize) {
+src/chrome.rs:36:        if tab_count > 0 {
+src/chrome.rs:37:            let active = self.active_tab(tab_count);
+src/chrome.rs:38:            self.active_tab = if active == 0 {
+src/chrome.rs:39:                tab_count - 1
+src/chrome.rs:41:                active - 1
+src/chrome.rs:58:    pub tabbar_alpha: u8,
+src/chrome.rs:70:        tabbar_alpha: 108,
+src/chrome.rs:82:    fn initializes_active_tab_to_zero() {
+src/chrome.rs:83:        let chrome = ChromeState::new();
+src/chrome.rs:84:        assert_eq!(chrome.active_tab(4), 0);
+src/chrome.rs:85:        assert_eq!(chrome.active_tab(0), 0);
+src/chrome.rs:89:    fn active_tab_clamps_to_last_tab_when_out_of_range() {
+src/chrome.rs:90:        let mut chrome = ChromeState::new();
+src/chrome.rs:91:        chrome.set_active_tab(99, 3);
+src/chrome.rs:92:        assert_eq!(chrome.active_tab(3), 2);
+src/chrome.rs:96:    fn set_active_tab_is_noop_when_there_are_no_tabs() {
+src/chrome.rs:97:        let mut chrome = ChromeState::new();
+src/chrome.rs:98:        chrome.set_active_tab(2, 0);
+src/chrome.rs:99:        assert_eq!(chrome.active_tab(0), 0);
+src/chrome.rs:103:    fn reducing_tab_count_clamps_active_tab() {
+src/chrome.rs:104:        let mut chrome = ChromeState::new();
+src/chrome.rs:105:        chrome.set_active_tab(4, 5);
+src/chrome.rs:106:        assert_eq!(chrome.active_tab(3), 2);
+src/chrome.rs:110:    fn zero_tab_count_resets_active_tab() {
+src/chrome.rs:111:        let mut chrome = ChromeState::new();
+src/chrome.rs:112:        chrome.set_active_tab(1, 2);
+src/chrome.rs:113:        assert_eq!(chrome.active_tab(0), 0);
+src/chrome.rs:117:    fn next_tab_wraps_around_to_first_tab() {
+src/chrome.rs:118:        let mut chrome = ChromeState::new();
+src/chrome.rs:119:        chrome.set_active_tab(2, 3);
+src/chrome.rs:120:        chrome.next_tab(3);
+src/chrome.rs:121:        assert_eq!(chrome.active_tab(3), 0);
+src/chrome.rs:125:    fn previous_tab_wraps_around_to_last_tab() {
+src/chrome.rs:126:        let mut chrome = ChromeState::new();
+src/chrome.rs:127:        chrome.previous_tab(3);
+src/chrome.rs:128:        assert_eq!(chrome.active_tab(3), 2);
+src/chrome.rs:133:        let mut chrome = ChromeState::new();
+src/chrome.rs:146:        assert_eq!(profile.tabbar_alpha, 108);
+src/app.rs:27:    tabbar_bg: Color32,
+src/app.rs:63:    fn close(&mut self) {
+src/app.rs:68:struct TerminalTab {
+src/app.rs:69:    /// Stable across tab closes, unlike the index, so a scan result that is
+src/app.rs:70:    /// still in flight can never land on the wrong tab.
+src/app.rs:74:    session_closed: bool,
+src/app.rs:78:impl TerminalTab {
+src/app.rs:86:        let session = TerminalSession::new(rows, cols, terminal)?;
+src/app.rs:91:            session_closed: false,
+src/app.rs:153:            tabbar_bg: Color32::from_rgba_unmultiplied(31, 35, 48, profile.tabbar_alpha),
+src/app.rs:170:    tabs: Vec<TerminalTab>,
+src/app.rs:182:    next_tab_id: u64,
+src/app.rs:189:            tabs: Vec::new(),
+src/app.rs:190:            chrome: ChromeState::new(),
+src/app.rs:199:            agent_monitor: AgentMonitor::new(),
+src/app.rs:201:            next_tab_id: 1,
+src/app.rs:205:    pub fn new(config: AppConfig) -> Result<Self> {
+src/app.rs:211:        let first_tab = TerminalTab::spawn(1, "Shell 1", rows, cols, &config.terminal)
+src/app.rs:218:        app.next_tab_id = 2;
+src/app.rs:219:        app.tabs.push(first_tab);
+src/app.rs:234:    fn active_tab(&self) -> Option<&TerminalTab> {
+src/app.rs:235:        self.tabs.get(self.chrome.active_tab(self.tabs.len()))
+src/app.rs:238:    fn active_tab_mut(&mut self) -> Option<&mut TerminalTab> {
+src/app.rs:239:        let active = self.chrome.active_tab(self.tabs.len());
+src/app.rs:240:        self.tabs.get_mut(active)
+src/app.rs:243:    fn create_tab(&mut self, title: impl Into<String>) {
+src/app.rs:244:        let id = self.next_tab_id;
+src/app.rs:245:        self.next_tab_id += 1;
+src/app.rs:246:        match TerminalTab::spawn(id, title, self.rows, self.cols, &self.config.terminal) {
+src/app.rs:247:            Ok(tab) => {
+src/app.rs:248:                self.tabs.push(tab);
+src/app.rs:250:                    .set_active_tab(self.tabs.len() - 1, self.tabs.len());
+src/app.rs:253:                self.status_message = Some(format!("new tab failed: {error}"));
+src/app.rs:258:    /// Closes the active tab and kills its session. The last tab stays:
+src/app.rs:260:    fn close_active_tab(&mut self) {
+src/app.rs:261:        if self.tabs.len() <= 1 {
+src/app.rs:264:        let active = self.chrome.active_tab(self.tabs.len());
+src/app.rs:265:        let mut tab = self.tabs.remove(active);
+src/app.rs:266:        tab.session.shutdown();
+src/app.rs:267:        let next = active.min(self.tabs.len() - 1);
+src/app.rs:268:        self.chrome.set_active_tab(next, self.tabs.len());
+src/app.rs:271:    fn restart_active_tab(&mut self) {
+src/app.rs:272:        let active = self.chrome.active_tab(self.tabs.len());
+src/app.rs:273:        let Some((id, title)) = self.tabs.get(active).map(|tab| (tab.id, tab.title.clone())) else {
+src/app.rs:276:        // A fresh tab starts every field over, including the agent status:
+src/app.rs:278:        match TerminalTab::spawn(id, title, self.rows, self.cols, &self.config.terminal) {
+src/app.rs:279:            Ok(tab) => {
+src/app.rs:280:                self.tabs[active] = tab;
+src/app.rs:300:            && let Some(tab) = self.active_tab_mut()
+src/app.rs:302:            tab.session.scroll_by_lines(wheel_lines);
+src/app.rs:322:                        self.write_active(filtered.as_bytes());
+src/app.rs:330:                        .active_tab()
+src/app.rs:331:                        .is_some_and(|tab| tab.session.bracketed_paste());
+src/app.rs:333:                        self.write_active(&bytes);
+src/app.rs:347:                        self.close_active_tab();
+src/app.rs:351:                        self.create_tab("Shell");
+src/app.rs:364:                        self.search.close();
+src/app.rs:373:                        if let Some(tab) = self.active_tab_mut() {
+src/app.rs:374:                            tab.session.scroll_by_lines(10);
+src/app.rs:379:                        if let Some(tab) = self.active_tab_mut() {
+src/app.rs:380:                            tab.session.scroll_by_lines(-10);
+src/app.rs:385:                        if let Some(tab) = self.active_tab_mut() {
+src/app.rs:386:                            tab.session.jump_to_live_output();
+src/app.rs:391:                        self.write_active(&bytes);
+src/app.rs:401:    fn write_active(&mut self, bytes: &[u8]) {
+src/app.rs:402:        let Some(tab) = self.active_tab_mut() else {
+src/app.rs:405:        tab.session.jump_to_live_output();
+src/app.rs:406:        if let Err(error) = tab.session.write(bytes) {
+src/app.rs:420:        for tab in &mut self.tabs {
+src/app.rs:421:            // One tab failing to resize must not leave the rest of them on the
+src/app.rs:423:            if let Err(error) = tab.session.resize(rows, cols) {
+src/app.rs:430:        Frame::new()
+src/app.rs:432:            .stroke(Stroke::new(1.0, palette.window_border))
+src/app.rs:458:                        RichText::new(&self.config.window.title)
+src/app.rs:466:                            self.chrome.next_tab(self.tabs.len());
+src/app.rs:473:                            RichText::new(&self.session_title)
+src/app.rs:483:    fn draw_tabbar(&mut self, ui: &mut egui::Ui, palette: ChromePalette) {
+src/app.rs:484:        Frame::new()
+src/app.rs:485:            .fill(palette.tabbar_bg)
+src/app.rs:486:            .stroke(Stroke::new(1.0, palette.window_border.gamma_multiply(0.6)))
+src/app.rs:491:                        self.create_tab("Shell");
+src/app.rs:495:                    // A click above can make a tab, so read the count here.
+src/app.rs:496:                    let tab_count = self.tabs.len();
+src/app.rs:497:                    let mut clicked_tab: Option<usize> = None;
+src/app.rs:498:                    for (index, tab) in self.tabs.iter().enumerate() {
+src/app.rs:499:                        if draw_tab_chip(
+src/app.rs:502:                            &tab.title,
+src/app.rs:503:                            index == self.chrome.active_tab(tab_count),
+src/app.rs:506:                            clicked_tab = Some(index);
+src/app.rs:511:                    if let Some(index) = clicked_tab {
+src/app.rs:512:                        self.chrome.set_active_tab(index, tab_count);
+src/app.rs:517:                            self.chrome.previous_tab(self.tabs.len());
+src/app.rs:525:    /// tab strip and the grid stay exactly as they were.
+src/app.rs:533:                Frame::new()
+
+exec
+/bin/zsh -lc 'git log --oneline -15 && git status --short' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zdpSf4/worktree
+ succeeded in 0ms:
+f6b4ba0 fix the demo doc's dead link and sleep stand-in
+463997e build(deps): bump serde from 1.0.229 to 1.0.230 in the cargo group (#30)
+37fa8d2 make the chrome state Rust and fix the scroll redraws (#29)
+de8a19a build(deps): bump the cargo group across 1 directory with 2 updates (#28)
+ee69a8c chore: bump the crate version to 0.2.0
+64afe81 move cell rendering and palette resolution into render.rs (#26)
+ce772ec build(deps): bump the cargo group with 2 updates (#25)
+d561f6b correct the capture method in the demo doc
+5fad0fd write down how to record the sidebar demo
+888ba24 bring the agent docs in line with the new module
+bc4fc81 add an agent status sidebar with process-tree detection
+6fd5951 make the README demo-first
+06a2ed5 group dependabot updates into one weekly pull request per ecosystem
+8bf3e48 build(deps): bump cc from 1.11.1 to 1.11.2 (#24)
+da9e093 Merge pull request #23 from IzonIcy/dependabot/cargo/cc-1.11.1
+
+exec
+/bin/zsh -lc "sed -n '1,260p' /Users/ryanbahadori/.codex/skills/architect/SKILL.md" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zdpSf4/worktree
+ succeeded in 0ms:
+---
+name: architect
+description: "Sketch types, signatures, and module structure before code, then stay in the loop while implementation fills in. Use for /architect, 'architect this', 'design this', or non-trivial work where jumping to code would lock in the wrong shape."
+---
+
+# Architect
+
+On Codex, read the [platform mapping](../poteto-mode/references/codex-tools.md), including its per-skill notes, before following this skill.
+
+On GitHub Copilot, read the [platform mapping](../poteto-mode/references/copilot-tools.md), including its per-skill notes, before following this skill.
+
+On Muse, read the [platform mapping](../poteto-mode/references/muse-tools.md), including its per-skill notes, before following this skill.
+
+Sketch types, function signatures, class shapes, and module boundaries with `not implemented` bodies and pseudocode. Synthesize across multiple model perspectives, then fill in code against the chosen sketch.
+
+## Start
+
+Open a todolist with one entry per phase before starting.
+
+1. Ground
+2. Sketch
+3. Agree
+4. Implement
+5. Scrap
+
+## Phase A: Ground the problem
+
+Build a real mental model of every system the new code touches. Run the **how** skill over the relevant subsystems. Naming a file isn't grounding. Produce the architectural explanation `how` prescribes. If the design redefines ownership or layering, also run the **why** skill on the existing shape so the rationale becomes a constraint, not a guess.
+
+Skip Phase A only when the work is genuinely greenfield with no surrounding system to integrate.
+
+## Phase B: Sketch
+
+Run the **arena** skill with the design-sketch task and the Phase A grounding artifacts. Pass `references/runner-prompt.md` as each runner's prompt.
+
+Take the runners from the `architect runners` line in `pstack-models.md`, in place of the `arena runners` line. If the sheet or that line is missing, use the defaults in [Models](#models). Alias and rejected entries follow the runner rules in the **arena** skill's Phase A.
+
+Design it twice. Require at least two structurally distinct candidates before synthesis, even when the first looks sufficient. This is the **exhaust-the-design-space** principle skill made concrete. Whole-shape alternatives, not point fixes inside one shape.
+
+Screen every candidate against [`references/design-red-flags.md`](references/design-red-flags.md) before synthesis. Assume the next contributor is an agent that sees only the files it opened, copies the nearest example, and takes the shortest path that compiles. Prefer the design where a change that looks right from one file is right for the whole repo.
+
+Compare viable candidates on interface depth. Prefer the design that hides more complexity behind a smaller, simpler public surface. A rich interface can keep call chains short by concentrating capability instead of scattering it across layers.
+
+Arena returns one synthesized design package. Its synthesis decision fills the rationale's "Synthesis decision" section.
+
+## Phase C: Agree (opt-in)
+
+Default: proceed directly to implementation with the synthesized design. No human checkpoint.
+
+Opt in to a checkpoint when the invoker explicitly asks: "/architect with checkpoint," "stop and show me before implementing," or similar. Then surface the synthesized design and pause for sign-off.
+
+The synthesis can ship as its own commit either way, as the "scaffold first" mode of the **foundational-thinking** principle skill. Planned and scoped breakage during fill-in is fine, per the **outcome-oriented-execution** principle skill. For adversarial pressure on the design before implementing, run the **interrogate** skill on the synthesized sketch.
+
+If the human pushes back on the shape (in a checkpoint or after the fact), treat that as Phase A evidence. Re-ground and re-run Phase B before writing more code.
+
+## Phase D: Implement against the sketch
+
+Replace `not implemented` bodies with code, pseudocode with logic. The synthesized sketch is the contract. Deviations from it are signal to surface, not friction to absorb silently. If a function needs a parameter the sketch didn't anticipate, ask whether the sketch was wrong, the requirement was missed, or the implementation is overreaching.
+
+Before closing each implementation unit or handing its contract to the next worker, compare accepted deviations with the saved behavior contracts, interfaces, and responsibility assignments. Once the appropriate owner or review process accepts a change, update the affected parts of the existing sketch and rationale. Record the acceptance source there. A change from raising an error to returning a refusal must update the outcome contract before the next unit begins.
+
+For a local deviation that leaves the shared contract intact, record the decision and why the design still holds; a local variable rename need not rewrite the architecture. Keep unaccepted changes and unresolved disagreements visible. Do not call the unit reconciled while the next worker would receive contradictory instructions, or edit the specification merely to justify what was implemented. Use the existing design artifact rather than a parallel record per unit. Repeated structural deviations still trigger Phase E.
+
+## Phase E: Scrap when the architecture is wrong
+
+If implementation keeps producing friction the sketch can't absorb, throw the sketch out. Don't bolt fixes onto a wrong design, per the **redesign-from-first-principles** and **fix-root-causes** principle skills.
+
+The signal is a *pattern*, not single instances. Tells:
+
+- The same shape of workaround appearing repeatedly across unrelated code.
+- Multiple unrelated edge cases that all need special-case branches.
+- Types that need escape hatches (`any`, casts, optional fields always set in practice) to compile.
+- The "we need a lock" reflex when the sketch said the state wasn't shared.
+- Callers having to know the abstraction's internal rules to use it.
+- Two or more independent Phase D deviations of the same shape across the implementation.
+
+Use judgment. A few edge cases don't condemn an architecture. Some problems are legitimately complex. Complexity in the data is not complexity in the design.
+
+When you scrap:
+
+1. Re-run the **how** skill over what's been built.
+2. Redesign as if the new constraints had been day-one assumptions, per redesign-from-first-principles.
+3. Subtract before adding, per the **subtract-before-you-add** principle skill. The new sketch should be smaller than the old one before it grows.
+4. Return to Phase B and re-run arena.
+
+## Outputs
+
+The caller's usage is written first and the type sketch derived from it. One file with new types and signatures for small changes. Module map plus type definitions for larger work. The rationale ships alongside, shaped per `references/rationale-template.md`, including the usage sketch and the synthesis decision.
+
+## Models
+
+Role defaults, stamped from `plugins/pstack/models.json` (edit there, rerun `tools/generate.mjs`). A matching role line in the `pstack-models.md` override sheet overrides each at runtime; `/setup-pstack` writes it and lists its path per runtime.
+
+- architect runners: `opus`, `fable`, `sonnet`, `haiku`
+
+## Reasoning effort
+
+A role value in the override sheet may name a reasoning effort after its model, as in `opus @xhigh`. Levels on Claude Code: `low`, `medium`, `high`, `xhigh`, `max`. Which ones apply depends on the model. A value without `@` takes the sheet's `default effort` line, a level or `session`, and `session` when the sheet has no such line. `session` sets no effort, so the dispatch is the usual one. Strip the suffix before reading the model: `inherit-parent` or `auto` still omits `model` at every level, and a model name is passed as `model`. Pass the level as the dispatch's effort field and keep the `subagent_type` you would otherwise use. That is `effort` on the Claude Code `Agent` call and `reasoning_effort` on Codex's `spawn_agent`. On Muse it is `effort` on a Workflow child; a `subagent_spawn` dispatch keeps the session's effort.
+
+exec
+/bin/zsh -lc "sed -n '1,240p' /Users/ryanbahadori/.codex/skills/principle-model-the-domain/SKILL.md; sed -n '1,220p' /Users/ryanbahadori/.codex/skills/principle-laziness-protocol/SKILL.md; sed -n '1,220p' /Users/ryanbahadori/.codex/skills/principle-prove-it-works/SKILL.md" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zdpSf4/worktree
+ succeeded in 0ms:
+---
+name: principle-model-the-domain
+description: "Apply when writing stateful logic, or when code branches a lot or repeats a shape assumption across files."
+user-invocable: false
+---
+
+# Model the Domain
+
+Encode the real domain in a data structure instead of scattering it across conditionals. A structure that matches the domain makes invalid states unrepresentable and deletes branches. Choosing it at write time is cheap. Recovering it later reads as a refactor and gets deferred.
+
+Reach for:
+
+- A state machine instead of scattered booleans, phases, or lifecycle checks.
+- A typed model instead of loose parameters or repeated shape assumptions.
+- A map, registry, lookup table, or discriminated union instead of branching spread across files.
+- A reducer or command/event model instead of ad hoc state mutations.
+- A module organized around one body of domain knowledge instead of a sequence such as load, validate, transform, and save. Execution order is not ownership.
+- A small module boundary that gathers repeated behavior, ownership, or invariants.
+- A queue, cache, index, graph, tree, or normalized collection where the access pattern calls for it.
+- Any other structure that fits. When none fits, work out what the code must never allow and how the data gets read, then find the structure that encodes exactly that.
+
+Do not force an abstraction. Prefer boring code if the current shape is already clear, local, and unlikely to grow. Be skeptical of an abstraction that adds indirection without removing branches, duplicated rules, invalid states, or lifecycle risk.
+
+The sign that you skipped this is a new feature that grows an existing if/else chain by one more branch, or a second boolean that must stay in sync with the first. Temporal decomposition is another sign. Phase-named modules repeat the same domain rules across steps.
+---
+name: principle-laziness-protocol
+description: "Apply when refactoring, evaluating diff size, or tempted to add abstractions, layers, or signal threading. Bias toward deletion and the smallest change that solves the problem."
+user-invocable: false
+---
+
+# Laziness Protocol
+
+- **Consolidate decisions.** Do not repeat the same choice in several places. Put it behind one source of truth and pass the result as a simple flag.
+- **Minimize the diff.** Make the smallest change that solves the problem. Fewer lines beat "elegant" boilerplate.
+---
+name: principle-prove-it-works
+description: "Apply after completing a task, before declaring done. Verify against the real artifact (run the feature, read the actual value, inspect the diff), not a proxy, self-report, or 'it compiles.'"
+user-invocable: false
+---
+
+# Prove It Works
+
+Verify every task output by checking the real thing directly. Do not infer from proxies, self-reports, or "it compiles."
+
+**Why:** Unverified work has unknown correctness. Indirect verification (file mtimes, output freshness, agent self-reports, cached screenshots) feels cheaper than direct observation. Acting on a wrong inference costs far more than checking the source.
+
+Check the real thing, not a proxy:
+- Check process liveness directly, not indirectly through derived state
+- Read the actual value, not a cached or derived representation
+- When verification fails, suspect the observation method before suspecting the system
+- Before you report success (merged, sent, started), read the real state and the exit code. Truncated output (`| tail -1`) and your own echo prove nothing
+
+Verify the process as well as the outcome. A correct result can rest on a broken process, and a review that checks results passes it: a clause reconstructed from the user's paste instead of the durable record, a constraint honored by chance from a file never read. For each fact you relied on, name the record it came from and confirm that record is the one the project's rules point at.
+
+Red is a colour, not a measurement. A failing check proves the instrument only when the failure content is the disagreement you predicted. An exception, an empty collection against a non-empty literal, and a real mismatch all print red, so quote the assertion's diff (`Extra items in the right set`), never the assertion (`assert {...} == {...}`). A convergence probe keys on behavior only the new artifact can produce, never an identity field the old one also emits. A same-SHA restart lets old code report the new commit SHA.
+
+## Script the check when you can
+
+The strongest proof is a deterministic script that re-runs the same comparison, not a one-time eyeball. Write the script, run it, and keep its output as an artifact a reviewer can re-run instead of trusting your word.
+
+Keep the artifact visible for the human. Commit it only for large or complex work where the trail has to be auditable later, like a big port or migration (the **show-me-your-work** skill).
+
+exec
+/bin/zsh -lc 'cargo test' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zdpSf4/worktree
+ exited 101 in 433ms:
+error: failed to open: /Users/ryanbahadori/.cache/taskrun/cargo-target/debug/.cargo-build-lock
+
+Caused by:
+  Operation not permitted (os error 1)
+
+codex
+The baseline test command hit a sandbox permission issue in Cargo’s shared target cache, not a code failure. I’ll rerun it with a task-local target directory. The tab state is concentrated in `src/app.rs`, with `ChromeState` already owning active-index clamping, so the likely refactor is a local `LumiTermApp` helper that centralizes tab-vector and active-index updates.
+exec
+/bin/zsh -lc "sed -n '160,290p' src/app.rs; sed -n '440,535p' src/app.rs" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zdpSf4/worktree
+ succeeded in 0ms:
+            ),
+            text_primary: Color32::from_rgb(232, 236, 246),
+            text_muted: Color32::from_rgb(156, 162, 178),
+            shadow: Color32::from_rgba_unmultiplied(0, 0, 0, profile.shadow_alpha),
+        }
+    }
+}
+
+pub struct LumiTermApp {
+    config: AppConfig,
+    tabs: Vec<TerminalTab>,
+    chrome: ChromeState,
+    status_message: Option<String>,
+    session_title: String,
+    rows: u16,
+    cols: u16,
+    search: Search,
+    config_path: Option<PathBuf>,
+    config_mtime: Option<std::time::SystemTime>,
+    last_config_poll: std::time::Instant,
+    agent_monitor: AgentMonitor,
+    agent_sidebar_open: bool,
+    next_tab_id: u64,
+}
+
+impl LumiTermApp {
+    fn blank(config: AppConfig, status_message: Option<String>) -> Self {
+        Self {
+            config,
+            tabs: Vec::new(),
+            chrome: ChromeState::new(),
+            status_message,
+            session_title: "Lumi-Term".to_owned(),
+            rows: MIN_TERM_ROWS,
+            cols: MIN_TERM_COLS,
+            search: Search::default(),
+            config_path: None,
+            config_mtime: None,
+            last_config_poll: std::time::Instant::now(),
+            agent_monitor: AgentMonitor::new(),
+            agent_sidebar_open: true,
+            next_tab_id: 1,
+        }
+    }
+
+    pub fn new(config: AppConfig) -> Result<Self> {
+        let (rows, cols) = estimate_grid_size(
+            config.window.width,
+            config.window.height,
+            fallback_cell_metrics(config.terminal.font_size),
+        );
+        let first_tab = TerminalTab::spawn(1, "Shell 1", rows, cols, &config.terminal)
+            .context("creating initial terminal session")?;
+
+        let mut app = Self::blank(config, None);
+        app.rows = rows;
+        app.cols = cols;
+        app.session_title = format_session_title();
+        app.next_tab_id = 2;
+        app.tabs.push(first_tab);
+        // Seed the mtime from the file the startup load just read. Without it
+        // the first poll sees "changed" and reports a reload the user did not
+        // make.
+        app.config_path = AppConfig::path().ok();
+        app.config_mtime = app.config_path.as_deref().and_then(current_config_mtime);
+        Ok(app)
+    }
+
+    pub fn error(title: String, message: String) -> Self {
+        let mut config = AppConfig::default();
+        config.window.title = title;
+        Self::blank(config, Some(message))
+    }
+
+    fn active_tab(&self) -> Option<&TerminalTab> {
+        self.tabs.get(self.chrome.active_tab(self.tabs.len()))
+    }
+
+    fn active_tab_mut(&mut self) -> Option<&mut TerminalTab> {
+        let active = self.chrome.active_tab(self.tabs.len());
+        self.tabs.get_mut(active)
+    }
+
+    fn create_tab(&mut self, title: impl Into<String>) {
+        let id = self.next_tab_id;
+        self.next_tab_id += 1;
+        match TerminalTab::spawn(id, title, self.rows, self.cols, &self.config.terminal) {
+            Ok(tab) => {
+                self.tabs.push(tab);
+                self.chrome
+                    .set_active_tab(self.tabs.len() - 1, self.tabs.len());
+            }
+            Err(error) => {
+                self.status_message = Some(format!("new tab failed: {error}"));
+            }
+        }
+    }
+
+    /// Closes the active tab and kills its session. The last tab stays:
+    /// closing it would leave a window with nothing to show.
+    fn close_active_tab(&mut self) {
+        if self.tabs.len() <= 1 {
+            return;
+        }
+        let active = self.chrome.active_tab(self.tabs.len());
+        let mut tab = self.tabs.remove(active);
+        tab.session.shutdown();
+        let next = active.min(self.tabs.len() - 1);
+        self.chrome.set_active_tab(next, self.tabs.len());
+    }
+
+    fn restart_active_tab(&mut self) {
+        let active = self.chrome.active_tab(self.tabs.len());
+        let Some((id, title)) = self.tabs.get(active).map(|tab| (tab.id, tab.title.clone())) else {
+            return;
+        };
+        // A fresh tab starts every field over, including the agent status:
+        // the old shell and anything under it are gone.
+        match TerminalTab::spawn(id, title, self.rows, self.cols, &self.config.terminal) {
+            Ok(tab) => {
+                self.tabs[active] = tab;
+                self.status_message = None;
+            }
+            Err(error) => {
+                self.status_message = Some(format!("restart failed: {error}"));
+            }
+        }
+    }
+
+    fn ingest_events(&mut self, ctx: &egui::Context) {
+        // While the search field is focused, keystrokes belong to it; don't
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    match draw_traffic_lights(ui) {
+                        Some(TrafficLight::Close) => {
+                            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                        }
+                        Some(TrafficLight::Minimize) => {
+                            ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
+                        }
+                        Some(TrafficLight::Maximize) => {
+                            let maximized = self.chrome.toggle_maximized();
+                            ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(maximized));
+                        }
+                        None => {}
+                    }
+
+                    ui.add_space(8.0);
+                    ui.label(
+                        RichText::new(&self.config.window.title)
+                            .size(14.2)
+                            .strong()
+                            .color(palette.text_primary),
+                    );
+
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        if draw_icon_button(ui, "▦", palette) {
+                            self.chrome.next_tab(self.tabs.len());
+                        }
+                        if draw_icon_button(ui, "▤", palette) {
+                            self.agent_sidebar_open = !self.agent_sidebar_open;
+                        }
+                        ui.add_space(8.0);
+                        ui.label(
+                            RichText::new(&self.session_title)
+                                .size(12.2)
+                                .monospace()
+                                .color(palette.text_muted),
+                        );
+                    });
+                });
+            });
+    }
+
+    fn draw_tabbar(&mut self, ui: &mut egui::Ui, palette: ChromePalette) {
+        Frame::new()
+            .fill(palette.tabbar_bg)
+            .stroke(Stroke::new(1.0, palette.window_border.gamma_multiply(0.6)))
+            .inner_margin(Margin::symmetric(8, 6))
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    if draw_icon_button(ui, "＋", palette) {
+                        self.create_tab("Shell");
+                    }
+                    ui.add_space(6.0);
+
+                    // A click above can make a tab, so read the count here.
+                    let tab_count = self.tabs.len();
+                    let mut clicked_tab: Option<usize> = None;
+                    for (index, tab) in self.tabs.iter().enumerate() {
+                        if draw_tab_chip(
+                            ui,
+                            index,
+                            &tab.title,
+                            index == self.chrome.active_tab(tab_count),
+                            palette,
+                        ) {
+                            clicked_tab = Some(index);
+                        }
+                        ui.add_space(6.0);
+                    }
+
+                    if let Some(index) = clicked_tab {
+                        self.chrome.set_active_tab(index, tab_count);
+                    }
+
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        if draw_icon_button(ui, "▣", palette) {
+                            self.chrome.previous_tab(self.tabs.len());
+                        }
+                    });
+                });
+            });
+    }
+
+    /// The collapsible agent sidebar. Closed, it takes no room at all, so the
+    /// tab strip and the grid stay exactly as they were.
+    fn draw_agent_sidebar(&mut self, ui: &mut egui::Ui, palette: ChromePalette) {
+        let mut open = self.agent_sidebar_open;
+        let clicked = egui::Panel::right("agent-status-sidebar")
+            .exact_size(AGENT_SIDEBAR_WIDTH)
+            .resizable(false)
+            .show_separator_line(false)
+            .frame(
+                Frame::new()
+                    .fill(palette.tabbar_bg)
+                    .stroke(Stroke::new(1.0, palette.window_border.gamma_multiply(0.5)))
+
+2026-12-28T22:09:32.025307Z ERROR codex_core::tools::router: error=Full-history forked agents inherit the parent agent type; omit agent_type, or spawn without a full-history fork.
+2026-12-28T22:09:32.025511Z ERROR codex_core::tools::router: error=tool call cancelled
+exec
+/bin/zsh -lc "sed -n '160,290p' src/app.rs; sed -n '440,535p' src/app.rs" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zdpSf4/worktree
+ succeeded in 0ms:
+            ),
+            text_primary: Color32::from_rgb(232, 236, 246),
+            text_muted: Color32::from_rgb(156, 162, 178),
+            shadow: Color32::from_rgba_unmultiplied(0, 0, 0, profile.shadow_alpha),
+        }
+    }
+}
+
+pub struct LumiTermApp {
+    config: AppConfig,
+    tabs: Vec<TerminalTab>,
+    chrome: ChromeState,
+    status_message: Option<String>,
+    session_title: String,
+    rows: u16,
+    cols: u16,
+    search: Search,
+    config_path: Option<PathBuf>,
+    config_mtime: Option<std::time::SystemTime>,
+    last_config_poll: std::time::Instant,
+    agent_monitor: AgentMonitor,
+    agent_sidebar_open: bool,
+    next_tab_id: u64,
+}
+
+impl LumiTermApp {
+    fn blank(config: AppConfig, status_message: Option<String>) -> Self {
+        Self {
+            config,
+            tabs: Vec::new(),
+            chrome: ChromeState::new(),
+            status_message,
+            session_title: "Lumi-Term".to_owned(),
+            rows: MIN_TERM_ROWS,
+            cols: MIN_TERM_COLS,
+            search: Search::default(),
+            config_path: None,
+            config_mtime: None,
+            last_config_poll: std::time::Instant::now(),
+            agent_monitor: AgentMonitor::new(),
+            agent_sidebar_open: true,
+            next_tab_id: 1,
+        }
+    }
+
+    pub fn new(config: AppConfig) -> Result<Self> {
+        let (rows, cols) = estimate_grid_size(
+            config.window.width,
+            config.window.height,
+            fallback_cell_metrics(config.terminal.font_size),
+        );
+        let first_tab = TerminalTab::spawn(1, "Shell 1", rows, cols, &config.terminal)
+            .context("creating initial terminal session")?;
+
+        let mut app = Self::blank(config, None);
+        app.rows = rows;
+        app.cols = cols;
+        app.session_title = format_session_title();
+        app.next_tab_id = 2;
+        app.tabs.push(first_tab);
+        // Seed the mtime from the file the startup load just read. Without it
+        // the first poll sees "changed" and reports a reload the user did not
+        // make.
+        app.config_path = AppConfig::path().ok();
+        app.config_mtime = app.config_path.as_deref().and_then(current_config_mtime);
+        Ok(app)
+    }
+
+    pub fn error(title: String, message: String) -> Self {
+        let mut config = AppConfig::default();
+        config.window.title = title;
+        Self::blank(config, Some(message))
+    }
+
+    fn active_tab(&self) -> Option<&TerminalTab> {
+        self.tabs.get(self.chrome.active_tab(self.tabs.len()))
+    }
+
+    fn active_tab_mut(&mut self) -> Option<&mut TerminalTab> {
+        let active = self.chrome.active_tab(self.tabs.len());
+        self.tabs.get_mut(active)
+    }
+
+    fn create_tab(&mut self, title: impl Into<String>) {
+        let id = self.next_tab_id;
+        self.next_tab_id += 1;
+        match TerminalTab::spawn(id, title, self.rows, self.cols, &self.config.terminal) {
+            Ok(tab) => {
+                self.tabs.push(tab);
+                self.chrome
+                    .set_active_tab(self.tabs.len() - 1, self.tabs.len());
+            }
+            Err(error) => {
+                self.status_message = Some(format!("new tab failed: {error}"));
+            }
+        }
+    }
+
+    /// Closes the active tab and kills its session. The last tab stays:
+    /// closing it would leave a window with nothing to show.
+    fn close_active_tab(&mut self) {
+        if self.tabs.len() <= 1 {
+            return;
+        }
+        let active = self.chrome.active_tab(self.tabs.len());
+        let mut tab = self.tabs.remove(active);
+        tab.session.shutdown();
+        let next = active.min(self.tabs.len() - 1);
+        self.chrome.set_active_tab(next, self.tabs.len());
+    }
+
+    fn restart_active_tab(&mut self) {
+        let active = self.chrome.active_tab(self.tabs.len());
+        let Some((id, title)) = self.tabs.get(active).map(|tab| (tab.id, tab.title.clone())) else {
+            return;
+        };
+        // A fresh tab starts every field over, including the agent status:
+        // the old shell and anything under it are gone.
+        match TerminalTab::spawn(id, title, self.rows, self.cols, &self.config.terminal) {
+            Ok(tab) => {
+                self.tabs[active] = tab;
+                self.status_message = None;
+            }
+            Err(error) => {
+                self.status_message = Some(format!("restart failed: {error}"));
+            }
+        }
+    }
+
+    fn ingest_events(&mut self, ctx: &egui::Context) {
+        // While the search field is focused, keystrokes belong to it; don't
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    match draw_traffic_lights(ui) {
+                        Some(TrafficLight::Close) => {
+                            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                        }
+                        Some(TrafficLight::Minimize) => {
+                            ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
+                        }
+                        Some(TrafficLight::Maximize) => {
+                            let maximized = self.chrome.toggle_maximized();
+                            ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(maximized));
+                        }
+                        None => {}
+                    }
+
+                    ui.add_space(8.0);
+                    ui.label(
+                        RichText::new(&self.config.window.title)
+                            .size(14.2)
+                            .strong()
+                            .color(palette.text_primary),
+                    );
+
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        if draw_icon_button(ui, "▦", palette) {
+                            self.chrome.next_tab(self.tabs.len());
+                        }
+                        if draw_icon_button(ui, "▤", palette) {
+                            self.agent_sidebar_open = !self.agent_sidebar_open;
+                        }
+                        ui.add_space(8.0);
+                        ui.label(
+                            RichText::new(&self.session_title)
+                                .size(12.2)
+                                .monospace()
+                                .color(palette.text_muted),
+                        );
+                    });
+                });
+            });
+    }
+
+    fn draw_tabbar(&mut self, ui: &mut egui::Ui, palette: ChromePalette) {
+        Frame::new()
+            .fill(palette.tabbar_bg)
+            .stroke(Stroke::new(1.0, palette.window_border.gamma_multiply(0.6)))
+            .inner_margin(Margin::symmetric(8, 6))
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    if draw_icon_button(ui, "＋", palette) {
+                        self.create_tab("Shell");
+                    }
+                    ui.add_space(6.0);
+
+                    // A click above can make a tab, so read the count here.
+                    let tab_count = self.tabs.len();
+                    let mut clicked_tab: Option<usize> = None;
+                    for (index, tab) in self.tabs.iter().enumerate() {
+                        if draw_tab_chip(
+                            ui,
+                            index,
+                            &tab.title,
+                            index == self.chrome.active_tab(tab_count),
+                            palette,
+                        ) {
+                            clicked_tab = Some(index);
+                        }
+                        ui.add_space(6.0);
+                    }
+
+                    if let Some(index) = clicked_tab {
+                        self.chrome.set_active_tab(index, tab_count);
+                    }
+
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        if draw_icon_button(ui, "▣", palette) {
+                            self.chrome.previous_tab(self.tabs.len());
+                        }
+                    });
+                });
+            });
+    }
+
+    /// The collapsible agent sidebar. Closed, it takes no room at all, so the
+    /// tab strip and the grid stay exactly as they were.
+    fn draw_agent_sidebar(&mut self, ui: &mut egui::Ui, palette: ChromePalette) {
+        let mut open = self.agent_sidebar_open;
+        let clicked = egui::Panel::right("agent-status-sidebar")
+            .exact_size(AGENT_SIDEBAR_WIDTH)
+            .resizable(false)
+            .show_separator_line(false)
+            .frame(
+                Frame::new()
+                    .fill(palette.tabbar_bg)
+                    .stroke(Stroke::new(1.0, palette.window_border.gamma_multiply(0.5)))
+
+exec
+/bin/zsh -lc 'CARGO_TARGET_DIR=/private/tmp/lumi-term-cargo-target cargo test' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zdpSf4/worktree
+collab: SpawnAgent
+2026-12-28T22:09:41.536599Z  WARN codex_mcp_startup: MCP server unavailable server_name="github" reason="startup still pending; omitted from this turn"
+ succeeded in 4998ms:
+   Compiling lumi-term v0.2.0 (/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zdpSf4/worktree)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.92s
+     Running unittests src/main.rs (/private/tmp/lumi-term-cargo-target/debug/deps/lumi_term-f483273540dc4446)
+
+running 78 tests
+test agent_status::tests::matches_agents_by_executable_basename_only ... ok
+test agent_status::tests::agent_moves_from_running_to_idle_to_exited ... ok
+test agent_status::tests::a_new_agent_pid_restarts_the_run_clock ... ok
+test app::tests::alt_modified_sequence_uses_modifier_3_without_shift ... ok
+test app::tests::alt_modified_sequence_uses_modifier_4_with_shift ... ok
+test agent_status::tests::notifications_skip_short_agent_runs ... ok
+test agent_status::tests::parses_the_ps_table_and_skips_the_header ... ok
+test app::tests::chrome_palette_default_matches_the_default_opacity_profile ... ok
+test app::tests::append_span_maps_cell_style_to_text_format ... ok
+test app::tests::chrome_palette_wires_each_alpha_slot_independently ... ok
+test app::tests::append_span_applies_bold_brightening_and_inverse ... ok
+test agent_status::tests::walks_a_multi_level_tree_from_the_shell_down ... ok
+test app::tests::ctrl_takes_precedence_over_alt_for_letter_keys ... ok
+test app::tests::ctrl_key_to_byte_covers_all_letters_in_order ... ok
+test app::tests::ctrl_with_unmappable_key_falls_through_to_plain_mapping ... ok
+test app::tests::maps_alt_arrows_to_csi_modifier_3_sequences ... ok
+test app::tests::maps_alt_shift_arrows_to_csi_modifier_4_sequences ... ok
+test app::tests::error_app_starts_with_no_tabs_and_minimal_grid ... ok
+test app::tests::maps_ctrl_letters_to_control_bytes ... ok
+test app::tests::maps_function_keys_to_ss3_and_csi_sequences ... ok
+test app::tests::maps_plain_editing_keys_to_terminal_sequences ... ok
+test app::tests::paste_is_wrapped_only_when_the_shell_asked_for_brackets ... ok
+test app::tests::paste_keeps_line_structure_and_drops_other_controls ... ok
+test app::tests::shift_tab_emits_backwards_tab_sequence ... ok
+test app::tests::snapshot_to_plain_text_empty_snapshot_is_empty_string ... ok
+test app::tests::unmapped_keys_produce_no_bytes ... ok
+test app::tests::snapshot_to_plain_text_trims_trailing_spaces_per_row ... ok
+test chrome::tests::active_tab_clamps_to_last_tab_when_out_of_range ... ok
+test chrome::tests::default_opacity_profile_sets_each_alpha ... ok
+test app::tests::config_reload_unchanged_when_mtime_matches ... ok
+test app::tests::config_reload_treats_missing_file_as_invalid_not_fatal ... ok
+test chrome::tests::initializes_active_tab_to_zero ... ok
+test chrome::tests::previous_tab_wraps_around_to_last_tab ... ok
+test chrome::tests::reducing_tab_count_clamps_active_tab ... ok
+test chrome::tests::next_tab_wraps_around_to_first_tab ... ok
+test chrome::tests::set_active_tab_is_noop_when_there_are_no_tabs ... ok
+test chrome::tests::toggle_maximized_flips_window_state ... ok
+test chrome::tests::zero_tab_count_resets_active_tab ... ok
+test config::tests::config_path_targets_lumi_term_toml ... ok
+test config::tests::creates_default_config_when_missing ... ok
+test config::tests::rejects_config_with_wrong_field_types ... ok
+test config::tests::rejects_config_missing_required_fields ... ok
+test config::tests::ignores_unknown_fields ... ok
+test pty::tests::colors_roundtrip_through_cell_style ... ok
+test config::tests::rejects_invalid_toml ... ok
+test pty::tests::cursor_inversion_disappears_in_scrollback ... ok
+test pty::tests::cursor_is_rendered_inverse_on_live_screen_only ... ok
+test pty::tests::empty_screen_has_one_space_span_per_cell ... ok
+test pty::tests::plain_text_becomes_single_span_per_row ... ok
+test config::tests::roundtrips_through_toml ... ok
+test pty::tests::search_finds_a_match_in_scrollback_and_leaves_it_visible ... ok
+test pty::tests::search_ignores_empty_and_whitespace_only_queries ... ok
+test pty::tests::scrolling_saturates_at_both_ends ... ok
+test config::tests::write_to_disk_creates_missing_parent_directories ... ok
+test pty::tests::search_returns_the_nearest_match_not_the_oldest ... ok
+test pty::tests::search_without_a_match_restores_the_previous_position ... ok
+test pty::tests::sgr_attributes_roundtrip_through_cell_style ... ok
+test pty::tests::sgr_intensity_is_a_single_axis_with_last_one_wins ... ok
+test pty::tests::style_changes_split_spans ... ok
+test pty::tests::wide_characters_occupy_two_columns_but_one_span ... ok
+test render::tests::degenerate_cell_metrics_are_floored_at_one_pixel ... ok
+test render::tests::estimates_grid_from_window_and_cell_metrics ... ok
+test render::tests::fallback_cell_metrics_scale_with_font_size ... ok
+test render::tests::grid_size_never_drops_below_minimum ... ok
+test render::tests::resolve_colors_bold_brightens_and_dim_darkens ... ok
+test render::tests::resolve_colors_default_style_uses_theme_palette ... ok
+test render::tests::resolve_colors_inverse_swaps_foreground_and_background ... ok
+test render::tests::resolve_vt_color_maps_each_color_variant ... ok
+test render::tests::xterm_ansi_16_colors_match_palette ... ok
+test render::tests::xterm_color_cube_edges_are_consistent ... ok
+test render::tests::xterm_gray_ramp_starts_at_8_and_steps_by_10 ... ok
+test app::tests::config_reload_reports_invalid_edit_without_crashing ... ok
+test app::tests::config_reload_reloads_valid_changes ... ok
+test pty::tests::dropping_a_session_kills_and_reaps_the_shell ... ok
+test pty::tests::shutdown_then_drop_is_idempotent ... ok
+test app::tests::scrolling_a_tab_redraws_the_grid_it_draws ... ok
+test app::tests::parsed_output_marks_the_view_stale_until_it_is_rebuilt ... ok
+test pty::tests::search_terminates_and_is_responsive_on_a_deep_scrollback ... ok
+
+test result: ok. 78 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.78s
+
+
+exec
+/bin/zsh -lc "rg -n \"create_tab|close_active_tab|set_active_tab|next_tab|previous_tab|LumiTermApp\" src/app.rs | tail -100; sed -n '900,1250p' src/app.rs" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zdpSf4/worktree
+ succeeded in 0ms:
+168:pub struct LumiTermApp {
+182:    next_tab_id: u64,
+185:impl LumiTermApp {
+201:            next_tab_id: 1,
+218:        app.next_tab_id = 2;
+243:    fn create_tab(&mut self, title: impl Into<String>) {
+244:        let id = self.next_tab_id;
+245:        self.next_tab_id += 1;
+250:                    .set_active_tab(self.tabs.len() - 1, self.tabs.len());
+260:    fn close_active_tab(&mut self) {
+268:        self.chrome.set_active_tab(next, self.tabs.len());
+347:                        self.close_active_tab();
+351:                        self.create_tab("Shell");
+466:                            self.chrome.next_tab(self.tabs.len());
+491:                        self.create_tab("Shell");
+512:                        self.chrome.set_active_tab(index, tab_count);
+517:                            self.chrome.previous_tab(self.tabs.len());
+555:            self.chrome.set_active_tab(clicked, self.tabs.len());
+773:impl eframe::App for LumiTermApp {
+1757:        let app = LumiTermApp::error("Boom".to_owned(), "it broke".to_owned());
+            } else {
+                Color32::from_rgba_unmultiplied(255, 255, 255, 8)
+            })
+            .corner_radius(CornerRadius::same(8))
+            .inner_margin(Margin::symmetric(8, 6))
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    let (dot, _) = ui.allocate_exact_size(egui::vec2(8.0, 8.0), Sense::hover());
+                    ui.painter().circle_filled(dot.center(), 3.5, color);
+                    ui.label(
+                        RichText::new(format!("#{} {}", index + 1, tab.title))
+                            .size(12.0)
+                            .color(if selected {
+                                palette.text_primary
+                            } else {
+                                palette.text_muted
+                            }),
+                    );
+                });
+                ui.label(
+                    RichText::new(format!("{name} · {label}"))
+                        .size(11.2)
+                        .color(color),
+                );
+            });
+
+        if row.response.interact(Sense::click()).clicked() {
+            clicked = Some(index);
+        }
+        ui.add_space(4.0);
+    }
+    clicked
+}
+
+fn agent_state_presentation(state: AgentState, palette: ChromePalette) -> (&'static str, Color32) {
+    match state {
+        AgentState::Running => ("running", Color32::from_rgb(112, 214, 146)),
+        AgentState::Idle => ("idle", Color32::from_rgb(232, 190, 100)),
+        AgentState::Exited => ("exited", Color32::from_rgb(228, 132, 132)),
+        AgentState::None => ("none", palette.text_muted),
+    }
+}
+
+fn draw_icon_button(ui: &mut egui::Ui, icon: &str, palette: ChromePalette) -> bool {
+    ui.add(
+        Button::new(
+            RichText::new(icon)
+                .size(12.6)
+                .strong()
+                .color(palette.text_primary),
+        )
+        .fill(Color32::from_rgba_unmultiplied(255, 255, 255, 18))
+        .stroke(Stroke::new(
+            1.0,
+            Color32::from_rgba_unmultiplied(255, 255, 255, 22),
+        ))
+        .corner_radius(CornerRadius::same(8))
+        .min_size(egui::vec2(24.0, 22.0)),
+    )
+    .clicked()
+}
+
+fn draw_traffic_lights(ui: &mut egui::Ui) -> Option<TrafficLight> {
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(44.0, 14.0), Sense::hover());
+    let y = rect.center().y;
+    let radius = 5.0;
+    let spacing = 14.0;
+    let start_x = rect.left() + radius + 1.0;
+    let lights = [
+        (Color32::from_rgb(255, 95, 87), TrafficLight::Close),
+        (Color32::from_rgb(255, 189, 46), TrafficLight::Minimize),
+        (Color32::from_rgb(41, 203, 65), TrafficLight::Maximize),
+    ];
+    let mut clicked = None;
+
+    for (index, (color, action)) in lights.into_iter().enumerate() {
+        let x = start_x + (index as f32 * spacing);
+        let center = egui::pos2(x, y);
+        let hitbox = egui::Rect::from_center_size(center, egui::vec2(12.0, 12.0));
+        let response = ui.interact(
+            hitbox,
+            ui.make_persistent_id(("traffic-light", index)),
+            Sense::click(),
+        );
+        let paint_color = if response.hovered() {
+            color.gamma_multiply(1.15)
+        } else {
+            color
+        };
+        ui.painter().circle_filled(center, radius, paint_color);
+
+        if response.clicked() {
+            clicked = Some(action);
+        }
+    }
+
+    clicked
+}
+
+/// The bytes a paste sends. C0 control characters are dropped except for
+/// tab and line breaks, and `\n` becomes `\r` because a shell in raw mode
+/// reads CR as Enter. Bracketed-paste markers go around the text only when
+/// the shell turned that mode on.
+fn paste_bytes(text: &str, bracketed: bool) -> Option<Vec<u8>> {
+    let filtered: String = text
+        .chars()
+        .filter(|char| !char.is_control() || matches!(char, '\n' | '\r' | '\t'))
+        .map(|char| match char {
+            '\n' => '\r',
+            other => other,
+        })
+        .collect();
+    if filtered.is_empty() {
+        return None;
+    }
+    Some(if bracketed {
+        format!("\x1b[200~{filtered}\x1b[201~").into_bytes()
+    } else {
+        filtered.into_bytes()
+    })
+}
+
+fn map_key_to_bytes(key: egui::Key, modifiers: egui::Modifiers) -> Option<Vec<u8>> {
+    if modifiers.ctrl
+        && let Some(control_byte) = ctrl_key_to_byte(key)
+    {
+        return Some(vec![control_byte]);
+    }
+
+    if modifiers.alt {
+        if let Some(sequence) = alt_modified_key_sequence(key, modifiers.shift) {
+            return Some(sequence);
+        }
+    }
+
+    let bytes: &[u8] = match key {
+        egui::Key::Enter => b"\r",
+        egui::Key::Backspace => b"\x7f",
+        egui::Key::Tab if modifiers.shift => b"\x1b[Z",
+        egui::Key::Tab => b"\t",
+        egui::Key::Escape => b"\x1b",
+        egui::Key::ArrowUp => b"\x1b[A",
+        egui::Key::ArrowDown => b"\x1b[B",
+        egui::Key::ArrowRight => b"\x1b[C",
+        egui::Key::ArrowLeft => b"\x1b[D",
+        egui::Key::Home => b"\x1b[H",
+        egui::Key::End => b"\x1b[F",
+        egui::Key::Insert => b"\x1b[2~",
+        egui::Key::Delete => b"\x1b[3~",
+        egui::Key::PageUp => b"\x1b[5~",
+        egui::Key::PageDown => b"\x1b[6~",
+        egui::Key::F1 => b"\x1bOP",
+        egui::Key::F2 => b"\x1bOQ",
+        egui::Key::F3 => b"\x1bOR",
+        egui::Key::F4 => b"\x1bOS",
+        egui::Key::F5 => b"\x1b[15~",
+        egui::Key::F6 => b"\x1b[17~",
+        egui::Key::F7 => b"\x1b[18~",
+        egui::Key::F8 => b"\x1b[19~",
+        egui::Key::F9 => b"\x1b[20~",
+        egui::Key::F10 => b"\x1b[21~",
+        egui::Key::F11 => b"\x1b[23~",
+        egui::Key::F12 => b"\x1b[24~",
+        _ => return None,
+    };
+
+    Some(bytes.to_vec())
+}
+
+fn alt_modified_key_sequence(key: egui::Key, shift: bool) -> Option<Vec<u8>> {
+    let modifier = if shift { 4 } else { 3 };
+    let sequence = match key {
+        egui::Key::ArrowUp => format!("\x1b[1;{modifier}A"),
+        egui::Key::ArrowDown => format!("\x1b[1;{modifier}B"),
+        egui::Key::ArrowRight => format!("\x1b[1;{modifier}C"),
+        egui::Key::ArrowLeft => format!("\x1b[1;{modifier}D"),
+        egui::Key::Home => format!("\x1b[1;{modifier}H"),
+        egui::Key::End => format!("\x1b[1;{modifier}F"),
+        egui::Key::Insert => format!("\x1b[2;{modifier}~"),
+        egui::Key::Delete => format!("\x1b[3;{modifier}~"),
+        egui::Key::PageUp => format!("\x1b[5;{modifier}~"),
+        egui::Key::PageDown => format!("\x1b[6;{modifier}~"),
+        egui::Key::F1 => format!("\x1b[1;{modifier}P"),
+        egui::Key::F2 => format!("\x1b[1;{modifier}Q"),
+        egui::Key::F3 => format!("\x1b[1;{modifier}R"),
+        egui::Key::F4 => format!("\x1b[1;{modifier}S"),
+        egui::Key::F5 => format!("\x1b[15;{modifier}~"),
+        egui::Key::F6 => format!("\x1b[17;{modifier}~"),
+        egui::Key::F7 => format!("\x1b[18;{modifier}~"),
+        egui::Key::F8 => format!("\x1b[19;{modifier}~"),
+        egui::Key::F9 => format!("\x1b[20;{modifier}~"),
+        egui::Key::F10 => format!("\x1b[21;{modifier}~"),
+        egui::Key::F11 => format!("\x1b[23;{modifier}~"),
+        egui::Key::F12 => format!("\x1b[24;{modifier}~"),
+        _ => return None,
+    };
+
+    Some(sequence.into_bytes())
+}
+
+/// Ctrl+A through Ctrl+Z are the control bytes 0x01 through 0x1A, in order.
+fn ctrl_key_to_byte(key: egui::Key) -> Option<u8> {
+    let mut name = key.name().chars();
+    match (name.next(), name.next()) {
+        (Some(letter @ 'A'..='Z'), None) => Some(letter as u8 - b'A' + 1),
+        _ => None,
+    }
+}
+
+fn snapshot_to_plain_text(snapshot: &TerminalSnapshot) -> String {
+    let mut lines = Vec::with_capacity(snapshot.rows.len());
+    for row in &snapshot.rows {
+        let mut line = String::new();
+        for span in row {
+            line.push_str(&span.text);
+        }
+        lines.push(line.trim_end_matches(' ').to_owned());
+    }
+    lines.join("\n")
+}
+
+fn format_session_title() -> String {
+    let user = std::env::var("USER").unwrap_or_else(|_| "user".to_owned());
+    let host = std::env::var("HOSTNAME")
+        .or_else(|_| std::env::var("COMPUTERNAME"))
+        .unwrap_or_else(|_| "lumi".to_owned());
+    format!("{user}@{host}")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::pty::{CellStyle, StyledSpan};
+    use vt100::Color;
+
+    #[test]
+    fn config_reload_unchanged_when_mtime_matches() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let path = dir.path().join("lumi-term.toml");
+        std::fs::write(
+            &path,
+            toml::to_string_pretty(&AppConfig::default()).expect("serialize"),
+        )
+        .expect("write config");
+
+        let mtime = current_config_mtime(&path);
+        assert!(mtime.is_some(), "written file should have an mtime");
+
+        match poll_config_change(&path, mtime) {
+            ConfigReload::Unchanged => {}
+            _ => panic!("identical mtime must be treated as Unchanged"),
+        }
+    }
+
+    #[test]
+    fn config_reload_reloads_valid_changes() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let path = dir.path().join("lumi-term.toml");
+        std::fs::write(
+            &path,
+            r#"
+window = { title = "First", width = 100.0, height = 50.0 }
+terminal = { font_size = 12.0, scrollback = 500 }
+theme = { background = [1, 2, 3], foreground = [4, 5, 6] }
+"#,
+        )
+        .expect("write config");
+        let old_mtime = current_config_mtime(&path);
+
+        // Give the filesystem a new mtime for the edit.
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        std::fs::write(
+            &path,
+            r#"
+window = { title = "Second", width = 200.0, height = 80.0 }
+terminal = { font_size = 14.0, scrollback = 2_000 }
+theme = { background = [9, 9, 9], foreground = [240, 240, 240] }
+"#,
+        )
+        .expect("rewrite config");
+
+        match poll_config_change(&path, old_mtime) {
+            ConfigReload::Reloaded(config, _) => {
+                assert_eq!(config.window.title, "Second");
+                assert_eq!(config.terminal.scrollback, 2_000);
+            }
+            _ => panic!("a valid edited config must reload"),
+        }
+    }
+
+    #[test]
+    fn config_reload_reports_invalid_edit_without_crashing() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let path = dir.path().join("lumi-term.toml");
+        std::fs::write(
+            &path,
+            toml::to_string_pretty(&AppConfig::default()).expect("serialize"),
+        )
+        .expect("write good config first");
+        let good_mtime = current_config_mtime(&path);
+
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        std::fs::write(&path, "terminal = { scrollback = }").expect("write broken config");
+
+        // A mid-edit broken file must surface as Invalid (keep last good
+        // config), never as a crash or a silent Unchanged.
+        match poll_config_change(&path, good_mtime) {
+            ConfigReload::Invalid(_) => {}
+            ConfigReload::Reloaded(_, _) => panic!("broken config must not parse"),
+            ConfigReload::Unchanged => panic!("changed file must not be reported unchanged"),
+        }
+
+        // And the same broken file on the next poll is correctly skipped.
+        let bad_mtime = current_config_mtime(&path);
+        assert!(matches!(
+            poll_config_change(&path, bad_mtime),
+            ConfigReload::Unchanged
+        ));
+    }
+
+    #[test]
+    fn config_reload_treats_missing_file_as_invalid_not_fatal() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let path = dir.path().join("deleted-mid-session.toml");
+        std::fs::write(
+            &path,
+            toml::to_string_pretty(&AppConfig::default()).expect("s"),
+        )
+        .expect("write config");
+        let mtime = current_config_mtime(&path);
+        std::fs::remove_file(&path).expect("delete config");
+
+        match poll_config_change(&path, mtime) {
+            ConfigReload::Invalid(None) => {}
+            _ => panic!("a deleted config must keep the last good values"),
+        }
+    }
+
+    fn plain_span(text: &str) -> StyledSpan {
+        StyledSpan {
+            text: text.to_owned(),
+            style: CellStyle {
+                fg: Color::Default,
+                bg: Color::Default,
+                bold: false,
+                dim: false,
+                italic: false,
+                underline: false,
+                inverse: false,
+            },
+        }
+
+exec
+/bin/zsh -lc 'git diff -- src/app.rs && git status --short' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zdpSf4/worktree
+ succeeded in 0ms:
+collab: Wait
+exec
+/bin/zsh -lc "sed -n '535,570p' src/app.rs; sed -n '290,430p' src/app.rs" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zdpSf4/worktree
+ succeeded in 0ms:
+                    .stroke(Stroke::new(1.0, palette.window_border.gamma_multiply(0.5)))
+                    .corner_radius(CornerRadius {
+                        nw: 0,
+                        ne: 0,
+                        sw: 0,
+                        se: 16,
+                    })
+                    .inner_margin(Margin::symmetric(10, 8)),
+            )
+            .show_collapsible(ui, &mut open, |ui| {
+                draw_agent_rows(
+                    ui,
+                    &self.tabs,
+                    self.chrome.active_tab(self.tabs.len()),
+                    palette,
+                )
+            });
+        self.agent_sidebar_open = open;
+
+        if let Some(clicked) = clicked.and_then(|panel| panel.inner) {
+            self.chrome.set_active_tab(clicked, self.tabs.len());
+        }
+    }
+
+    fn draw_terminal_surface(
+        &mut self,
+        ui: &mut egui::Ui,
+        palette: ChromePalette,
+        ctx: &egui::Context,
+    ) {
+        let theme_bg = Color32::from_rgba_unmultiplied(
+            self.config.theme.background[0],
+            self.config.theme.background[1],
+            self.config.theme.background[2],
+            84,
+        );
+        // While the search field is focused, keystrokes belong to it; don't
+        // also forward them to the PTY. Recomputed per event rather than
+        // hoisted out of the loop: egui delivers everything accumulated since
+        // the last frame in one batch, so a Cmd+F and a keypress arriving
+        // together would otherwise send that key to the shell. The
+        // `grab_focus` term covers the frame the bar opens, before the widget
+        // reports focus.
+        let scroll_delta = ctx.input(|input| input.smooth_scroll_delta.y);
+        let wheel_lines = (scroll_delta / self.config.terminal.font_size.max(1.0)).round() as i32;
+        if wheel_lines != 0
+            && let Some(tab) = self.active_tab_mut()
+        {
+            tab.session.scroll_by_lines(wheel_lines);
+        }
+
+        let events = ctx.input(|input| input.events.clone());
+        for event in events {
+            let search_owns_keys = self.search.owns_keys();
+            match event {
+                egui::Event::Copy => {
+                    // With the search field focused, the platform copy belongs
+                    // to the text in it, not to the screen behind it.
+                    if !search_owns_keys {
+                        self.copy_visible_text(ctx);
+                    }
+                }
+                egui::Event::Text(text) => {
+                    if search_owns_keys {
+                        continue;
+                    }
+                    let filtered: String = text.chars().filter(|char| !char.is_control()).collect();
+                    if !filtered.is_empty() {
+                        self.write_active(filtered.as_bytes());
+                    }
+                }
+                egui::Event::Paste(text) => {
+                    if search_owns_keys {
+                        continue;
+                    }
+                    let bracketed = self
+                        .active_tab()
+                        .is_some_and(|tab| tab.session.bracketed_paste());
+                    if let Some(bytes) = paste_bytes(&text, bracketed) {
+                        self.write_active(&bytes);
+                    }
+                }
+                egui::Event::Key {
+                    key,
+                    pressed: true,
+                    modifiers,
+                    ..
+                } => {
+                    if key == egui::Key::F && (modifiers.command || modifiers.ctrl) {
+                        self.search.toggle();
+                        continue;
+                    }
+                    if key == egui::Key::W && modifiers.command && modifiers.shift {
+                        self.close_active_tab();
+                        continue;
+                    }
+                    if key == egui::Key::T && modifiers.command {
+                        self.create_tab("Shell");
+                        continue;
+                    }
+                    if key == egui::Key::C
+                        && modifiers.shift
+                        && (modifiers.command || modifiers.ctrl)
+                    {
+                        // Screen copy is an app chord, so it works even while
+                        // the search field has the keyboard.
+                        self.copy_visible_text(ctx);
+                        continue;
+                    }
+                    if key == egui::Key::Escape && self.search.open {
+                        self.search.close();
+                        continue;
+                    }
+
+                    if search_owns_keys {
+                        continue;
+                    }
+
+                    if key == egui::Key::PageUp && modifiers.shift {
+                        if let Some(tab) = self.active_tab_mut() {
+                            tab.session.scroll_by_lines(10);
+                        }
+                        continue;
+                    }
+                    if key == egui::Key::PageDown && modifiers.shift {
+                        if let Some(tab) = self.active_tab_mut() {
+                            tab.session.scroll_by_lines(-10);
+                        }
+                        continue;
+                    }
+                    if key == egui::Key::End && modifiers.ctrl {
+                        if let Some(tab) = self.active_tab_mut() {
+                            tab.session.jump_to_live_output();
+                        }
+                        continue;
+                    }
+                    if let Some(bytes) = map_key_to_bytes(key, modifiers) {
+                        self.write_active(&bytes);
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+
+    /// The one way input reaches the shell. Typing at a prompt means looking
+    /// at the prompt, so anything sent also leaves the scrollback view.
+    fn write_active(&mut self, bytes: &[u8]) {
+        let Some(tab) = self.active_tab_mut() else {
+            return;
+        };
+        tab.session.jump_to_live_output();
+        if let Err(error) = tab.session.write(bytes) {
+            self.status_message = Some(format!("input error: {error}"));
+        }
+    }
+
+    fn sync_size(&mut self, width: f32, height: f32, ctx: &egui::Context) {
+        let metrics = cell_metrics_from_context(ctx, self.config.terminal.font_size);
+        let (rows, cols) = estimate_grid_size(width, height, metrics);
+        if rows == self.rows && cols == self.cols {
+            return;
+        }
+
+        self.rows = rows;
+        self.cols = cols;
+        for tab in &mut self.tabs {
+            // One tab failing to resize must not leave the rest of them on the
+            // old grid, so report and carry on rather than bailing out.
+            if let Err(error) = tab.session.resize(rows, cols) {
+                self.status_message = Some(format!("resize error: {error}"));
+            }
+        }
+    }
+
+    fn draw_titlebar(&mut self, ui: &mut egui::Ui, palette: ChromePalette, ctx: &egui::Context) {
+        Frame::new()
+
+collab: Wait
+collab: Wait
+codex
+The delegated refactor worker has not returned within a minute, so I’m keeping the critical path moving with the already-confirmed design. The shared state shape is simple: every tab selection should go through one app-level method that passes the current tab count to `ChromeState`; creation and closing will call it after changing the vector, and click-based switching will call it directly.
+collab: CloseAgent
+2026-12-28T22:11:28.554294Z ERROR codex_core::tools::router: error=apply_patch verification failed: Failed to find expected lines in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zdpSf4/worktree/src/app.rs:
+    fn active_tab_mut(&mut self) -> Option<&mut TerminalTab> {
+        let active = self.chrome.active_tab(self.tabs.len());
+        self.tabs.get_mut(active)
+    }
+
+    fn create_tab(&mut self, title: impl Into<String>) {
+exec
+/bin/zsh -lc 'git status --short' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zdpSf4/worktree
+ succeeded in 0ms:
+ M src/app.rs
+
+exec
+/bin/zsh -lc "sed -n '230,275p' src/app.rs; rg -n \"select_tab|set_active_tab\" src/app.rs; git diff -- src/app.rs" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zdpSf4/worktree
+ succeeded in 0ms:
+        config.window.title = title;
+        Self::blank(config, Some(message))
+    }
+
+    fn active_tab(&self) -> Option<&TerminalTab> {
+        self.tabs.get(self.chrome.active_tab(self.tabs.len()))
+    }
+
+    fn active_tab_mut(&mut self) -> Option<&mut TerminalTab> {
+        let active = self.chrome.active_tab(self.tabs.len());
+        self.tabs.get_mut(active)
+    }
+
+    fn select_tab(&mut self, index: usize) {
+        self.chrome.set_active_tab(index, self.tabs.len());
+    }
+
+    fn create_tab(&mut self, title: impl Into<String>) {
+        let id = self.next_tab_id;
+        self.next_tab_id += 1;
+        match TerminalTab::spawn(id, title, self.rows, self.cols, &self.config.terminal) {
+            Ok(tab) => {
+                self.tabs.push(tab);
+                self.select_tab(self.tabs.len() - 1);
+            }
+            Err(error) => {
+                self.status_message = Some(format!("new tab failed: {error}"));
+            }
+        }
+    }
+
+    /// Closes the active tab and kills its session. The last tab stays:
+    /// closing it would leave a window with nothing to show.
+    fn close_active_tab(&mut self) {
+        if self.tabs.len() <= 1 {
+            return;
+        }
+        let active = self.chrome.active_tab(self.tabs.len());
+        let mut tab = self.tabs.remove(active);
+        tab.session.shutdown();
+        let next = active.min(self.tabs.len() - 1);
+        self.select_tab(next);
+    }
+
+    fn restart_active_tab(&mut self) {
+        let active = self.chrome.active_tab(self.tabs.len());
+243:    fn select_tab(&mut self, index: usize) {
+244:        self.chrome.set_active_tab(index, self.tabs.len());
+253:                self.select_tab(self.tabs.len() - 1);
+271:        self.select_tab(next);
+473:                                self.select_tab(next);
+520:                        self.select_tab(index);
+529:                                self.select_tab(previous);
+568:            self.select_tab(clicked);
+diff --git a/src/app.rs b/src/app.rs
+index 4d8244b..810a7f2 100644
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -240,14 +240,17 @@ impl LumiTermApp {
+         self.tabs.get_mut(active)
+     }
+ 
++    fn select_tab(&mut self, index: usize) {
++        self.chrome.set_active_tab(index, self.tabs.len());
++    }
++
+     fn create_tab(&mut self, title: impl Into<String>) {
+         let id = self.next_tab_id;
+         self.next_tab_id += 1;
+         match TerminalTab::spawn(id, title, self.rows, self.cols, &self.config.terminal) {
+             Ok(tab) => {
+                 self.tabs.push(tab);
+-                self.chrome
+-                    .set_active_tab(self.tabs.len() - 1, self.tabs.len());
++                self.select_tab(self.tabs.len() - 1);
+             }
+             Err(error) => {
+                 self.status_message = Some(format!("new tab failed: {error}"));
+@@ -265,7 +268,7 @@ impl LumiTermApp {
+         let mut tab = self.tabs.remove(active);
+         tab.session.shutdown();
+         let next = active.min(self.tabs.len() - 1);
+-        self.chrome.set_active_tab(next, self.tabs.len());
++        self.select_tab(next);
+     }
+ 
+     fn restart_active_tab(&mut self) {
+@@ -463,7 +466,12 @@ impl LumiTermApp {
+ 
+                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                         if draw_icon_button(ui, "▦", palette) {
+-                            self.chrome.next_tab(self.tabs.len());
++                            let tab_count = self.tabs.len();
++                            if tab_count > 0 {
++                                self.chrome.next_tab(tab_count);
++                                let next = self.chrome.active_tab(tab_count);
++                                self.select_tab(next);
++                            }
+                         }
+                         if draw_icon_button(ui, "▤", palette) {
+                             self.agent_sidebar_open = !self.agent_sidebar_open;
+@@ -509,12 +517,17 @@ impl LumiTermApp {
+                     }
+ 
+                     if let Some(index) = clicked_tab {
+-                        self.chrome.set_active_tab(index, tab_count);
++                        self.select_tab(index);
+                     }
+ 
+                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                         if draw_icon_button(ui, "▣", palette) {
+-                            self.chrome.previous_tab(self.tabs.len());
++                            let tab_count = self.tabs.len();
++                            if tab_count > 0 {
++                                self.chrome.previous_tab(tab_count);
++                                let previous = self.chrome.active_tab(tab_count);
++                                self.select_tab(previous);
++                            }
+                         }
+                     });
+                 });
+@@ -552,7 +565,7 @@ impl LumiTermApp {
+         self.agent_sidebar_open = open;
+ 
+         if let Some(clicked) = clicked.and_then(|panel| panel.inner) {
+-            self.chrome.set_active_tab(clicked, self.tabs.len());
++            self.select_tab(clicked);
+         }
+     }
+ 
+
+exec
+/bin/zsh -lc 'cargo fmt -- --check' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zdpSf4/worktree
+ succeeded in 195ms:
+codex
+The refactor is now localized to `src/app.rs`. `select_tab` is the single app-level selection path, and creation, closing, tab-chip clicks, sidebar clicks, and next/previous switching all use it. The baseline suite had 78 passing tests before the edit; I’m running the same suite plus Clippy against the edited tree now.
+exec
+/bin/zsh -lc 'git diff --check && git diff --stat && git diff -- src/app.rs' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zdpSf4/worktree
+ succeeded in 0ms:
+ src/app.rs | 27 ++++++++++++++++++++-------
+ 1 file changed, 20 insertions(+), 7 deletions(-)
+diff --git a/src/app.rs b/src/app.rs
+index 4d8244b..810a7f2 100644
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -240,14 +240,17 @@ impl LumiTermApp {
+         self.tabs.get_mut(active)
+     }
+ 
++    fn select_tab(&mut self, index: usize) {
++        self.chrome.set_active_tab(index, self.tabs.len());
++    }
++
+     fn create_tab(&mut self, title: impl Into<String>) {
+         let id = self.next_tab_id;
+         self.next_tab_id += 1;
+         match TerminalTab::spawn(id, title, self.rows, self.cols, &self.config.terminal) {
+             Ok(tab) => {
+                 self.tabs.push(tab);
+-                self.chrome
+-                    .set_active_tab(self.tabs.len() - 1, self.tabs.len());
++                self.select_tab(self.tabs.len() - 1);
+             }
+             Err(error) => {
+                 self.status_message = Some(format!("new tab failed: {error}"));
+@@ -265,7 +268,7 @@ impl LumiTermApp {
+         let mut tab = self.tabs.remove(active);
+         tab.session.shutdown();
+         let next = active.min(self.tabs.len() - 1);
+-        self.chrome.set_active_tab(next, self.tabs.len());
++        self.select_tab(next);
+     }
+ 
+     fn restart_active_tab(&mut self) {
+@@ -463,7 +466,12 @@ impl LumiTermApp {
+ 
+                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                         if draw_icon_button(ui, "▦", palette) {
+-                            self.chrome.next_tab(self.tabs.len());
++                            let tab_count = self.tabs.len();
++                            if tab_count > 0 {
++                                self.chrome.next_tab(tab_count);
++                                let next = self.chrome.active_tab(tab_count);
++                                self.select_tab(next);
++                            }
+                         }
+                         if draw_icon_button(ui, "▤", palette) {
+                             self.agent_sidebar_open = !self.agent_sidebar_open;
+@@ -509,12 +517,17 @@ impl LumiTermApp {
+                     }
+ 
+                     if let Some(index) = clicked_tab {
+-                        self.chrome.set_active_tab(index, tab_count);
++                        self.select_tab(index);
+                     }
+ 
+                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                         if draw_icon_button(ui, "▣", palette) {
+-                            self.chrome.previous_tab(self.tabs.len());
++                            let tab_count = self.tabs.len();
++                            if tab_count > 0 {
++                                self.chrome.previous_tab(tab_count);
++                                let previous = self.chrome.active_tab(tab_count);
++                                self.select_tab(previous);
++                            }
+                         }
+                     });
+                 });
+@@ -552,7 +565,7 @@ impl LumiTermApp {
+         self.agent_sidebar_open = open;
+ 
+         if let Some(clicked) = clicked.and_then(|panel| panel.inner) {
+-            self.chrome.set_active_tab(clicked, self.tabs.len());
++            self.select_tab(clicked);
+         }
+     }
+ 
+
+exec
+/bin/zsh -lc 'CARGO_TARGET_DIR=/private/tmp/lumi-term-cargo-target cargo test' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zdpSf4/worktree
+exec
+/bin/zsh -lc 'CARGO_TARGET_DIR=/private/tmp/lumi-term-cargo-target cargo clippy --all-targets --all-features -- -D warnings' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zdpSf4/worktree
+ succeeded in 1735ms:
+    Checking lumi-term v0.2.0 (/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zdpSf4/worktree)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.69s
+
+ succeeded in 4219ms:
+    Blocking waiting for file lock on build directory
+   Compiling lumi-term v0.2.0 (/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zdpSf4/worktree)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.22s
+     Running unittests src/main.rs (/private/tmp/lumi-term-cargo-target/debug/deps/lumi_term-f483273540dc4446)
+
+running 78 tests
+test app::tests::alt_modified_sequence_uses_modifier_4_with_shift ... ok
+test app::tests::alt_modified_sequence_uses_modifier_3_without_shift ... ok
+test agent_status::tests::a_new_agent_pid_restarts_the_run_clock ... ok
+test agent_status::tests::matches_agents_by_executable_basename_only ... ok
+test agent_status::tests::agent_moves_from_running_to_idle_to_exited ... ok
+test app::tests::append_span_applies_bold_brightening_and_inverse ... ok
+test app::tests::append_span_maps_cell_style_to_text_format ... ok
+test app::tests::chrome_palette_default_matches_the_default_opacity_profile ... ok
+test agent_status::tests::notifications_skip_short_agent_runs ... ok
+test app::tests::chrome_palette_wires_each_alpha_slot_independently ... ok
+test agent_status::tests::parses_the_ps_table_and_skips_the_header ... ok
+test agent_status::tests::walks_a_multi_level_tree_from_the_shell_down ... ok
+test app::tests::ctrl_key_to_byte_covers_all_letters_in_order ... ok
+test app::tests::ctrl_takes_precedence_over_alt_for_letter_keys ... ok
+test app::tests::ctrl_with_unmappable_key_falls_through_to_plain_mapping ... ok
+test app::tests::maps_alt_arrows_to_csi_modifier_3_sequences ... ok
+test app::tests::maps_ctrl_letters_to_control_bytes ... ok
+test app::tests::maps_alt_shift_arrows_to_csi_modifier_4_sequences ... ok
+test app::tests::maps_function_keys_to_ss3_and_csi_sequences ... ok
+test app::tests::maps_plain_editing_keys_to_terminal_sequences ... ok
+test app::tests::paste_is_wrapped_only_when_the_shell_asked_for_brackets ... ok
+test app::tests::paste_keeps_line_structure_and_drops_other_controls ... ok
+test app::tests::shift_tab_emits_backwards_tab_sequence ... ok
+test app::tests::snapshot_to_plain_text_empty_snapshot_is_empty_string ... ok
+test app::tests::error_app_starts_with_no_tabs_and_minimal_grid ... ok
+test app::tests::snapshot_to_plain_text_trims_trailing_spaces_per_row ... ok
+test app::tests::unmapped_keys_produce_no_bytes ... ok
+test chrome::tests::active_tab_clamps_to_last_tab_when_out_of_range ... ok
+test chrome::tests::default_opacity_profile_sets_each_alpha ... ok
+test chrome::tests::initializes_active_tab_to_zero ... ok
+test chrome::tests::next_tab_wraps_around_to_first_tab ... ok
+test chrome::tests::previous_tab_wraps_around_to_last_tab ... ok
+test chrome::tests::reducing_tab_count_clamps_active_tab ... ok
+test chrome::tests::set_active_tab_is_noop_when_there_are_no_tabs ... ok
+test chrome::tests::toggle_maximized_flips_window_state ... ok
+test chrome::tests::zero_tab_count_resets_active_tab ... ok
+test app::tests::config_reload_treats_missing_file_as_invalid_not_fatal ... ok
+test app::tests::config_reload_unchanged_when_mtime_matches ... ok
+test config::tests::config_path_targets_lumi_term_toml ... ok
+test config::tests::creates_default_config_when_missing ... ok
+test config::tests::rejects_config_with_wrong_field_types ... ok
+test config::tests::rejects_config_missing_required_fields ... ok
+test config::tests::ignores_unknown_fields ... ok
+test config::tests::rejects_invalid_toml ... ok
+test pty::tests::colors_roundtrip_through_cell_style ... ok
+test pty::tests::cursor_inversion_disappears_in_scrollback ... ok
+test pty::tests::cursor_is_rendered_inverse_on_live_screen_only ... ok
+test pty::tests::empty_screen_has_one_space_span_per_cell ... ok
+test pty::tests::plain_text_becomes_single_span_per_row ... ok
+test config::tests::roundtrips_through_toml ... ok
+test pty::tests::search_finds_a_match_in_scrollback_and_leaves_it_visible ... ok
+test pty::tests::scrolling_saturates_at_both_ends ... ok
+test pty::tests::search_ignores_empty_and_whitespace_only_queries ... ok
+test pty::tests::search_returns_the_nearest_match_not_the_oldest ... ok
+test pty::tests::search_without_a_match_restores_the_previous_position ... ok
+test pty::tests::sgr_attributes_roundtrip_through_cell_style ... ok
+test pty::tests::sgr_intensity_is_a_single_axis_with_last_one_wins ... ok
+test config::tests::write_to_disk_creates_missing_parent_directories ... ok
+test pty::tests::style_changes_split_spans ... ok
+test pty::tests::wide_characters_occupy_two_columns_but_one_span ... ok
+test render::tests::degenerate_cell_metrics_are_floored_at_one_pixel ... ok
+test render::tests::estimates_grid_from_window_and_cell_metrics ... ok
+test render::tests::fallback_cell_metrics_scale_with_font_size ... ok
+test render::tests::grid_size_never_drops_below_minimum ... ok
+test render::tests::resolve_colors_bold_brightens_and_dim_darkens ... ok
+test render::tests::resolve_colors_default_style_uses_theme_palette ... ok
+test render::tests::resolve_colors_inverse_swaps_foreground_and_background ... ok
+test render::tests::resolve_vt_color_maps_each_color_variant ... ok
+test render::tests::xterm_ansi_16_colors_match_palette ... ok
+test render::tests::xterm_color_cube_edges_are_consistent ... ok
+test render::tests::xterm_gray_ramp_starts_at_8_and_steps_by_10 ... ok
+test app::tests::config_reload_reports_invalid_edit_without_crashing ... ok
+test app::tests::config_reload_reloads_valid_changes ... ok
+test pty::tests::shutdown_then_drop_is_idempotent ... ok
+test pty::tests::dropping_a_session_kills_and_reaps_the_shell ... ok
+test app::tests::scrolling_a_tab_redraws_the_grid_it_draws ... ok
+test app::tests::parsed_output_marks_the_view_stale_until_it_is_rebuilt ... ok
+test pty::tests::search_terminates_and_is_responsive_on_a_deep_scrollback ... ok
+
+test result: ok. 78 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.78s
+
+
+codex
+Refactored tab management in [src/app.rs](/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zdpSf4/worktree/src/app.rs:243) to use one `select_tab` helper for creation, closing, and switching.
+
+Verification passed:
+
+- `cargo test`: 78 passed
+- `cargo clippy --all-targets --all-features -- -D warnings`
+- `cargo fmt -- --check`
+
+The change follows the laziness and domain-modeling principles by centralizing the active-tab invariant without adding new abstraction layers.
+tokens used
+67,432

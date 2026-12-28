@@ -1,0 +1,25 @@
+diff --git a/src/agent_status.rs b/src/agent_status.rs
+index 0447772..7d3918e 100644
+--- a/src/agent_status.rs
++++ b/src/agent_status.rs
+@@ -418,6 +418,20 @@ mod tests {
+         );
+     }
+ 
++    #[test]
++    fn transitions_to_idle_after_exactly_ten_seconds_of_silence() {
++        let started = Instant::now();
++        let mut status = AgentStatus::default();
++        status.record(Some(AGENT), started);
++
++        assert_eq!(status.state(Duration::from_secs(9)), AgentState::Running);
++        assert_eq!(
++            status.state(Duration::from_secs(10)),
++            AgentState::Idle,
++            "must be Idle at exactly 10s"
++        );
++    }
++
+     #[test]
+     fn agent_moves_from_running_to_idle_to_exited() {
+         let started = Instant::now();

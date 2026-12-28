@@ -1,0 +1,15 @@
+Implemented character escape handling in [sema_const.c](/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-8yUDDB/worktree/src/ccompiler/sema_const.c:112):
+
+- `\a` → 7
+- `\b` → 8
+- `\f` → 12
+- `\v` → 11
+
+Added regression test: [char_escape_values.c](/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-8yUDDB/worktree/tests/regressions/char_escape_values.c)
+
+Verified:
+
+- `make test` — all 25 suites passed
+- Regression differential suite passed
+- ASan/UBSan fuzz harness passed on examples
+

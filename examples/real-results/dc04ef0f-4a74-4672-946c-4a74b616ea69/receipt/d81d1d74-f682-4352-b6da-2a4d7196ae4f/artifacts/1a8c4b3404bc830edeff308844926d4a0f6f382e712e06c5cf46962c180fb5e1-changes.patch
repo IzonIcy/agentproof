@@ -1,0 +1,52 @@
+diff --git a/src/app.rs b/src/app.rs
+index 4d8244b..7f11740 100644
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -231,6 +231,10 @@ impl LumiTermApp {
+         Self::blank(config, Some(message))
+     }
+ 
++    fn switch_tab(&mut self, index: usize) {
++        self.chrome.set_active_tab(index, self.tabs.len());
++    }
++
+     fn active_tab(&self) -> Option<&TerminalTab> {
+         self.tabs.get(self.chrome.active_tab(self.tabs.len()))
+     }
+@@ -246,8 +250,7 @@ impl LumiTermApp {
+         match TerminalTab::spawn(id, title, self.rows, self.cols, &self.config.terminal) {
+             Ok(tab) => {
+                 self.tabs.push(tab);
+-                self.chrome
+-                    .set_active_tab(self.tabs.len() - 1, self.tabs.len());
++                self.switch_tab(self.tabs.len() - 1);
+             }
+             Err(error) => {
+                 self.status_message = Some(format!("new tab failed: {error}"));
+@@ -265,7 +268,7 @@ impl LumiTermApp {
+         let mut tab = self.tabs.remove(active);
+         tab.session.shutdown();
+         let next = active.min(self.tabs.len() - 1);
+-        self.chrome.set_active_tab(next, self.tabs.len());
++        self.switch_tab(next);
+     }
+ 
+     fn restart_active_tab(&mut self) {
+@@ -509,7 +512,7 @@ impl LumiTermApp {
+                     }
+ 
+                     if let Some(index) = clicked_tab {
+-                        self.chrome.set_active_tab(index, tab_count);
++                        self.switch_tab(index);
+                     }
+ 
+                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+@@ -552,7 +555,7 @@ impl LumiTermApp {
+         self.agent_sidebar_open = open;
+ 
+         if let Some(clicked) = clicked.and_then(|panel| panel.inner) {
+-            self.chrome.set_active_tab(clicked, self.tabs.len());
++            self.switch_tab(clicked);
+         }
+     }
+ 

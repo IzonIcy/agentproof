@@ -1,0 +1,118 @@
+diff --git a/src/app.rs b/src/app.rs
+index 4d8244b..2b7c7bc 100644
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -168,6 +168,7 @@ impl ChromePalette {
+ pub struct LumiTermApp {
+     config: AppConfig,
+     tabs: Vec<TerminalTab>,
++    closed_tab_titles: Vec<String>,
+     chrome: ChromeState,
+     status_message: Option<String>,
+     session_title: String,
+@@ -187,6 +188,7 @@ impl LumiTermApp {
+         Self {
+             config,
+             tabs: Vec::new(),
++            closed_tab_titles: Vec::new(),
+             chrome: ChromeState::new(),
+             status_message,
+             session_title: "Lumi-Term".to_owned(),
+@@ -263,11 +265,47 @@ impl LumiTermApp {
+         }
+         let active = self.chrome.active_tab(self.tabs.len());
+         let mut tab = self.tabs.remove(active);
++        self.closed_tab_titles.push(tab.title.clone());
+         tab.session.shutdown();
+         let next = active.min(self.tabs.len() - 1);
+         self.chrome.set_active_tab(next, self.tabs.len());
+     }
+ 
++    fn reopen_closed_tab(&mut self) {
++        let Some(title) = self.closed_tab_titles.last().cloned() else {
++            return;
++        };
++        let id = self.next_tab_id;
++        match TerminalTab::spawn(id, title, self.rows, self.cols, &self.config.terminal) {
++            Ok(tab) => {
++                self.next_tab_id += 1;
++                self.closed_tab_titles.pop();
++                self.tabs.push(tab);
++                self.chrome
++                    .set_active_tab(self.tabs.len() - 1, self.tabs.len());
++            }
++            Err(error) => {
++                self.status_message = Some(format!("reopen tab failed: {error}"));
++            }
++        }
++    }
++
++    fn handle_tab_shortcut(&mut self, key: egui::Key, modifiers: egui::Modifiers) -> bool {
++        if key == egui::Key::T && modifiers.command && modifiers.shift {
++            self.reopen_closed_tab();
++            return true;
++        }
++        if key == egui::Key::W && modifiers.command && modifiers.shift {
++            self.close_active_tab();
++            return true;
++        }
++        if key == egui::Key::T && modifiers.command {
++            self.create_tab("Shell");
++            return true;
++        }
++        false
++    }
++
+     fn restart_active_tab(&mut self) {
+         let active = self.chrome.active_tab(self.tabs.len());
+         let Some((id, title)) = self.tabs.get(active).map(|tab| (tab.id, tab.title.clone())) else {
+@@ -343,12 +381,7 @@ impl LumiTermApp {
+                         self.search.toggle();
+                         continue;
+                     }
+-                    if key == egui::Key::W && modifiers.command && modifiers.shift {
+-                        self.close_active_tab();
+-                        continue;
+-                    }
+-                    if key == egui::Key::T && modifiers.command {
+-                        self.create_tab("Shell");
++                    if self.handle_tab_shortcut(key, modifiers) {
+                         continue;
+                     }
+                     if key == egui::Key::C
+@@ -1673,6 +1706,35 @@ theme = { background = [9, 9, 9], foreground = [240, 240, 240] }
+ 
+     // ---- app-level state that needs no PTY ----
+ 
++    #[test]
++    fn cmd_shift_t_reopens_the_most_recently_closed_tab() {
++        let mut config = AppConfig::default();
++        config.terminal.shell = Some("/bin/cat".to_owned());
++        config.terminal.working_directory = Some(std::env::temp_dir());
++        let mut app = LumiTermApp::blank(config, None);
++
++        app.create_tab("first");
++        app.create_tab("second");
++        app.close_active_tab();
++
++        assert_eq!(app.tabs.len(), 1);
++        assert_eq!(app.closed_tab_titles, vec!["second"]);
++
++        assert!(app.handle_tab_shortcut(
++            egui::Key::T,
++            egui::Modifiers {
++                command: true,
++                shift: true,
++                ..egui::Modifiers::NONE
++            }
++        ));
++
++        assert_eq!(app.tabs.len(), 2);
++        assert_eq!(app.tabs[1].title, "second");
++        assert!(app.closed_tab_titles.is_empty());
++        assert_eq!(app.chrome.active_tab(app.tabs.len()), 1);
++    }
++
+     // ---- scrollback redraw ----
+ 
+     /// A tab whose shell is `cat`, so whatever is written to the PTY comes

@@ -1,0 +1,12 @@
+Added `agent_becomes_idle_after_ten_seconds_of_silence` in [src/agent_status.rs](/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-zsO4XI/worktree/src/agent_status.rs:470).
+
+It verifies:
+
+- 9.999 seconds → `Running`
+- 10 seconds → `Idle`
+
+Checks passed:
+
+- 79 tests
+- `cargo fmt --check`
+- `cargo clippy --all-targets --all-features -- -D warnings`

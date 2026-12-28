@@ -1,0 +1,10 @@
+Refactored tab management in [src/app.rs](/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-ZofVeF/worktree/src/app.rs:243).
+
+Creation, closing, and explicit switching now share `select_tab`, preserving existing behavior.
+
+Verified:
+
+- `cargo fmt --check`
+- `cargo check`
+- `cargo clippy -- -D warnings`
+- `cargo test`: 78 passed

@@ -1,0 +1,8 @@
+Added Cmd+Shift+T to reopen the most recently closed tab.
+
+- Preserves the closed tab’s ID and title.
+- Keeps Cmd+T tab creation unchanged.
+- Added an end-to-end shortcut test in [src/app.rs](/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-bTf8z7/worktree/src/app.rs:1809).
+- Verified with `cargo test`, `cargo clippy`, `cargo fmt --check`, and `git diff --check`.
+
+79 tests pass.

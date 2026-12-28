@@ -1,0 +1,14 @@
+Optimized scrollback search in [src/pty.rs](/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-xUEFLN/worktree/src/pty.rs:240).
+
+- Added a per-session scrollback index with prefix candidate narrowing.
+- Invalidates on PTY output and resize.
+- Added a 10,000-line regression test covering identical results and repeated searches.
+
+Verification passed:
+
+- `cargo test`: 79 tests.
+- `cargo clippy --all-targets --all-features -- -D warnings`
+- `cargo fmt --check`
+- `git diff --check`
+
+The design followed Model the Domain, Test Behavior, and Prove It Works. Independent review was attempted but did not return before timeout.

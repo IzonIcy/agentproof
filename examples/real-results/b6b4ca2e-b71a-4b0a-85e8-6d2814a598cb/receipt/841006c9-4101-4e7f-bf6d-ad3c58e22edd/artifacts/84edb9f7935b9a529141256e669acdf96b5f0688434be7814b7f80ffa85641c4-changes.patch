@@ -1,0 +1,51 @@
+diff --git a/src/app.rs b/src/app.rs
+index 4d8244b..9eef30d 100644
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -240,14 +240,17 @@ impl LumiTermApp {
+         self.tabs.get_mut(active)
+     }
+ 
++    fn set_tab_index(&mut self, index: usize) {
++        self.chrome.set_active_tab(index, self.tabs.len());
++    }
++
+     fn create_tab(&mut self, title: impl Into<String>) {
+         let id = self.next_tab_id;
+         self.next_tab_id += 1;
+         match TerminalTab::spawn(id, title, self.rows, self.cols, &self.config.terminal) {
+             Ok(tab) => {
+                 self.tabs.push(tab);
+-                self.chrome
+-                    .set_active_tab(self.tabs.len() - 1, self.tabs.len());
++                self.set_tab_index(self.tabs.len() - 1);
+             }
+             Err(error) => {
+                 self.status_message = Some(format!("new tab failed: {error}"));
+@@ -265,7 +268,7 @@ impl LumiTermApp {
+         let mut tab = self.tabs.remove(active);
+         tab.session.shutdown();
+         let next = active.min(self.tabs.len() - 1);
+-        self.chrome.set_active_tab(next, self.tabs.len());
++        self.set_tab_index(next);
+     }
+ 
+     fn restart_active_tab(&mut self) {
+@@ -509,7 +512,7 @@ impl LumiTermApp {
+                     }
+ 
+                     if let Some(index) = clicked_tab {
+-                        self.chrome.set_active_tab(index, tab_count);
++                        self.set_tab_index(index);
+                     }
+ 
+                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+@@ -552,7 +555,7 @@ impl LumiTermApp {
+         self.agent_sidebar_open = open;
+ 
+         if let Some(clicked) = clicked.and_then(|panel| panel.inner) {
+-            self.chrome.set_active_tab(clicked, self.tabs.len());
++            self.set_tab_index(clicked);
+         }
+     }
+ 

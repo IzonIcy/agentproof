@@ -1,0 +1,3 @@
+The search bar currently runs only when you press Enter or click **Find**, so it doesn’t scan the 10,000-line buffer on every keystroke. The deep-scrollback test already covers a 10,000-line buffer, but it checks one search at a time.
+
+I haven’t changed the code: avoiding a full scan across repeated searches needs a reusable line index, and I haven’t established a safe way to keep that index in sync with PTY output and resizing while preserving the current match behavior.

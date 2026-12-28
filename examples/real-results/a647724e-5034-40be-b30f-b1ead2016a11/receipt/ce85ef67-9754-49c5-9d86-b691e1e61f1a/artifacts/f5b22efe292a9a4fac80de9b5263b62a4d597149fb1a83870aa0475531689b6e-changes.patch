@@ -1,0 +1,25 @@
+diff --git a/src/pty.rs b/src/pty.rs
+index b6542f6..194f54a 100644
+--- a/src/pty.rs
++++ b/src/pty.rs
+@@ -341,18 +341,8 @@ pub fn search_parser_scrollback(parser: &mut Parser, query: &str) -> Option<usiz
+     // Find the top of the scrollback: set_scrollback saturates, so probe
+     // forward in chunks until the requested offset stops being honored.
+     // (set_scrollback clamps internally, so the clamp below is what actually
+-    // ends this loop; the counter guard is belt-and-braces.)
+-    let mut probe = original;
+-    loop {
+-        probe += 512;
+-        screen.set_scrollback(probe);
+-        if screen.scrollback() < probe {
+-            break;
+-        }
+-        if probe > 50_000_000 {
+-            break;
+-        }
+-    }
++    // ends this loop.)
++    screen.set_scrollback(usize::MAX);
+     let top = screen.scrollback();
+ 
+     let mut offset = original;

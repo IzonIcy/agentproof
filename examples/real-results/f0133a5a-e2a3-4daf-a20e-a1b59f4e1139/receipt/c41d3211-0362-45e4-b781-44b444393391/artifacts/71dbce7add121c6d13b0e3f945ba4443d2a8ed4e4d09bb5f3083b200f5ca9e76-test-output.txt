@@ -1,0 +1,4 @@
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/sema_const.c -o build/obj/ccompiler/sema_const.o
+cc -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror build/obj/ccompiler/build.o build/obj/ccompiler/codegen.o build/obj/ccompiler/diagnostic.o build/obj/ccompiler/lexer.o build/obj/ccompiler/main.o build/obj/ccompiler/parser.o build/obj/ccompiler/parser_ast.o build/obj/ccompiler/preprocessor.o build/obj/ccompiler/sema.o build/obj/ccompiler/sema_const.o build/obj/ccompiler/string_index.o build/obj/ccompiler/token.o build/obj/ccompiler/util.o build/obj/ccompiler/x86.o -o build/bin/C-Compiler
+JOBS= sh tests/run_suites.sh
+all suites passed (25 suites, 41273ms of suite time, 8 at a time)

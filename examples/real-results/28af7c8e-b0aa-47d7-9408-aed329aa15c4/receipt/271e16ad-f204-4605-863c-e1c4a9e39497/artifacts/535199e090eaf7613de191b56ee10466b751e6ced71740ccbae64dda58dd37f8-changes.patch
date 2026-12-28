@@ -1,0 +1,87 @@
+diff --git a/src/app.rs b/src/app.rs
+index 4d8244b..7f2c685 100644
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -180,6 +180,7 @@ pub struct LumiTermApp {
+     agent_monitor: AgentMonitor,
+     agent_sidebar_open: bool,
+     next_tab_id: u64,
++    last_closed_tab_title: Option<String>,
+ }
+ 
+ impl LumiTermApp {
+@@ -199,6 +200,7 @@ impl LumiTermApp {
+             agent_monitor: AgentMonitor::new(),
+             agent_sidebar_open: true,
+             next_tab_id: 1,
++            last_closed_tab_title: None,
+         }
+     }
+ 
+@@ -263,11 +265,18 @@ impl LumiTermApp {
+         }
+         let active = self.chrome.active_tab(self.tabs.len());
+         let mut tab = self.tabs.remove(active);
++        self.last_closed_tab_title = Some(tab.title.clone());
+         tab.session.shutdown();
+         let next = active.min(self.tabs.len() - 1);
+         self.chrome.set_active_tab(next, self.tabs.len());
+     }
+ 
++    fn reopen_last_closed_tab(&mut self) {
++        if let Some(title) = self.last_closed_tab_title.take() {
++            self.create_tab(title);
++        }
++    }
++
+     fn restart_active_tab(&mut self) {
+         let active = self.chrome.active_tab(self.tabs.len());
+         let Some((id, title)) = self.tabs.get(active).map(|tab| (tab.id, tab.title.clone())) else {
+@@ -347,6 +356,10 @@ impl LumiTermApp {
+                         self.close_active_tab();
+                         continue;
+                     }
++                    if is_reopen_tab_shortcut(key, modifiers) {
++                        self.reopen_last_closed_tab();
++                        continue;
++                    }
+                     if key == egui::Key::T && modifiers.command {
+                         self.create_tab("Shell");
+                         continue;
+@@ -1019,6 +1032,10 @@ fn paste_bytes(text: &str, bracketed: bool) -> Option<Vec<u8>> {
+     })
+ }
+ 
++fn is_reopen_tab_shortcut(key: egui::Key, modifiers: egui::Modifiers) -> bool {
++    key == egui::Key::T && modifiers.command && modifiers.shift
++}
++
+ fn map_key_to_bytes(key: egui::Key, modifiers: egui::Modifiers) -> Option<Vec<u8>> {
+     if modifiers.ctrl
+         && let Some(control_byte) = ctrl_key_to_byte(key)
+@@ -1260,6 +1277,25 @@ theme = { background = [9, 9, 9], foreground = [240, 240, 240] }
+ 
+     // ---- key to terminal byte mapping ----
+ 
++    #[test]
++    fn cmd_shift_t_is_the_reopen_tab_shortcut() {
++        let modifiers = egui::Modifiers {
++            command: true,
++            shift: true,
++            ..egui::Modifiers::NONE
++        };
++
++        assert!(is_reopen_tab_shortcut(egui::Key::T, modifiers));
++        assert!(!is_reopen_tab_shortcut(
++            egui::Key::T,
++            egui::Modifiers::COMMAND
++        ));
++        assert!(!is_reopen_tab_shortcut(
++            egui::Key::W,
++            modifiers
++        ));
++    }
++
+     #[test]
+     fn maps_plain_editing_keys_to_terminal_sequences() {
+         let none = egui::Modifiers::NONE;

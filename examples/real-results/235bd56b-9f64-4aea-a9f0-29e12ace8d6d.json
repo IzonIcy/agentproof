@@ -1,0 +1,38 @@
+{
+  "id": "235bd56b-9f64-4aea-a9f0-29e12ace8d6d",
+  "taskId": "lumicomp-fix-bug",
+  "startedAt": "2026-12-28T22:32:59.390Z",
+  "finishedAt": "2026-12-28T22:40:19.891Z",
+  "agent": {
+    "harness": "opencode",
+    "model": "google/gemini-3.1-flash-lite"
+  },
+  "result": "timeout",
+  "receiptId": "a98d5877-562e-43a6-a12d-818006e1bf6c",
+  "receiptPath": "examples/real-results/235bd56b-9f64-4aea-a9f0-29e12ace8d6d/receipt/a98d5877-562e-43a6-a12d-818006e1bf6c/receipt.json",
+  "receiptHash": "790bb2cbdf5ae1d555510bc56cf0f6d26308bfafb53655a8dc566e6d9498c576",
+  "durationMs": 440240,
+  "tokens": null,
+  "costUsd": null,
+  "grade": {
+    "passed": false,
+    "exitCode": 1,
+    "output": {
+      "path": "artifacts/917d915bc76fe2a8df76f692019e0a3823cbeb26d4e0ce32c29d3cf74924309e-test-output.txt",
+      "sha256": "917d915bc76fe2a8df76f692019e0a3823cbeb26d4e0ce32c29d3cf74924309e",
+      "bytes": 308,
+      "mediaType": "text/plain"
+    },
+    "reason": "expected exit 0, got 1"
+  },
+  "manifest": {
+    "taskHash": "a828011b24102be6b27801f9ac6ac96bbf1cb1af775799b32ca7b60da1562c8c",
+    "baseCommit": "ef98859a8febe4f7346c88cd0b39b3e1a3566f01",
+    "model": "google/gemini-3.1-flash-lite",
+    "harness": "opencode",
+    "harnessVersion": "opencode v2.6.7",
+    "os": "darwin 27.3.0",
+    "node": "v24.3.0",
+    "createdAt": "2026-12-28T22:32:59.390Z"
+  }
+}

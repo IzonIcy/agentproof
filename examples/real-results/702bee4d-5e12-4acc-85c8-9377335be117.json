@@ -1,0 +1,38 @@
+{
+  "id": "702bee4d-5e12-4acc-85c8-9377335be117",
+  "taskId": "lumiterm-optimize",
+  "startedAt": "2026-12-28T22:56:35.521Z",
+  "finishedAt": "2026-12-28T22:57:08.746Z",
+  "agent": {
+    "harness": "opencode",
+    "model": "google/gemini-3.1-flash-lite"
+  },
+  "result": "fail",
+  "receiptId": "5521fdc2-7aae-4e3d-8815-c8dcd3879e4d",
+  "receiptPath": "examples/real-results/702bee4d-5e12-4acc-85c8-9377335be117/receipt/5521fdc2-7aae-4e3d-8815-c8dcd3879e4d/receipt.json",
+  "receiptHash": "f6800dafac783de75c05a170d851cc24860eea0f7993aee96556d262758a8e37",
+  "durationMs": 32942,
+  "tokens": null,
+  "costUsd": null,
+  "grade": {
+    "passed": false,
+    "exitCode": 1,
+    "output": {
+      "path": "artifacts/7f007410f6ef50cfd86cfb90ca4dcfdfde660a2afb2d1f8cbc6624f44d8dbc3d-test-output.txt",
+      "sha256": "7f007410f6ef50cfd86cfb90ca4dcfdfde660a2afb2d1f8cbc6624f44d8dbc3d",
+      "bytes": 5706,
+      "mediaType": "text/plain"
+    },
+    "reason": "expected exit 0, got 1"
+  },
+  "manifest": {
+    "taskHash": "ed27b24fa013bc1ce768dae362e16fe7b4ba5ffa084c5746426a0587e39b9442",
+    "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+    "model": "google/gemini-3.1-flash-lite",
+    "harness": "opencode",
+    "harnessVersion": "opencode v2.6.7",
+    "os": "darwin 27.3.0",
+    "node": "v24.3.0",
+    "createdAt": "2026-12-28T22:56:35.521Z"
+  }
+}

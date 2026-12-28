@@ -1,0 +1,15 @@
+{
+  "id": "8235733c-d9df-4019-9915-51c29cc23531",
+  "createdAt": "2026-12-28T21:29:33.423Z",
+  "cwd": "/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-3afY69/worktree",
+  "title": "refactor tab management in LumiTerm",
+  "task": {
+    "prompt": "Refactor tab management so tab creation, closing, and switching share one helper instead of repeating the same state updates. Keep the behavior identical and keep the existing tests green.",
+    "repo": "~/Developer/GitHub/Lumi-Term",
+    "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c"
+  },
+  "agent": {
+    "harness": "codex",
+    "model": "gpt-6-luna"
+  }
+}

@@ -1,0 +1,11 @@
+Added a focused boundary test in [src/agent_status.rs:470](/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-fcnWtP/worktree/src/agent_status.rs:470).
+
+It verifies:
+
+- 9 seconds of silence → `Running`
+- Exactly 10 seconds → `Idle`
+
+Validation passed:
+
+- `cargo test`: 79 passed
+- `cargo clippy -- -D warnings`: passed

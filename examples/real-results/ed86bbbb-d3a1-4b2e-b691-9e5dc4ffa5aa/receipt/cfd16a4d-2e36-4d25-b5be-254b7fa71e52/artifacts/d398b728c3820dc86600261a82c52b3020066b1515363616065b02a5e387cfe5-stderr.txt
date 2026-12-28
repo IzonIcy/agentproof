@@ -1,0 +1,180 @@
+[0m
+> build · gemini-3.1-flash-lite
+[0m→ [0mRead src/app.rs 
+> build · gemini-3.1-flash-lite
+[0m← [0mEdit src/app.rs
+Index: src/app.rs
+===================================================================
+--- src/app.rs
++++ src/app.rs
+@@ -179,8 +179,9 @@
+     last_config_poll: std::time::Instant,
+     agent_monitor: AgentMonitor,
+     agent_sidebar_open: bool,
+     next_tab_id: u64,
++    closed_tabs: Vec<TerminalTab>,
+ }
+ 
+ impl LumiTermApp {
+     fn blank(config: AppConfig, status_message: Option<String>) -> Self {
+@@ -198,8 +199,9 @@
+             last_config_poll: std::time::Instant::now(),
+             agent_monitor: AgentMonitor::new(),
+             agent_sidebar_open: true,
+             next_tab_id: 1,
++            closed_tabs: Vec::new(),
+         }
+     }
+ 
+     pub fn new(config: AppConfig) -> Result<Self> {
+
+> build · gemini-3.1-flash-lite
+[0m← [0mEdit src/app.rs
+Index: src/app.rs
+===================================================================
+--- src/app.rs
++++ src/app.rs
+@@ -265,12 +265,35 @@
+         }
+         let active = self.chrome.active_tab(self.tabs.len());
+         let mut tab = self.tabs.remove(active);
+         tab.session.shutdown();
++        self.closed_tabs.push(tab);
+         let next = active.min(self.tabs.len() - 1);
+         self.chrome.set_active_tab(next, self.tabs.len());
+     }
+ 
++    fn reopen_closed_tab(&mut self) {
++        if let Some(mut tab) = self.closed_tabs.pop() {
++            // Need a fresh session because the old one was shut down.
++            match TerminalTab::spawn(
++                tab.id,
++                tab.title.clone(),
++                self.rows,
++                self.cols,
++                &self.config.terminal,
++            ) {
++                Ok(new_tab) => {
++                    self.tabs.push(new_tab);
++                    self.chrome
++                        .set_active_tab(self.tabs.len() - 1, self.tabs.len());
++                }
++                Err(error) => {
++                    self.status_message = Some(format!("reopen tab failed: {error}"));
++                }
++            }
++        }
++    }
++
+     fn restart_active_tab(&mut self) {
+         let active = self.chrome.active_tab(self.tabs.len());
+         let Some((id, title)) = self.tabs.get(active).map(|tab| (tab.id, tab.title.clone())) else {
+             return;
+
+> build · gemini-3.1-flash-lite
+[93m[1m! [0mretrying (attempt 2): Rate limit exceeded for model gemini-3.1-flash-lite (limit: 250000 input tokens per minute on Free Tier). Please retry in 45s or upgrade your tier at https://aistudio.google.com/rate-limit.
+[0m← [0mEdit src/app.rs
+Index: src/app.rs
+===================================================================
+--- src/app.rs
++++ src/app.rs
+@@ -371,8 +371,12 @@
+                     if key == egui::Key::W && modifiers.command && modifiers.shift {
+                         self.close_active_tab();
+                         continue;
+                     }
++                    if key == egui::Key::T && modifiers.command && modifiers.shift {
++                        self.reopen_closed_tab();
++                        continue;
++                    }
+                     if key == egui::Key::T && modifiers.command {
+                         self.create_tab("Shell");
+                         continue;
+                     }
+
+> build · gemini-3.1-flash-lite
+[0m← [0mEdit src/app.rs
+Index: src/app.rs
+===================================================================
+--- src/app.rs
++++ src/app.rs
+@@ -1161,8 +1161,27 @@
+     use crate::pty::{CellStyle, StyledSpan};
+     use vt100::Color;
+ 
+     #[test]
++    fn reopen_closed_tab_restores_last_closed() {
++        let config = AppConfig::default();
++        let mut app = LumiTermApp::new(config).expect("create app");
++
++        // Start with 1 tab ("Shell 1")
++        app.create_tab("Shell 2");
++        app.create_tab("Shell 3");
++        assert_eq!(app.tabs.len(), 3);
++
++        app.close_active_tab(); // closes Shell 3
++        assert_eq!(app.tabs.len(), 2);
++        assert_eq!(app.closed_tabs.len(), 1);
++
++        app.reopen_closed_tab();
++        assert_eq!(app.tabs.len(), 3);
++        assert_eq!(app.tabs.last().unwrap().title, "Shell 3");
++    }
++
++    #[test]
+     fn config_reload_unchanged_when_mtime_matches() {
+         let dir = tempfile::tempdir().expect("temp dir");
+         let path = dir.path().join("lumi-term.toml");
+         std::fs::write(
+
+> build · gemini-3.1-flash-lite
+[0m$ [0mcargo test reopen_closed_tab
+Compiling lumi-term v0.2.0 (/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-misVaV/worktree)
+warning: variable does not need to be mutable
+   --> src/app.rs:275:21
+    |
+275 |         if let Some(mut tab) = self.closed_tabs.pop() {
+    |                     ----^^^
+    |                     |
+    |                     help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `lumi-term` (bin "lumi-term" test) generated 1 warning (run `cargo fix --bin "lumi-term" -p lumi-term --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.37s
+     Running unittests src/main.rs (/Users/ryanbahadori/.cache/taskrun/cargo-target/debug/deps/lumi_term-f483273540dc4446)
+
+running 1 test
+test app::tests::reopen_closed_tab_restores_last_closed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 78 filtered out; finished in 0.26s
+> build · gemini-3.1-flash-lite
+[0m← [0mEdit src/app.rs
+Index: src/app.rs
+===================================================================
+--- src/app.rs
++++ src/app.rs
+@@ -271,9 +271,9 @@
+         self.chrome.set_active_tab(next, self.tabs.len());
+     }
+ 
+     fn reopen_closed_tab(&mut self) {
+-        if let Some(mut tab) = self.closed_tabs.pop() {
++        if let Some(tab) = self.closed_tabs.pop() {
+             // Need a fresh session because the old one was shut down.
+             match TerminalTab::spawn(
+                 tab.id,
+                 tab.title.clone(),
+
+> build · gemini-3.1-flash-lite
+[0m$ [0mcargo test reopen_closed_tab
+Compiling lumi-term v0.2.0 (/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-misVaV/worktree)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.80s
+     Running unittests src/main.rs (/Users/ryanbahadori/.cache/taskrun/cargo-target/debug/deps/lumi_term-f483273540dc4446)
+
+running 1 test
+test app::tests::reopen_closed_tab_restores_last_closed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 78 filtered out; finished in 0.26s
+> build · gemini-3.1-flash-lite
+[93m[1m! [0mretrying (attempt 2): Rate limit exceeded for model gemini-3.1-flash-lite (limit: 250000 input tokens per minute on Free Tier). Please retry in 49s or upgrade your tier at https://aistudio.google.com/rate-limit.

@@ -1,0 +1,1267 @@
+Reading additional input from stdin...
+OpenAI Codex v0.177.4
+--------
+workdir: /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-6e3ITo/worktree
+model: gpt-6-luna
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a2be83-e658-7840-889f-9ede7f50ba17
+--------
+user
+Fix character literal escape handling so '\a', '\b', '\f', and '\v' produce the correct values (7, 8, 12, 11). Add a regression test under tests/ that fails before the fix and passes after it. Keep the existing test suite green.
+2026-12-28T21:17:26.146163Z  WARN codex_mcp_startup: MCP server unavailable server_name="github" reason="startup still pending; omitted from this turn"
+codex
+I’ll trace the character literal escape path, add a focused regression first, then make the smallest fix and run the relevant tests plus the suite.
+exec
+/bin/zsh -lc "git log --oneline -15 && rg -n \"character|escape|\\\\\\\\[abfv]|case 'a'|case 'b'\" src tests" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-6e3ITo/worktree
+ succeeded in 0ms:
+ef98859 drop the hello binary from the docs audit
+8ecc2ac correct stale counts and the verify claim in the docs
+437bdc3 drop the demo recording (#23)
+d2f732f fold sizeof in the front end instead of refusing it at the backend (#22)
+4157422 add a build log for the pipeline and its checks (#21)
+223df99 collapse the backend blocks that were written twice (#20)
+3eac203 remove the werror target that races clean against test (#19)
+42443b5 Merge pull request #18 from IzonIcy/audit/agent-text
+ac392eb merge origin/main into the audit branch
+2d3be38 accept a repeated file-scope declaration (#17)
+7c0313b evaluate the #if condition instead of guessing at it (#16)
+c5e74d5 make the build and the suite enforce two rules AGENTS.md states (#15)
+f4e8d72 run the test suites in parallel (#14)
+c4f9924 name verify for what it runs
+e66ddbb check the generated docs in their own ci job
+src/ccompiler/x86.c:451:            case 'a': cc_builder_append_range(&builder, "\a", 1); break;
+src/ccompiler/x86.c:452:            case 'b': cc_builder_append_range(&builder, "\b", 1); break;
+src/ccompiler/x86.c:453:            case 'f': cc_builder_append_range(&builder, "\f", 1); break;
+src/ccompiler/x86.c:454:            case 'v': cc_builder_append_range(&builder, "\v", 1); break;
+src/ccompiler/main.c:124:        char escaped[8];
+src/ccompiler/main.c:143:            case '\v':
+src/ccompiler/main.c:144:                fragment = "\\v";
+src/ccompiler/main.c:146:            case '\f':
+src/ccompiler/main.c:147:                fragment = "\\f";
+src/ccompiler/main.c:154:                    escaped[0] = (char)ch;
+src/ccompiler/main.c:155:                    escaped[1] = '\0';
+src/ccompiler/main.c:156:                    fragment = escaped;
+src/ccompiler/main.c:158:                    snprintf(escaped, sizeof(escaped), "\\x%02X", ch);
+src/ccompiler/main.c:159:                    fragment = escaped;
+src/ccompiler/main.c:198:static void cc_escape_json_string(const char *src, char *dest, size_t dest_size) {
+src/ccompiler/main.c:245:        char kind_escaped[512];
+src/ccompiler/main.c:246:        cc_escape_json_string(cc_ast_kind_name(node->kind), kind_escaped, sizeof(kind_escaped));
+src/ccompiler/main.c:247:        fprintf(out, "\"kind\": \"%s\",\n", kind_escaped);
+src/ccompiler/main.c:263:            char text_escaped[512];
+src/ccompiler/main.c:264:            cc_escape_json_string(node->text, text_escaped, sizeof(text_escaped));
+src/ccompiler/main.c:265:            fprintf(out, "\"text\": \"%s\"", text_escaped);
+src/ccompiler/lexer.c:350:        if (ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r' || ch == '\v' || ch == '\f') {
+src/ccompiler/lexer.c:606:static void cc_consume_unicode_escape(CCLexer *lexer, CCSpan start, size_t digits, const char *label) {
+src/ccompiler/lexer.c:616:        cc_add_diagnostic(lexer, cc_span_from_start(lexer, start), "%s escape requires exactly %zu hexadecimal digits", label, digits);
+src/ccompiler/lexer.c:620:static void cc_lex_escape_sequence(CCLexer *lexer) {
+src/ccompiler/lexer.c:628:        cc_add_diagnostic(lexer, start, "unfinished escape sequence at end of file");
+src/ccompiler/lexer.c:642:        case 'a':
+src/ccompiler/lexer.c:643:        case 'b':
+src/ccompiler/lexer.c:654:                cc_report_error(lexer, start, "\\x escape requires at least one hexadecimal digit");
+src/ccompiler/lexer.c:659:            cc_consume_unicode_escape(lexer, start, 4, "\\u");
+src/ccompiler/lexer.c:663:            cc_consume_unicode_escape(lexer, start, 8, "\\U");
+src/ccompiler/lexer.c:678:            cc_report_error(lexer, start, "unknown escape sequence");
+src/ccompiler/lexer.c:712:            cc_lex_escape_sequence(lexer);
+src/ccompiler/lexer.c:721:                is_char ? "character" : "string"
+src/ccompiler/lexer.c:734:            is_char ? "character" : "string"
+src/ccompiler/lexer.c:765:static void cc_lex_invalid_character(CCLexer *lexer) {
+src/ccompiler/lexer.c:774:        cc_add_diagnostic(lexer, cc_span_from_start(lexer, start), "unexpected character '%c'", byte);
+src/ccompiler/lexer.c:848:        cc_lex_invalid_character(&lexer);
+tests/lexer_smoke.sh:89:cat > "$TMP_DIR/unterminated_escape.c" <<'EOF'
+tests/lexer_smoke.sh:134:expect_failure "$TMP_DIR/unterminated_escape.c"
+tests/invariants/manifest.tsv:18:# \n in a stdout cell is a newline and is the only escape. An empty cell means
+
+exec
+/bin/zsh -lc "sed -n '600,685p' src/ccompiler/lexer.c && rg -n \"constant|char literal|character literal|\\\\'\" tests" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-6e3ITo/worktree
+ succeeded in 0ms:
+        }
+    }
+
+    cc_lex_decimal_literal(lexer, start, starts_with_dot);
+}
+
+static void cc_consume_unicode_escape(CCLexer *lexer, CCSpan start, size_t digits, const char *label) {
+    size_t count;
+
+    count = 0;
+    while (count < digits && cc_is_hex_digit(cc_peek(lexer, 0))) {
+        cc_advance(lexer);
+        count++;
+    }
+
+    if (count != digits) {
+        cc_add_diagnostic(lexer, cc_span_from_start(lexer, start), "%s escape requires exactly %zu hexadecimal digits", label, digits);
+    }
+}
+
+static void cc_lex_escape_sequence(CCLexer *lexer) {
+    CCSpan start;
+    char ch;
+
+    start = cc_begin_span(lexer);
+    ch = cc_peek(lexer, 0);
+
+    if (ch == '\0') {
+        cc_add_diagnostic(lexer, start, "unfinished escape sequence at end of file");
+        return;
+    }
+
+    if (ch == '\n' || ch == '\r') {
+        cc_advance(lexer);
+        return;
+    }
+
+    switch (ch) {
+        case '\'':
+        case '"':
+        case '?':
+        case '\\':
+        case 'a':
+        case 'b':
+        case 'f':
+        case 'n':
+        case 'r':
+        case 't':
+        case 'v':
+            cc_advance(lexer);
+            return;
+        case 'x':
+            cc_advance(lexer);
+            if (cc_consume_digits(lexer, cc_is_hex_digit) == 0) {
+                cc_report_error(lexer, start, "\\x escape requires at least one hexadecimal digit");
+            }
+            return;
+        case 'u':
+            cc_advance(lexer);
+            cc_consume_unicode_escape(lexer, start, 4, "\\u");
+            return;
+        case 'U':
+            cc_advance(lexer);
+            cc_consume_unicode_escape(lexer, start, 8, "\\U");
+            return;
+        default:
+            if (cc_is_octal_digit(ch)) {
+                size_t count;
+
+                count = 0;
+                while (count < 3 && cc_is_octal_digit(cc_peek(lexer, 0))) {
+                    cc_advance(lexer);
+                    count++;
+                }
+                return;
+            }
+
+            cc_advance(lexer);
+            cc_report_error(lexer, start, "unknown escape sequence");
+            return;
+    }
+}
+
+static void cc_lex_quoted_literal(CCLexer *lexer, size_t prefix_length, bool is_char) {
+    CCSpan start;
+    char terminator;
+tests/pathological_statement.c:2: * consuming tokens (here: starts with ')') used to return a non-NULL
+tests/string_index_smoke.sh:3:# Unit test for the string index. The module is not part of the compiler's
+tests/run_suites.sh:20:    perl -MTime::HiRes=time -e 'printf "%d", time * 1000'
+tests/run_suites.sh:39:        printf '%s\t%s\t%s\t%s\n' "$verdict" "$index" "$entry" "$(( $(now_ms) - began ))" >>"$WORK/results"
+tests/run_suites.sh:90:while IFS='	' read -r verdict suite_index entry elapsed; do
+tests/run_suites.sh:95:    printf '\n=== %s failed ===\n' "$entry"
+tests/regression_diff.sh:36:        echo "regression case '$name': backend failed to build $source_file" >&2
+tests/regression_diff.sh:43:        echo "regression case '$name': clang could not build $source_file" >&2
+tests/regression_diff.sh:57:        echo "regression case '$name': exit status $ours_status, clang exited $reference_status" >&2
+tests/regression_diff.sh:67:        echo "regression case '$name': stdout differs from clang" >&2
+tests/data/smoke_cases.txt:6:check|tests/test_error.c|1|use of undeclared identifier 'undeclared_var'
+tests/data/smoke_cases.txt:10:# Regression: no NULL deref on '?' without a condition
+tests/data/smoke_cases.txt:20:check|tests/shift_too_large.c|1|case label must be an integer constant expression
+tests/data/smoke_cases.txt:21:check|tests/const_overflow.c|1|case label must be an integer constant expression
+tests/data/smoke_cases.txt:26:check|tests/file_scope_redefinition.c|1|redefinition of 'duplicated'
+tests/data/smoke_cases.txt:27:check|tests/file_scope_type_conflict.c|1|redeclaration of 'mismatched' in the same scope
+tests/data/smoke_cases.txt:29:check|tests/block_scope_redeclaration.c|1|redeclaration of 'repeated' in the same scope
+tests/nesting_limits.sh:5:# than a stack overflow. The cap's exact value is not pinned, only that a
+tests/nesting_limits.sh:13:# searches for each shape's exact cap. `make test` uses quick.
+tests/nesting_limits.sh:41:    awk -v kind="$1" -v depth="$2" 'BEGIN {
+tests/nesting_limits.sh:61:    }' >"$SOURCE"
+tests/nesting_limits.sh:66:# in that range without pinning the cap's value.
+tests/nesting_limits.sh:194:awk 'BEGIN {
+tests/nesting_limits.sh:198:}' >"$SOURCE"
+tests/clang_diff.sh:8:#   check   both compilers accept the program's syntax and semantics. Use this
+tests/clang_diff.sh:39:    name=$(printf '%s' "$input_file" | tr '/' '_')
+tests/clang_diff.sh:131:while IFS=' ' read -r group input_file; do
+tests/clang_diff.sh:140:            echo "clang differential check: unknown group '$group' for $input_file" >&2
+tests/clang_diff.sh:144:done <<'EOF'
+tests/surface_diff.sh:19:FIELD=$(printf '\037')
+tests/surface_diff.sh:34:awk -F"$(printf '\t')" -v OFS="$FIELD" '
+tests/surface_diff.sh:44:' "$MANIFEST" >"$TMP_DIR/rows"
+tests/surface_diff.sh:46:awk -F"$FIELD" '{ print $1 }' "$TMP_DIR/rows" >"$TMP_DIR/names"
+tests/surface_diff.sh:50:        echo "surface manifest declares '$name', but tests/surface/$name.c is missing" >&2
+tests/surface_diff.sh:75:        echo "surface case '$name' ($feature): expected exit $expected_exit, saw $actual_exit" >&2
+tests/surface_diff.sh:82:        echo "surface case '$name' ($feature): diagnostic does not mention '$message'" >&2
+tests/surface_diff.sh:91:                echo "surface case '$name' ($feature): clang accepts the program, so the refusal is a LumiComp extension" >&2
+tests/surface_diff.sh:103:            echo "surface case '$name' ($feature): clang rejects the program, so it does not show a LumiComp gap" >&2
+tests/parser_smoke.sh:46:cat > "$TMP_DIR/typedef_casts.c" <<'EOF'
+tests/parser_smoke.sh:55:cat > "$TMP_DIR/parser_error.c" <<'EOF'
+tests/parser_smoke.sh:63:cat > "$TMP_DIR/typedef_scope_error.c" <<'EOF'
+tests/parser_smoke.sh:72:cat > "$TMP_DIR/typedef_name_as_local_identifier.c" <<'EOF'
+tests/parser_smoke.sh:81:cat > "$TMP_DIR/control_flow_parse.c" <<'EOF'
+tests/parser_smoke.sh:96:cat > "$TMP_DIR/struct_union_parse.c" <<'EOF'
+tests/parser_smoke.sh:150:expect_output_contains "expected ')' after if condition"
+tests/lexer_smoke.sh:56:cat > "$TMP_DIR/valid_hex_int.c" <<'EOF'
+tests/lexer_smoke.sh:60:cat > "$TMP_DIR/valid_float_from_zero.c" <<'EOF'
+tests/lexer_smoke.sh:64:cat > "$TMP_DIR/prefixed_literals.c" <<'EOF'
+tests/lexer_smoke.sh:66:    wchar_t a = L'a';
+tests/lexer_smoke.sh:67:    char16_t b = u'Z';
+tests/lexer_smoke.sh:73:cat > "$TMP_DIR/comment_trivia.c" <<'EOF'
+tests/lexer_smoke.sh:78:cat > "$TMP_DIR/digraphs.c" <<'EOF'
+tests/lexer_smoke.sh:85:cat > "$TMP_DIR/invalid_hex_float.c" <<'EOF'
+tests/lexer_smoke.sh:89:cat > "$TMP_DIR/unterminated_escape.c" <<'EOF'
+tests/lexer_smoke.sh:93:cat > "$TMP_DIR/malformed_suffixes.c" <<'EOF'
+tests/lexer_smoke.sh:109:expect_output_contains "char                     L'a'"
+tests/lexer_smoke.sh:110:expect_output_contains "char                     u'Z'"
+tests/lexer_smoke.sh:132:expect_output_contains "hexadecimal floating literal requires a 'p' exponent"
+tests/array_shape_limits.sh:5:# walk the dimension count up to the backend's limit, the byte size up to the
+tests/array_shape_limits.sh:7:# fitting in a size_t. Anything accepted has to behave like the host compiler's
+tests/array_shape_limits.sh:37:# Builds the source and, when it builds, compares the program's output with the
+tests/array_shape_limits.sh:38:# host compiler's. Returns 0 when the two agree.
+tests/array_shape_limits.sh:66:        fail "missing diagnostic '$1'"
+tests/array_shape_limits.sh:82:    dimension_counts=$(awk 'BEGIN { for (count = 1; count <= 8; count++) printf "%d ", count }')
+tests/array_shape_limits.sh:87:    dims=$(awk -v n="$dimensions" 'BEGIN { for (i = 0; i < n; i++) printf "[2]" }')
+tests/array_shape_limits.sh:88:    subscripts=$(awk -v n="$dimensions" 'BEGIN { for (i = 0; i < n; i++) printf "[1]" }')
+tests/array_shape_limits.sh:89:    printf 'int printf(const char *format, ...);\nint box%s;\nint main(void) {\n    box%s = 7;\n    printf("%%d\\n", box%s);\n    return 0;\n}\n' \
+tests/array_shape_limits.sh:118:        printf 'int printf(const char *format, ...);\nint main(void) {\n    %s shelf[%d];\n    shelf[0] = 7;\n    shelf[%d] = 1;\n    printf("%%d\\n", (int)shelf[0] + (int)shelf[%d]);\n    return 0;\n}\n' \
+tests/array_shape_limits.sh:169:    printf 'int printf(const char *format, ...);\nint main(void) {\n    char shelf[%d];\n    shelf[0] = 7;\n    shelf[%d] = 1;\n    printf("%%d\\n", (int)shelf[0] + (int)shelf[%d]);\n    return 0;\n}\n' \
+tests/array_shape_limits.sh:205:    printf 'int printf(const char *format, ...);\nint cube%s;\nint main(void) {\n    cube%s = 1;\n    printf("%%d\\n", 1);\n    return 0;\n}\n' \
+tests/array_shape_limits.sh:206:        "$dims" "$(printf '%s' "$dims" | sed 's/\[[0-9]*\]/[0]/g')" >"$SOURCE"
+tests/array_shape_limits.sh:218:printf 'char byte_cube[65536][65536][65536][32767];\nint main(void) { return 0; }\n' >"$SOURCE"
+tests/array_shape_limits.sh:231:printf 'typedef int row[4];\nrow values[2];\nint main(void) {\n    values[0][1] = 3;\n    return values[0][1];\n}\n' >"$SOURCE"
+tests/array_shape_limits.sh:239:printf 'typedef int row[4];\nint main(void) {\n    row local;\n    local[2] = 9;\n    return local[2];\n}\n' >"$SOURCE"
+tests/array_shape_limits.sh:248:printf 'int printf(const char *format, ...);\ntypedef int *int_pointer;\nint main(void) {\n    int value = 7;\n    int_pointer pointer = &value;\n    printf("%%d\\n", *pointer);\n    return 0;\n}\n' >"$SOURCE"
+tests/preprocessor_smoke.sh:56:cat > "$TMP_DIR/defs.h" <<'EOF'
+tests/preprocessor_smoke.sh:61:cat > "$TMP_DIR/preprocess_ok.c" <<'EOF'
+tests/preprocessor_smoke.sh:69:cat > "$TMP_DIR/preprocess_angle.c" <<'EOF'
+tests/preprocessor_smoke.sh:76:cat > "$TMP_DIR/preprocess_missing_include.c" <<'EOF'
+tests/preprocessor_smoke.sh:90:expect_output_contains "unable to open include 'missing.h'"
+tests/preprocessor_smoke.sh:92:cat > "$TMP_DIR/preprocess_directory_include.c" <<'EOF'
+tests/preprocessor_smoke.sh:98:expect_output_contains "include '.' is not a regular file"
+tests/const_fold_limits.sh:3:# Property: constant folding accepts exactly the expressions C defines and
+tests/const_fold_limits.sh:10:# different C ranks, because this compiler's integer model has one width per
+tests/const_fold_limits.sh:39:# Leaves the compiler's exit status in CASE_STATUS.
+tests/const_fold_limits.sh:41:    printf 'int main(void){ switch (0) { case %s: return 1; } return 0; }\n' "$1" >"$SOURCE"
+tests/const_fold_limits.sh:52:        fail "expected 'case $2' to fold, exit status $CASE_STATUS"
+tests/const_fold_limits.sh:60:        fail "expected 'case $2' to be refused"
+tests/const_fold_limits.sh:62:    expected_message=${3:-case label must be an integer constant expression}
+tests/const_fold_limits.sh:64:        fail "refusal for 'case $2' carried the wrong diagnostic"
+tests/const_fold_limits.sh:67:        fail "refusal for 'case $2' carried no line and column"
+tests/const_fold_limits.sh:71:# Shift sweep. C makes a left shift by the operand's width, or by a count that
+tests/const_fold_limits.sh:78:    shift_counts=$(awk 'BEGIN { for (count = 0; count <= 70; count++) printf "%d ", count }')
+tests/const_fold_limits.sh:136:        printf 'int printf(const char *format, ...);\nint main(void) {\n    unsigned long u = %s;\n    printf("%%lu\\n", u);\n    printf("%%d\\n", %s > 1);\n    printf("%%lu\\n", (unsigned long)%s / 7);\n    return 0;\n}\n' \
+tests/array_diff.sh:32:        echo "array case '$name': backend failed to build $source_file" >&2
+tests/array_diff.sh:39:        echo "array case '$name': clang could not build $source_file" >&2
+tests/array_diff.sh:53:        echo "array case '$name': exit status $ours_status, clang exited $reference_status" >&2
+tests/array_diff.sh:59:        echo "array case '$name': stdout differs from clang" >&2
+tests/data_driven_smoke.sh:46:        echo "expected output to contain '$expected_snippet' for $mode $input_file" >&2
+tests/data_driven_smoke.sh:52:while IFS='|' read -r mode input_file expected_status expected_snippet; do
+tests/diagnostic_location.sh:39:                if ! printf '%s\n' "$line" | grep -Eq '^.+\.c:[0-9]+:[0-9]+: error:'; then
+tests/diagnostic_location.sh:40:                    fail "'$program' reports an error with no file:line:column: $line"
+tests/regressions/const_fold_narrowing.c:1:/* Invariant: a cast constrains the value it wraps, and constant folding keeps
+tests/regressions/const_fold_narrowing.c:2: * that constraint. cc_eval_const_integer_expr returns a cast's operand
+tests/invariants/statements.tsv:18:4	fixed	A constant expression keeps its operands' signedness and the casts inside it, so a folded value is the value the expression has at run time.	const_fold_unsigned const_fold_narrowing
+tests/invariants/statements.tsv:22:8	holds	An accepted array type's byte count is the exact product of its dimensions and does not wrap, and a rejected one does not fit in size_t.	tests/invariants/cbmc/array_size_exhaustive.c
+tests/invariants/statements.tsv:27:13	holds	sizeof yields the byte size of its operand type as a long constant, and an expression operand is never evaluated.	sizeof_shapes
+tests/regressions/pointer_arith_scaling.c:1:/* Invariant: a pointer's arithmetic scales by the size of its target type, so
+tests/sema_smoke.sh:46:cat > "$TMP_DIR/undeclared_value.c" <<'EOF'
+tests/sema_smoke.sh:52:cat > "$TMP_DIR/break_outside_loop.c" <<'EOF'
+tests/sema_smoke.sh:58:cat > "$TMP_DIR/missing_return.c" <<'EOF'
+tests/sema_smoke.sh:66:cat > "$TMP_DIR/wrong_arg_count.c" <<'EOF'
+tests/sema_smoke.sh:76:cat > "$TMP_DIR/switch_and_goto_ok.c" <<'EOF'
+tests/sema_smoke.sh:96:cat > "$TMP_DIR/case_outside_switch.c" <<'EOF'
+tests/sema_smoke.sh:103:cat > "$TMP_DIR/default_outside_switch.c" <<'EOF'
+tests/sema_smoke.sh:110:cat > "$TMP_DIR/undefined_label.c" <<'EOF'
+tests/sema_smoke.sh:116:cat > "$TMP_DIR/duplicate_case.c" <<'EOF'
+tests/sema_smoke.sh:129:cat > "$TMP_DIR/duplicate_default.c" <<'EOF'
+tests/sema_smoke.sh:140:cat > "$TMP_DIR/for_scope_leak.c" <<'EOF'
+tests/sema_smoke.sh:148:cat > "$TMP_DIR/for_scope_shadow_ok.c" <<'EOF'
+tests/sema_smoke.sh:157:cat > "$TMP_DIR/parameter_redeclaration.c" <<'EOF'
+tests/sema_smoke.sh:164:cat > "$TMP_DIR/typedef_name_as_local_identifier.c" <<'EOF'
+tests/sema_smoke.sh:173:cat > "$TMP_DIR/incompatible_pointer_assignment.c" <<'EOF'
+tests/sema_smoke.sh:182:cat > "$TMP_DIR/incompatible_pointer_argument.c" <<'EOF'
+tests/sema_smoke.sh:194:cat > "$TMP_DIR/function_to_int_cast.c" <<'EOF'
+tests/sema_smoke.sh:204:cat > "$TMP_DIR/void_pointer_roundtrip.c" <<'EOF'
+tests/sema_smoke.sh:214:cat > "$TMP_DIR/struct_union_ok.c" <<'EOF'
+tests/sema_smoke.sh:237:cat > "$TMP_DIR/member_dot_non_record.c" <<'EOF'
+tests/sema_smoke.sh:244:cat > "$TMP_DIR/member_arrow_non_pointer.c" <<'EOF'
+tests/sema_smoke.sh:255:cat > "$TMP_DIR/member_missing_field.c" <<'EOF'
+tests/sema_smoke.sh:266:cat > "$TMP_DIR/incomplete_struct_object.c" <<'EOF'
+tests/sema_smoke.sh:275:cat > "$TMP_DIR/incomplete_struct_pointer_ok.c" <<'EOF'
+tests/sema_smoke.sh:291:expect_output_contains "use of undeclared identifier 'missing'"
+tests/sema_smoke.sh:294:expect_output_contains "'break' is only valid inside a loop or switch"
+tests/sema_smoke.sh:306:expect_output_contains "'case' is only valid inside a switch"
+tests/sema_smoke.sh:309:expect_output_contains "'default' is only valid inside a switch"
+tests/sema_smoke.sh:312:expect_output_contains "goto references undefined label 'missing'"
+tests/sema_smoke.sh:321:expect_output_contains "use of undeclared identifier 'i'"
+tests/sema_smoke.sh:327:expect_output_contains "redeclaration of 'x' in the same scope"
+tests/sema_smoke.sh:348:expect_output_contains "operator '.' requires a struct or union operand"
+tests/sema_smoke.sh:351:expect_output_contains "operator '->' requires a pointer to struct or union"
+tests/sema_smoke.sh:354:expect_output_contains "struct has no member named 'y'"
+tests/sema_smoke.sh:357:expect_output_contains "variable 's' has incomplete type struct"
+tests/sema_smoke.sh:365:cat > "$TMP_DIR/too_many_integer_parameters.c" <<'EOF'
+tests/sema_smoke.sh:378:cat > "$TMP_DIR/too_many_float_parameters.c" <<'EOF'
+tests/sema_smoke.sh:391:cat > "$TMP_DIR/too_many_integer_arguments.c" <<'EOF'
+tests/regressions/const_fold_unsigned.c:1:/* Invariant: constant folding preserves the operands' signedness and width.
+tests/regressions/const_fold_unsigned.c:4: * cc_try_fold_binary_constant folds every operator in signed long long. */
+tests/program_diff_gen.sh:47:        echo "generated case '$name': backend failed to build $source_file" >&2
+tests/program_diff_gen.sh:55:        echo "generated case '$name': clang could not build $source_file" >&2
+tests/program_diff_gen.sh:69:        echo "generated case '$name': exit status $ours_status, clang exited $reference_status" >&2
+tests/program_diff_gen.sh:76:        echo "generated case '$name': stdout differs from clang" >&2
+tests/invariants/sizeof_shapes.c:1:/* Invariant: sizeof yields the byte count of its operand's type as a long
+tests/invariants/sizeof_shapes.c:2: * constant, and an operand that is an expression is never evaluated. The
+tests/pathological_conditional.c:1:/* Regression test: '?' with no parseable condition used to dereference
+tests/lint_surface_claims.sh:27:grep -ho '"[^"]*\(not supported yet\|does not support[^"]*yet\)[^"]*"' \
+tests/lint_surface_claims.sh:29:    | tr -d '"' \
+tests/lint_surface_claims.sh:30:    | sed -E "s/ \('%s'\)$//; s/ '%s'$//" \
+tests/lint_surface_claims.sh:38:awk -F"$(printf '\t')" '!/^#/ && NF { print $4 }' "$MANIFEST" | sort -u >"$TMP_DIR/pinned"
+tests/lint_surface_claims.sh:39:awk -F"$(printf '\t')" '!/^#/ && NF { print $1 }' "$EXEMPT" | sort -u >"$TMP_DIR/exempt"
+tests/lint_surface_claims.sh:48:    echo "surface claims: '$phrase' has no row in tests/surface/manifest.tsv" >&2
+tests/diagnostics_located.sh:36:awk -F"$(printf '\t')" '!/^#/ && $4 ~ /^REFUSE:/ { print $1 }' \
+tests/diagnostics_located.sh:60:    grep -E '(error|warning): ' "$TMP_DIR/stderr" >"$TMP_DIR/messages" || true
+tests/diagnostics_located.sh:62:        echo "diagnostics: $(basename "$source_file") produced no 'error:' or 'warning:' line" >&2
+tests/diagnostics_located.sh:67:    if grep -Ev '^[^:]+:[0-9]+:[0-9]+: (error|warning): ' "$TMP_DIR/messages" >"$TMP_DIR/unlocated"; then
+tests/diagnostics_located.sh:86:    grep -E '(error|warning): ' "$TMP_DIR/stderr" >"$TMP_DIR/messages" || true
+tests/diagnostics_located.sh:92:    if grep -Ev '^[^:]+:[0-9]+:[0-9]+: (error|warning): ' "$TMP_DIR/messages" >"$TMP_DIR/unlocated"; then
+tests/struct_usage_fail.c:4:    s.b = 4; // ERROR: member 'b' does not exist
+tests/invariants/const_fold_narrowing.c:1:/* Invariant: a cast constrains the value it wraps, and constant folding keeps
+tests/invariants/const_fold_narrowing.c:2: * that constraint. The old fold returned a cast's operand untouched, so the
+tests/invariants/const_fold_narrowing.c:3: * narrowing was lost; cc_eval_const_integer_expr now truncates to the cast's
+tests/golden_smoke.sh:30:        echo "golden case '$name': codegen failed for $input_file" >&2
+tests/golden_smoke.sh:42:        echo "golden mismatch for '$name' ($input_file)" >&2
+tests/assembly_e2e.sh:30:        echo "assembly case '$name': backend failed for $source_file" >&2
+tests/assembly_e2e.sh:36:        echo "assembly case '$name': no main label in generated assembly" >&2
+tests/assembly_e2e.sh:41:        echo "assembly case '$name': assemble/link failed for $source_file" >&2
+tests/assembly_e2e.sh:52:        echo "assembly case '$name': exit status $exit_status, expected $expected_exit" >&2
+tests/assembly_e2e.sh:57:        echo "assembly case '$name': wrong program output for $source_file" >&2
+tests/assembly_e2e.sh:96:        echo "assembly case '$name': expected a backend error for $source_file" >&2
+tests/assembly_e2e.sh:101:        echo "assembly case '$name': missing diagnostic '$expected_message'" >&2
+tests/assembly_e2e.sh:107:        echo "assembly case '$name': diagnostic carries no line and column" >&2
+tests/assembly_e2e.sh:127:# fails loudly instead of reserving one pointer's worth of storage.
+tests/invariants_diff.sh:27:FIELD=$(printf '\037')
+tests/invariants_diff.sh:38:    echo "invariants: unknown mode '$MODE', expected agree or refuse" >&2
+tests/invariants_diff.sh:47:awk -F"$(printf '\t')" -v OFS="$FIELD" '
+tests/invariants_diff.sh:57:' "$MANIFEST" >"$TMP_DIR/rows"
+tests/invariants_diff.sh:58:awk -F"$FIELD" '{ print $1 }' "$TMP_DIR/rows" >"$TMP_DIR/names"
+tests/invariants_diff.sh:62:        echo "manifest declares '$name', but tests/invariants/$name.c is missing" >&2
+tests/invariants_diff.sh:83:                echo "invariant case '$name': rows must agree or be marked REFUSE:, not $lumicomp_exit/[${lumicomp_stdout}] vs $clang_exit/[${clang_stdout}]" >&2
+tests/invariants_diff.sh:91:# outcome, exit status included, against one compiler's run of one case.
+tests/invariants_diff.sh:99:    printf '%b' "$expected_output" >"$TMP_DIR/expected"
+tests/invariants_diff.sh:104:    echo "invariant case '$name': $label expected exit $expected_exit, saw $actual_exit" >&2
+tests/invariants_diff.sh:136:            echo "invariant case '$name': LumiComp diagnostic does not mention '$refusal'" >&2
+tests/invariants_diff.sh:165:        echo "invariant case '$name': clang could not build it" >&2
+tests/invariants_diff.sh:181:    echo "invariants differential check: no manifest rows apply to mode '$MODE'" >&2
+tests/invariants/integer_parameter_limit.c:7: * refusal is the definition's alone and nothing here runs. */
+tests/preprocessor_if_smoke.sh:3:# Property: `#if` and `#elif` evaluate the integer constant expression they are
+tests/preprocessor_if_smoke.sh:42:    condition=$(printf '%b' "$1")
+tests/preprocessor_if_smoke.sh:46:    printf '%s\nkeep\n#endif\nint main(void) { return 0; }\n' "$condition" >"$SOURCE"
+tests/preprocessor_if_smoke.sh:69:    condition=$(printf '%b' "$1")
+tests/preprocessor_if_smoke.sh:73:    printf '%s\nkeep\n#endif\nint main(void) { return 0; }\n' "$condition" >"$SOURCE"
+tests/preprocessor_if_smoke.sh:81:        fail "expected the diagnostic to say '$expected_message' for: $condition"
+tests/preprocessor_if_smoke.sh:84:    if ! grep -Eq 'case\.c:[0-9]+:[0-9]+: error:' "$OUTPUT"; then
+tests/preprocessor_if_smoke.sh:85:        fail "diagnostic for '$condition' has no line and column"
+tests/preprocessor_if_smoke.sh:90:check_condition '#if 1' 1
+tests/preprocessor_if_smoke.sh:91:check_condition '#if 0' 0
+tests/preprocessor_if_smoke.sh:92:check_condition '#if 2 > 1' 1
+tests/preprocessor_if_smoke.sh:93:check_condition '#if 2 < 1' 0
+tests/preprocessor_if_smoke.sh:94:check_condition '#if 2 >= 2' 1
+tests/preprocessor_if_smoke.sh:95:check_condition '#if 2 <= 1' 0
+tests/preprocessor_if_smoke.sh:96:check_condition '#if 1 + 2 * 3 == 7' 1
+tests/preprocessor_if_smoke.sh:97:check_condition '#if (1 + 2) * 3 == 9' 1
+tests/preprocessor_if_smoke.sh:98:check_condition '#if 7 / 2 == 3' 1
+tests/preprocessor_if_smoke.sh:99:check_condition '#if 7 % 2 == 1' 1
+tests/preprocessor_if_smoke.sh:100:check_condition '#if 1 << 4 == 16' 1
+tests/preprocessor_if_smoke.sh:101:check_condition '#if 8 >> 2 == 2' 1
+tests/preprocessor_if_smoke.sh:102:check_condition '#if 0xff & 0x0f' 1
+tests/preprocessor_if_smoke.sh:103:check_condition '#if 0x10 == 16' 1
+tests/preprocessor_if_smoke.sh:104:check_condition '#if 010 == 8' 1
+tests/preprocessor_if_smoke.sh:105:check_condition '#if 0b101 == 5' 1
+tests/preprocessor_if_smoke.sh:106:check_condition '#if 1 && 0' 0
+tests/preprocessor_if_smoke.sh:107:check_condition '#if 1 || 0' 1
+tests/preprocessor_if_smoke.sh:108:check_condition '#if 1 ? 0 : 1' 0
+tests/preprocessor_if_smoke.sh:109:check_condition '#if 0 ? 0 : 1' 1
+tests/preprocessor_if_smoke.sh:110:check_condition '#if 1 == 1' 1
+tests/preprocessor_if_smoke.sh:111:check_condition '#if 1 != 1' 0
+tests/preprocessor_if_smoke.sh:114:check_condition '#if !0' 1
+tests/preprocessor_if_smoke.sh:115:check_condition '#if !1' 0
+tests/preprocessor_if_smoke.sh:116:check_condition '#if -1 < 0' 1
+tests/preprocessor_if_smoke.sh:117:check_condition '#if +1' 1
+tests/preprocessor_if_smoke.sh:118:check_condition '#if ~0 == -1' 1
+tests/preprocessor_if_smoke.sh:119:check_condition '#if !(2 > 1)' 0
+tests/preprocessor_if_smoke.sh:122:check_condition '#if defined(NOT_DEFINED)' 0
+tests/preprocessor_if_smoke.sh:123:check_condition '#if !defined(NOT_DEFINED)' 1
+tests/preprocessor_if_smoke.sh:124:check_condition '#if MISSING' 0
+tests/preprocessor_if_smoke.sh:125:check_condition '#if MISSING == 0' 1
+tests/preprocessor_if_smoke.sh:126:check_condition '#define A 0\n#if !A' 1
+tests/preprocessor_if_smoke.sh:127:check_condition '#define A 5\n#if A > 3' 1
+tests/preprocessor_if_smoke.sh:128:check_condition '#define A (2 + 3)\n#if A == 5' 1
+tests/preprocessor_if_smoke.sh:129:check_condition '#define A 1\n#if !defined(A)' 0
+tests/preprocessor_if_smoke.sh:132:check_refusal '#if 3 / 0' 'division by zero in the condition'
+tests/preprocessor_if_smoke.sh:133:check_refusal '#if 1 << 70' 'shift count is not in [0, 63] in the condition'
+tests/preprocessor_if_smoke.sh:134:check_refusal '#if 1 2' "unexpected token '2' in the condition"
+tests/preprocessor_if_smoke.sh:135:check_refusal '#if' 'expected an expression in the condition'
+tests/preprocessor_if_smoke.sh:136:check_refusal '#define F(x) x\n#if F(1)' "function-like macro 'F' is not supported in a condition"
+tests/invariants/pointer_arith_scaling.c:1:/* Invariant: a pointer's arithmetic scales by the size of its target type, so
+tests/invariants/gen_doc.sh:22:    cat <<'HEADER'
+tests/invariants/gen_doc.sh:39:    awk -F"$(printf '\t')" '
+tests/invariants/gen_doc.sh:50:    ' "$STATEMENTS"
+tests/invariants/gen_doc.sh:52:    cat <<'FOOTER'
+tests/invariants/gen_doc.sh:62:    awk -F"$(printf '\t')" '!/^#/ && NF { print $1 }' "$STATEMENTS" | sort >"$TMP_DIR/numbers"
+tests/invariants/gen_doc.sh:63:    awk -F"$(printf '\t')" '!/^#/ && NF { print $2 }' "$MANIFEST" | sort -u >"$TMP_DIR/used"
+tests/invariants/gen_doc.sh:73:    while IFS="$(printf '\t')" read -r number status_text statement evidence; do
+tests/invariants/gen_doc.sh:74:        case "$number" in ''|'#'*) continue ;; esac
+tests/invariants/gen_doc.sh:81:            case_token="$(awk -F"$(printf '\t')" -v name="$token" '!/^#/ && $1 == name { print $2 }' "$MANIFEST")"
+tests/invariants/gen_doc.sh:83:                echo "gen_doc: invariant $number names '$token', which manifest.tsv does not declare" >&2
+tests/invariants/gen_doc.sh:86:                echo "gen_doc: invariant $number names '$token', which manifest.tsv assigns to invariant $case_token" >&2
+tests/invariants/gen_doc.sh:107:            echo "gen_doc: docs/invariants.md is stale, regenerate it with 'make docs'" >&2
+tests/invariants/gen_doc.sh:112:    '')
+tests/invariants/gen_doc.sh:116:        echo "gen_doc: unknown option '$1'" >&2
+tests/invariants/const_fold_unsigned.c:1:/* Invariant: constant folding preserves the operands' signedness and width.
+tests/invariants/pointer_subscript_scaling.c:1:/* Invariant: a pointer's arithmetic scales by the size of its target type.
+tests/codegen_smoke.sh:36:cat > "$TMP_DIR/loop_codegen.c" <<'EOF'
+tests/codegen_smoke.sh:50:cat > "$TMP_DIR/control_flow_codegen.c" <<'EOF'
+tests/codegen_smoke.sh:71:cat > "$TMP_DIR/shadow_codegen.c" <<'EOF'
+tests/invariants/cbmc/extract_type_slice.sh:15:    awk -v symbol="$1" '
+tests/invariants/cbmc/extract_type_slice.sh:19:    ' "$SOURCE"
+tests/invariants/cbmc/extract_type_slice.sh:25:    awk -v begin="$1" -v finish="$2" '
+tests/invariants/cbmc/extract_type_slice.sh:29:    ' "$SOURCE"
+tests/invariants/cbmc/extract_type_slice.sh:42:types=$(extract_block '^typedef enum [{]$' '^} CCAsmScalar;$')
+tests/invariants/cbmc/extract_type_slice.sh:43:defines=$(grep -E '^#define CC_ASM_(MAX_ARRAY_DIMS|FRAME_LIMIT) ' "$SOURCE")
+tests/invariants/cbmc/extract_type_slice.sh:44:record=$(extract_block '^/[*] An object type[.]' '^} CCAsmType;$')
+tests/invariants/cbmc/extract_type_slice.sh:50:require "$types" '} CCAsmScalar;' 'the CCAsmScalar enum'
+tests/invariants/cbmc/extract_type_slice.sh:51:require "$defines" 'CC_ASM_MAX_ARRAY_DIMS 4' 'CC_ASM_MAX_ARRAY_DIMS'
+tests/invariants/cbmc/extract_type_slice.sh:52:require "$defines" 'CC_ASM_FRAME_LIMIT 2048' 'CC_ASM_FRAME_LIMIT'
+tests/invariants/cbmc/extract_type_slice.sh:53:require "$record" '} CCAsmType;' 'the CCAsmType record'
+tests/invariants/cbmc/extract_type_slice.sh:54:require "$type_make" 'cc_asm_type_make(CCAsmScalar scalar, size_t pointer_depth)' 'cc_asm_type_make'
+tests/invariants/cbmc/extract_type_slice.sh:55:require "$scalar_size" 'cc_asm_scalar_size(CCAsmScalar scalar)' 'cc_asm_scalar_size'
+tests/invariants/cbmc/extract_type_slice.sh:56:require "$overflowed" 'cc_asm_type_size_overflowed(CCAsmType type)' 'cc_asm_type_size_overflowed'
+tests/invariants/cbmc/extract_type_slice.sh:57:require "$type_size" 'cc_asm_type_size(CCAsmType type)' 'cc_asm_type_size'
+tests/invariants/cbmc/extract_type_slice.sh:61:    printf '%s\n' "$types"
+tests/invariants/cbmc/extract_type_slice.sh:63:    printf '%s\n' "$defines"
+tests/invariants/cbmc/extract_type_slice.sh:65:    printf '%s\n' "$record"
+tests/invariants/cbmc/extract_type_slice.sh:67:    printf '%s\n' "$type_make"
+tests/invariants/cbmc/extract_type_slice.sh:69:    printf '%s\n' "$scalar_size"
+tests/invariants/cbmc/extract_type_slice.sh:71:    printf '%s\n' "$overflowed"
+tests/invariants/cbmc/extract_type_slice.sh:73:    printf '%s\n' "$type_size"
+tests/float_diff.sh:33:        echo "float case '$name': backend failed to build $source_file" >&2
+tests/float_diff.sh:40:        echo "float case '$name': clang could not build $source_file" >&2
+tests/float_diff.sh:54:        echo "float case '$name': exit status $ours_status, clang exited $reference_status" >&2
+tests/float_diff.sh:60:        echo "float case '$name': stdout differs from clang" >&2
+tests/gen/float_programs.awk:2:# integer type and a double, and prints an integer only, so the backend's output
+tests/gen/float_programs.awk:3:# is comparable with the host compiler's. Nothing depends on the order of the
+tests/surface/unreachable.tsv:9:array type without a constant size is not supported yet	codegen rejects an array without a constant size before the IR is built
+tests/surface/unreachable.tsv:10:array of a typedef'd array is not supported yet	a typedef of an array type is rejected before any declarator uses it
+tests/surface/gen_doc.sh:26:    cat <<'HEADER'
+tests/surface/gen_doc.sh:41:    awk -F"$(printf '\t')" '
+tests/surface/gen_doc.sh:44:    ' "$MANIFEST"
+tests/surface/gen_doc.sh:46:    cat <<'FOOTER'
+tests/surface/gen_doc.sh:50:or an array object folds to a long constant.
+tests/surface/gen_doc.sh:58:            echo "gen_doc: docs/surface.md is stale, regenerate it with 'make docs'" >&2
+tests/surface/gen_doc.sh:63:    '')
+tests/surface/gen_doc.sh:67:        echo "gen_doc: unknown option '$1'" >&2
+tests/surface/manifest.tsv:18:array_unknown_size	arrays without a constant size	1	arrays without a constant size are not supported yet	accept
+tests/surface/manifest.tsv:21:bit_field	bit-field declarations	1	expected ';' after declaration	accept
+tests/surface/manifest.tsv:31:function_pointer	function pointer initializers	1	initializer for 'fn': expected function, but got pointer	accept
+tests/surface/manifest.tsv:32:implicit_system_include	system include search paths	1	unable to open include 'stdio.h'	accept
+
+exec
+/bin/zsh -lc "sed -n '430,470p' src/ccompiler/x86.c && rg -n \"cc_decode|escape|integer.*literal|case '\\\\n'\" src/ccompiler" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-6e3ITo/worktree
+ exited 2 in 0ms:
+
+        ch = *cursor;
+        if (ch == '"') {
+            break;
+        }
+        if (ch != '\\') {
+            cc_builder_append_range(&builder, cursor, 1);
+            cursor++;
+            continue;
+        }
+
+        cursor++;
+        if (cursor >= text.end) {
+            break;
+        }
+        ch = *cursor;
+        cursor++;
+        switch (ch) {
+            case 'n': cc_builder_append_range(&builder, "\n", 1); break;
+            case 't': cc_builder_append_range(&builder, "\t", 1); break;
+            case 'r': cc_builder_append_range(&builder, "\r", 1); break;
+            case 'a': cc_builder_append_range(&builder, "\a", 1); break;
+            case 'b': cc_builder_append_range(&builder, "\b", 1); break;
+            case 'f': cc_builder_append_range(&builder, "\f", 1); break;
+            case 'v': cc_builder_append_range(&builder, "\v", 1); break;
+            case 'x': {
+                unsigned int value;
+                int digits;
+
+                value = 0;
+                digits = 0;
+                while (cursor < text.end && digits < 2) {
+                    char hex;
+
+                    hex = *cursor;
+                    if (hex >= '0' && hex <= '9') {
+                        value = value * 16 + (unsigned int)(hex - '0');
+                    } else if (hex >= 'a' && hex <= 'f') {
+                        value = value * 16 + (unsigned int)(hex - 'a' + 10);
+                    } else if (hex >= 'A' && hex <= 'F') {
+                        value = value * 16 + (unsigned int)(hex - 'A' + 10);
+rg: the literal "\n" is not allowed in a regex
+
+Consider enabling multiline mode with the --multiline flag (or -U for short).
+When multiline mode is enabled, new line characters can be matched.
+
+exec
+/bin/zsh -lc "rg -n \"case 'a'|case 'b'|CC_TOKEN_CHAR|CHARACTER|char.*literal|literal.*char\" src/ccompiler" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-6e3ITo/worktree
+ succeeded in 0ms:
+src/ccompiler/token.c:10:    [CC_TOKEN_CHAR_LITERAL] = "char",
+src/ccompiler/parser.c:483:        case CC_TOKEN_CHAR_LITERAL:
+src/ccompiler/sema_const.c:13:static bool cc_parse_integer_literal(const char *text, long long *value, bool *is_unsigned) {
+src/ccompiler/sema_const.c:83:static bool cc_parse_char_literal(const char *text, long long *value) {
+src/ccompiler/sema_const.c:483:            if (cc_parse_char_literal(node->text, &value)) {
+src/ccompiler/lexer.c:642:        case 'a':
+src/ccompiler/lexer.c:643:        case 'b':
+src/ccompiler/lexer.c:683:static void cc_lex_quoted_literal(CCLexer *lexer, size_t prefix_length, bool is_char) {
+src/ccompiler/lexer.c:738:    cc_add_token(lexer, is_char ? CC_TOKEN_CHAR_LITERAL : CC_TOKEN_STRING_LITERAL, start);
+src/ccompiler/lexer.c:741:static bool cc_is_prefixed_literal(const CCLexer *lexer, size_t *prefix_length, bool *is_char) {
+src/ccompiler/lexer.c:805:        if (cc_is_prefixed_literal(&lexer, &prefix_length, &is_char)) {
+src/ccompiler/lexer.c:806:            cc_lex_quoted_literal(&lexer, prefix_length, is_char);
+src/ccompiler/x86.c:451:            case 'a': cc_builder_append_range(&builder, "\a", 1); break;
+src/ccompiler/x86.c:452:            case 'b': cc_builder_append_range(&builder, "\b", 1); break;
+src/ccompiler/sema.c:1606:static const CCSemaType *cc_literal_type(CCSemaContext *context, const char *text) {
+
+exec
+/bin/zsh -lc "sed -n '75,145p' src/ccompiler/sema_const.c && sed -n '1,120p' tests/clang_diff.sh && sed -n '1,180p' Makefile" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-6e3ITo/worktree
+ succeeded in 0ms:
+
+    free(copy);
+
+    *value = (long long)parsed;
+    *is_unsigned = unsigned_suffix || parsed > (unsigned long long)LLONG_MAX;
+    return true;
+}
+
+static bool cc_parse_char_literal(const char *text, long long *value) {
+    const char *quote;
+    unsigned char ch;
+
+    if (text == NULL) {
+        return false;
+    }
+
+    quote = strchr(text, '\'');
+    if (quote == NULL || quote[1] == '\0') {
+        return false;
+    }
+
+    quote++;
+    if (*quote == '\\') {
+        quote++;
+        if (*quote == '0') {
+            *value = 0;
+            return true;
+        }
+        if (*quote == 'n') {
+            *value = '\n';
+            return true;
+        }
+        if (*quote == 'r') {
+            *value = '\r';
+            return true;
+        }
+        if (*quote == 't') {
+            *value = '\t';
+            return true;
+        }
+        if (*quote == '\\') {
+            *value = '\\';
+            return true;
+        }
+        if (*quote == '\'') {
+            *value = '\'';
+            return true;
+        }
+        if (*quote == '"') {
+            *value = '"';
+            return true;
+        }
+        if (*quote == 'x') {
+            char *end;
+
+            *value = strtoll(quote + 1, &end, 16);
+            return end != quote + 1;
+        }
+        if (*quote >= '0' && *quote <= '7') {
+            char buffer[8];
+            size_t index;
+
+            index = 0;
+            while (index < sizeof(buffer) - 1 && quote[index] >= '0' && quote[index] <= '7') {
+                buffer[index] = quote[index];
+                index++;
+            }
+            buffer[index] = '\0';
+            *value = strtoll(buffer, NULL, 8);
+            return true;
+        }
+#!/bin/sh
+
+# Differential check against clang, in three groups.
+#
+#   run     both compilers build the program and run it, and the two have to
+#           agree on stdout and exit status. A compiler that accepts a program
+#           and then miscompiles it only shows up here.
+#   check   both compilers accept the program's syntax and semantics. Use this
+#           for a case the backend is not expected to lower yet.
+#   reject  both compilers reject the program.
+#
+# The earlier version of this script only ran `check` and `clang
+# -fsyntax-only`, so a program that compiled and did the wrong thing stayed
+# green. tests/pointer_arith_ok.c is the case that proved it.
+
+set -eu
+
+ROOT_DIR=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+BINARY="$ROOT_DIR/build/bin/C-Compiler"
+TMP_DIR=$(mktemp -d)
+CC_OUTPUT="$TMP_DIR/cc-output.txt"
+CLANG_OUTPUT="$TMP_DIR/clang-output.txt"
+FAILURES=0
+CASES=0
+
+cleanup() {
+    rm -rf "$TMP_DIR"
+}
+
+trap cleanup EXIT INT TERM
+
+if ! command -v clang >/dev/null 2>&1; then
+    echo "skipping clang differential check (clang not installed)"
+    exit 0
+fi
+
+run_case() {
+    input_file=$1
+    name=$(printf '%s' "$input_file" | tr '/' '_')
+    CASES=$((CASES + 1))
+
+    if ! "$BINARY" build "$ROOT_DIR/$input_file" "$TMP_DIR/$name.ours" >"$CC_OUTPUT" 2>&1; then
+        echo "clang differential mismatch for $input_file: LumiComp failed to build it" >&2
+        cat "$CC_OUTPUT" >&2
+        FAILURES=$((FAILURES + 1))
+        return
+    fi
+
+    if ! clang -std=c11 -O0 "$ROOT_DIR/$input_file" -o "$TMP_DIR/$name.reference" >"$CLANG_OUTPUT" 2>&1; then
+        echo "clang differential mismatch for $input_file: clang failed to build it" >&2
+        cat "$CLANG_OUTPUT" >&2
+        FAILURES=$((FAILURES + 1))
+        return
+    fi
+
+    set +e
+    "$TMP_DIR/$name.ours" >"$TMP_DIR/$name.ours.out"
+    ours_status=$?
+    "$TMP_DIR/$name.reference" >"$TMP_DIR/$name.reference.out"
+    reference_status=$?
+    set -e
+
+    if [ "$ours_status" -ne "$reference_status" ]; then
+        echo "clang differential mismatch for $input_file: exit status $ours_status, clang exited $reference_status" >&2
+        echo "--- LumiComp output ---" >&2
+        cat "$TMP_DIR/$name.ours.out" >&2
+        echo "--- clang output ---" >&2
+        cat "$TMP_DIR/$name.reference.out" >&2
+        FAILURES=$((FAILURES + 1))
+        return
+    fi
+
+    if ! diff -u "$TMP_DIR/$name.reference.out" "$TMP_DIR/$name.ours.out" >"$TMP_DIR/$name.diff" 2>&1; then
+        echo "clang differential mismatch for $input_file: stdout differs from clang" >&2
+        cat "$TMP_DIR/$name.diff" >&2
+        FAILURES=$((FAILURES + 1))
+    fi
+}
+
+check_case() {
+    input_file=$1
+    CASES=$((CASES + 1))
+
+    set +e
+    "$BINARY" check "$ROOT_DIR/$input_file" >"$CC_OUTPUT" 2>&1
+    cc_status=$?
+    clang -std=c11 -fsyntax-only "$ROOT_DIR/$input_file" >"$CLANG_OUTPUT" 2>&1
+    clang_status=$?
+    set -e
+
+    cc_ok=0
+    clang_ok=0
+    if [ "$cc_status" -eq 0 ]; then
+        cc_ok=1
+    fi
+    if [ "$clang_status" -eq 0 ]; then
+        clang_ok=1
+    fi
+
+    if [ "$cc_ok" -ne "$clang_ok" ]; then
+        echo "clang differential mismatch for $input_file" >&2
+        echo "--- C-Compiler output ---" >&2
+        cat "$CC_OUTPUT" >&2
+        echo "--- clang output ---" >&2
+        cat "$CLANG_OUTPUT" >&2
+        FAILURES=$((FAILURES + 1))
+    fi
+}
+
+reject_case() {
+    input_file=$1
+    CASES=$((CASES + 1))
+
+    set +e
+    "$BINARY" check "$ROOT_DIR/$input_file" >"$CC_OUTPUT" 2>&1
+    cc_status=$?
+    clang -std=c11 -fsyntax-only "$ROOT_DIR/$input_file" >"$CLANG_OUTPUT" 2>&1
+    clang_status=$?
+    set -e
+
+CC ?= cc
+CFLAGS ?= -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror
+CPPFLAGS ?= -Iinclude
+ANALYZER ?= clang
+JOBS ?=
+FUZZ_CC ?= clang
+
+TARGET := build/bin/C-Compiler
+SOURCES := $(wildcard src/ccompiler/*.c)
+OBJECTS := $(patsubst src/%.c,build/obj/%.o,$(SOURCES))
+FUZZ_TARGET := build/bin/fuzz-standalone
+FUZZ_LIBFUZZER_TARGET := build/bin/fuzz-pipeline
+FUZZ_PARSE_TARGET := build/bin/fuzz-parse
+FUZZ_PARSE_LIBFUZZER_TARGET := build/bin/fuzz-parse-libfuzzer
+# main.c provides the driver's main(); the fuzz builds bring their own.
+FUZZ_SOURCES := $(filter-out src/ccompiler/main.c,$(SOURCES))
+
+.PHONY: all clean test test-extended invariants-refuse analyze verify sanitizers docs docs-check fuzz fuzz-libfuzzer fuzz-parse fuzz-parse-libfuzzer
+
+all: $(TARGET)
+
+$(TARGET): $(OBJECTS)
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(OBJECTS) -o $@
+
+build/obj/%.o: src/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+
+# Portable fuzz harness (ASan/UBSan, works with any compiler).
+$(FUZZ_TARGET): $(FUZZ_SOURCES) fuzz/pipeline_fuzz.c fuzz/standalone_main.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CPPFLAGS) -std=c11 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+		$(FUZZ_SOURCES) fuzz/pipeline_fuzz.c fuzz/standalone_main.c -o $@
+
+# Real libFuzzer build; requires clang with the fuzzer runtime (Linux CI has it).
+$(FUZZ_LIBFUZZER_TARGET): $(FUZZ_SOURCES) fuzz/pipeline_fuzz.c
+	@mkdir -p $(dir $@)
+	$(FUZZ_CC) $(CPPFLAGS) -std=c11 -g -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
+		$(FUZZ_SOURCES) fuzz/pipeline_fuzz.c -o $@
+
+# Parser-only harnesses: same rules as the pipeline targets, but the input is
+# always parsed (diagnostics included) to exercise error recovery.
+$(FUZZ_PARSE_TARGET): $(FUZZ_SOURCES) fuzz/parser_fuzz.c fuzz/standalone_main.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CPPFLAGS) -std=c11 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+		$(FUZZ_SOURCES) fuzz/parser_fuzz.c fuzz/standalone_main.c -o $@
+
+$(FUZZ_PARSE_LIBFUZZER_TARGET): $(FUZZ_SOURCES) fuzz/parser_fuzz.c
+	@mkdir -p $(dir $@)
+	$(FUZZ_CC) $(CPPFLAGS) -std=c11 -g -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
+		$(FUZZ_SOURCES) fuzz/parser_fuzz.c -o $@
+
+test: $(TARGET)
+	JOBS=$(JOBS) sh tests/run_suites.sh
+
+# The full sweeps and generator batches. `make test` covers the boundary of each
+# sweep on every commit; this walks each range and is what CI runs.
+test-extended: $(TARGET)
+	sh tests/const_fold_limits.sh full
+	sh tests/nesting_limits.sh full
+	sh tests/array_shape_limits.sh full
+	sh tests/program_diff_gen.sh tests/gen/float_programs.awk 10
+	sh tests/program_diff_gen.sh tests/gen/wide_programs.awk 8
+	sh tests/program_diff_gen.sh tests/gen/pointer_programs.awk 8
+
+invariants-refuse: $(TARGET)
+	sh tests/invariants_diff.sh refuse
+
+docs:
+	sh tests/invariants/gen_doc.sh > docs/invariants.md
+	sh tests/surface/gen_doc.sh > docs/surface.md
+
+docs-check:
+	sh tests/invariants/gen_doc.sh --check
+	sh tests/surface/gen_doc.sh --check
+
+analyze:
+	$(ANALYZER) --analyze $(CPPFLAGS) $(CFLAGS) src/ccompiler/*.c
+
+fuzz: $(FUZZ_TARGET)
+
+fuzz-libfuzzer: $(FUZZ_LIBFUZZER_TARGET)
+
+fuzz-parse: $(FUZZ_PARSE_TARGET)
+
+fuzz-parse-libfuzzer: $(FUZZ_PARSE_LIBFUZZER_TARGET)
+
+verify: test invariants-refuse analyze
+
+sanitizers:
+	$(MAKE) clean
+	$(MAKE) test CFLAGS="$(CFLAGS) -fsanitize=address,undefined -fno-omit-frame-pointer"
+
+clean:
+	rm -rf build
+
+exec
+/bin/zsh -lc "sed -n '145,190p' src/ccompiler/sema_const.c && cat tests/suites.txt 2>/dev/null || rg -n 'lexer_smoke|SUITES|\\.sh' tests/run_suites.sh" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-6e3ITo/worktree
+ succeeded in 0ms:
+        }
+        *value = (unsigned char)*quote;
+        return true;
+    }
+
+    ch = (unsigned char)*quote;
+    *value = ch;
+    return true;
+}
+
+static CCConstValue cc_invalid_const_value(void) {
+    CCConstValue value;
+
+    value.ok = false;
+    value.is_unsigned = false;
+    value.value = 0;
+    return value;
+}
+
+static CCConstValue cc_make_const_value(long long value, bool is_unsigned) {
+    CCConstValue result;
+
+    result.ok = true;
+    result.is_unsigned = is_unsigned;
+    result.value = value;
+    return result;
+}
+
+/* Checked-arithmetic helpers for constant folding. Written with unsigned
+ * arithmetic so the compiler has no license to trap on overflow. */
+
+static bool cc_add_overflows(long long a, long long b) {
+    return (b > 0) ? (a > LLONG_MAX - b) : (a < LLONG_MIN - b);
+}
+
+static bool cc_sub_overflows(long long a, long long b) {
+    return (b < 0) ? (a > LLONG_MAX + b) : (a < LLONG_MIN + b);
+}
+
+static bool cc_mul_overflows(long long a, long long b) {
+    if (a == 0 || b == 0) {
+        return false;
+    }
+    if (a == -1) {
+        return b == LLONG_MIN;
+    }
+5:# Usage: sh tests/run_suites.sh   (JOBS=n overrides the CPU count)
+57:string_index_smoke.sh
+58:data_driven_smoke.sh
+59:lexer_smoke.sh
+60:parser_smoke.sh
+61:preprocessor_smoke.sh
+62:diagnostic_location.sh
+63:diagnostics_located.sh
+64:preprocessor_if_smoke.sh
+65:sema_smoke.sh
+66:codegen_smoke.sh
+67:golden_smoke.sh
+68:assembly_e2e.sh
+69:array_diff.sh
+70:float_diff.sh
+71:regression_diff.sh
+72:clang_diff.sh
+73:const_fold_limits.sh quick
+74:nesting_limits.sh quick
+75:array_shape_limits.sh quick
+76:program_diff_gen.sh tests/gen/float_programs.awk 3
+77:program_diff_gen.sh tests/gen/wide_programs.awk 2
+78:program_diff_gen.sh tests/gen/pointer_programs.awk 2
+79:invariants_diff.sh agree
+80:surface_diff.sh
+81:lint_surface_claims.sh
+
+exec
+/bin/zsh -lc "tail -35 tests/clang_diff.sh && sed -n '1,100p' tests/sema_smoke.sh" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-6e3ITo/worktree
+ succeeded in 0ms:
+        FAILURES=$((FAILURES + 1))
+    fi
+}
+
+while IFS=' ' read -r group input_file; do
+    if [ -z "$group" ] || [ "${group#\#}" != "$group" ]; then
+        continue
+    fi
+    case "$group" in
+        run) run_case "$input_file" ;;
+        check) check_case "$input_file" ;;
+        reject) reject_case "$input_file" ;;
+        *)
+            echo "clang differential check: unknown group '$group' for $input_file" >&2
+            FAILURES=$((FAILURES + 1))
+            ;;
+    esac
+done <<'EOF'
+# build, run, and behave the same in both compilers
+run tests/typedef_chain_ok.c
+run tests/pointer_arith_ok.c
+run tests/cast_ok.c
+# front end only: the backend does not lower struct values by value yet
+check tests/struct_usage_ok.c
+# rejected by both compilers
+reject tests/test_error.c
+reject tests/struct_usage_fail.c
+EOF
+
+if [ "$FAILURES" -ne 0 ]; then
+    echo "clang differential check: $FAILURES of $CASES cases failed" >&2
+    exit 1
+fi
+
+echo "clang differential check passed ($CASES cases)"
+#!/bin/sh
+
+set -eu
+
+ROOT_DIR=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+BINARY="$ROOT_DIR/build/bin/C-Compiler"
+TMP_DIR=$(mktemp -d)
+LAST_OUTPUT="$TMP_DIR/last-output.txt"
+
+cleanup() {
+    rm -rf "$TMP_DIR"
+}
+
+trap cleanup EXIT INT TERM
+
+expect_success() {
+    input_file=$1
+
+    if ! "$BINARY" check "$input_file" >"$LAST_OUTPUT" 2>&1; then
+        echo "expected semantic success for $input_file" >&2
+        cat "$LAST_OUTPUT" >&2
+        exit 1
+    fi
+}
+
+expect_failure() {
+    input_file=$1
+
+    if "$BINARY" check "$input_file" >"$LAST_OUTPUT" 2>&1; then
+        echo "expected semantic failure for $input_file" >&2
+        cat "$LAST_OUTPUT" >&2
+        exit 1
+    fi
+}
+
+expect_output_contains() {
+    needle=$1
+
+    if ! grep -Fq "$needle" "$LAST_OUTPUT"; then
+        echo "expected output to contain: $needle" >&2
+        cat "$LAST_OUTPUT" >&2
+        exit 1
+    fi
+}
+
+cat > "$TMP_DIR/undeclared_value.c" <<'EOF'
+int main(void) {
+    return missing + 1;
+}
+EOF
+
+cat > "$TMP_DIR/break_outside_loop.c" <<'EOF'
+int main(void) {
+    break;
+}
+EOF
+
+cat > "$TMP_DIR/missing_return.c" <<'EOF'
+int maybe(int value) {
+    if (value) {
+        return value;
+    }
+}
+EOF
+
+cat > "$TMP_DIR/wrong_arg_count.c" <<'EOF'
+int add(int a, int b) {
+    return a + b;
+}
+
+int main(void) {
+    return add(1);
+}
+EOF
+
+cat > "$TMP_DIR/switch_and_goto_ok.c" <<'EOF'
+int main(void) {
+    int value = 1;
+start:
+    do {
+        switch (value) {
+            case 0:
+                value = value + 1;
+                break;
+            case 1:
+                goto done;
+            default:
+                value = value + 2;
+        }
+    } while (value < 3);
+done:
+    return value;
+}
+EOF
+
+cat > "$TMP_DIR/case_outside_switch.c" <<'EOF'
+int main(void) {
+    case 1:
+        return 0;
+}
+
+codex
+The lexer accepts these escapes, but constant evaluation for character literals only decodes a subset. I’m adding a runtime regression that checks all four values, and wiring it into the existing differential suite so it exercises generated code too.
+exec
+/bin/zsh -lc "cat > tests/char_escape_values.c <<'EOF'
+int main(void) {
+    if ('\\\\a' "'!= 7) return 1;
+    if ('"'\\\\b' "'!= 8) return 2;
+    if ('"'\\\\f' "'!= 12) return 3;
+    if ('"'\\\\v' "'!= 11) return 4;
+    return 0;
+}
+EOF
+python3 - <<'"'PY'
+p='tests/clang_diff.sh'
+s=open(p).read()
+s=s.replace('run tests/cast_ok.c\\n', 'run tests/cast_ok.c\\nrun tests/char_escape_values.c\\n')
+open(p,'w').write(s)
+PY
+make -s all && sh tests/clang_diff.sh" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-6e3ITo/worktree
+ succeeded in 5742ms:
+clang differential check passed (7 cases)
+
+exec
+/bin/zsh -lc "cat tests/char_escape_values.c && rg -n \"cc_parse_char_literal\" src/ccompiler/sema_const.c && sed -n '440,510p' src/ccompiler/sema_const.c &&" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-6e3ITo/worktree
+ succeeded in 0ms:
+int main(void) {
+    if ('\\a' != 7) return 1;
+    if ('\\b' != 8) return 2;
+    if ('\\f' != 12) return 3;
+    if ('\\v' != 11) return 4;
+    return 0;
+}
+83:static bool cc_parse_char_literal(const char *text, long long *value) {
+483:            if (cc_parse_char_literal(node->text, &value)) {
+        return cc_make_const_value(a >= b, false);
+    }
+    if (strcmp(node->text, "<") == 0) {
+        return cc_make_const_value(left.value < right.value, false);
+    }
+    if (strcmp(node->text, "<=") == 0) {
+        return cc_make_const_value(left.value <= right.value, false);
+    }
+    if (strcmp(node->text, ">") == 0) {
+        return cc_make_const_value(left.value > right.value, false);
+    }
+    if (strcmp(node->text, ">=") == 0) {
+        return cc_make_const_value(left.value >= right.value, false);
+    }
+    if (strcmp(node->text, ",") == 0) {
+        return right;
+    }
+
+    return cc_invalid_const_value();
+}
+
+CCConstValue cc_eval_const_integer_expr(const CCAstNode *node) {
+    long long value;
+    bool is_unsigned;
+
+    if (node == NULL) {
+        return cc_invalid_const_value();
+    }
+
+    /* Sema records the byte count a sizeof expression folds to; the size is a
+     * long constant, so every consumer of the integer fold sees it. */
+    if (node->sizeof_value_known) {
+        return cc_make_const_value((long long)node->sizeof_value, false);
+    }
+
+    switch (node->kind) {
+        case CC_AST_LITERAL:
+            if (node->text == NULL) {
+                return cc_invalid_const_value();
+            }
+            if (cc_parse_integer_literal(node->text, &value, &is_unsigned)) {
+                return cc_make_const_value(value, is_unsigned);
+            }
+            if (cc_parse_char_literal(node->text, &value)) {
+                return cc_make_const_value(value, false);
+            }
+            return cc_invalid_const_value();
+        case CC_AST_UNARY_EXPRESSION: {
+            CCConstValue operand;
+
+            if (node->child_count == 0 || node->text == NULL) {
+                return cc_invalid_const_value();
+            }
+
+            operand = cc_eval_const_integer_expr(node->children[0]);
+            if (!operand.ok) {
+                return operand;
+            }
+
+            if (strcmp(node->text, "plus") == 0) {
+                return cc_make_const_value(operand.value, operand.is_unsigned);
+            }
+            if (strcmp(node->text, "minus") == 0) {
+                return cc_make_const_value(
+                    (long long)(0ULL - (unsigned long long)operand.value),
+                    operand.is_unsigned
+                );
+            }
+            if (strcmp(node->text, "bang") == 0) {
+                return cc_make_const_value(!operand.value, false);
+            }
+
+exec
+/bin/zsh -lc "python3 - <<'PY'
+p='tests/char_escape_values.c'
+s=open(p).read().replace(\"'\\\\\\\\a'\", \"'\\\\a'\").replace(\"'\\\\\\\\b'\", \"'\\\\b'\").replace(\"'\\\\\\\\f'\", \"'\\\\f'\").replace(\"'\\\\\\\\v'\", \"'\\\\v'\")
+open(p,'w').write(s)
+PY
+cat tests/char_escape_values.c
+sh tests/clang_diff.sh" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-6e3ITo/worktree
+ exited 1 in 3381ms:
+int main(void) {
+    if ('\a' != 7) return 1;
+    if ('\b' != 8) return 2;
+    if ('\f' != 12) return 3;
+    if ('\v' != 11) return 4;
+    return 0;
+}
+clang differential mismatch for tests/char_escape_values.c: exit status 1, clang exited 0
+--- LumiComp output ---
+--- clang output ---
+clang differential check: 1 of 7 cases failed
+
+exec
+/bin/zsh -lc "python3 - <<'PY'
+p='src/ccompiler/sema_const.c'
+s=open(p).read()
+needle=\"\"\"        if (*quote == 'n') {
+            *value = '\\\\n';
+            return true;
+        }
+\"\"\"
+insert=\"\"\"        if (*quote == 'a') {
+            *value = '\\\\a';
+            return true;
+        }
+        if (*quote == 'b') {
+            *value = '\\\\b';
+            return true;
+        }
+        if (*quote == 'f') {
+            *value = '\\\\f';
+            return true;
+        }
+        if (*quote == 'v') {
+            *value = '\\\\v';
+            return true;
+        }
+\"\"\" + needle
+if needle not in s:
+    raise SystemExit('insertion point not found')
+s=s.replace(needle,insert,1)
+open(p,'w').write(s)
+PY
+make test" in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-6e3ITo/worktree
+ succeeded in 14862ms:
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/sema_const.c -o build/obj/ccompiler/sema_const.o
+cc -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror build/obj/ccompiler/build.o build/obj/ccompiler/codegen.o build/obj/ccompiler/diagnostic.o build/obj/ccompiler/lexer.o build/obj/ccompiler/main.o build/obj/ccompiler/parser.o build/obj/ccompiler/parser_ast.o build/obj/ccompiler/preprocessor.o build/obj/ccompiler/sema.o build/obj/ccompiler/sema_const.o build/obj/ccompiler/string_index.o build/obj/ccompiler/token.o build/obj/ccompiler/util.o build/obj/ccompiler/x86.o -o build/bin/C-Compiler
+JOBS= sh tests/run_suites.sh
+all suites passed (25 suites, 45876ms of suite time, 8 at a time)
+
+codex
+The regression reproduced the bug before the fix: LumiComp exited 1 while clang exited 0. The decoder now maps the four escapes to their C values; the full suite is still running.
+exec
+/bin/zsh -lc 'git status --short && git diff -- src/ccompiler/sema_const.c tests/clang_diff.sh tests/char_escape_values.c' in /private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-6e3ITo/worktree
+ succeeded in 27ms:
+ M src/ccompiler/sema_const.c
+ M tests/clang_diff.sh
+?? tests/char_escape_values.c
+diff --git a/src/ccompiler/sema_const.c b/src/ccompiler/sema_const.c
+index b858ea5..33fa27f 100644
+--- a/src/ccompiler/sema_const.c
++++ b/src/ccompiler/sema_const.c
+@@ -100,6 +100,22 @@ static bool cc_parse_char_literal(const char *text, long long *value) {
+             *value = 0;
+             return true;
+         }
++        if (*quote == 'a') {
++            *value = '\a';
++            return true;
++        }
++        if (*quote == 'b') {
++            *value = '\b';
++            return true;
++        }
++        if (*quote == 'f') {
++            *value = '\f';
++            return true;
++        }
++        if (*quote == 'v') {
++            *value = '\v';
++            return true;
++        }
+         if (*quote == 'n') {
+             *value = '\n';
+             return true;
+diff --git a/tests/clang_diff.sh b/tests/clang_diff.sh
+index 1e6a372..35bdac8 100644
+--- a/tests/clang_diff.sh
++++ b/tests/clang_diff.sh
+@@ -146,6 +146,7 @@ done <<'EOF'
+ run tests/typedef_chain_ok.c
+ run tests/pointer_arith_ok.c
+ run tests/cast_ok.c
++run tests/char_escape_values.c
+ # front end only: the backend does not lower struct values by value yet
+ check tests/struct_usage_ok.c
+ # rejected by both compilers
+
+codex
+Fixed character literal constant evaluation for `'\a'`, `'\b'`, `'\f'`, and `'\v'` in [sema_const.c](/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-6e3ITo/worktree/src/ccompiler/sema_const.c). Added a regression program and included it in the clang differential suite.
+
+The regression failed before the fix (LumiComp exited 1; clang exited 0). `make test` passes: 25 suites.
+tokens used
+37,369

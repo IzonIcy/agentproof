@@ -1,0 +1,10 @@
+{
+  "id": "109446b5-7d6d-41f8-bd3a-0fcb1586415b",
+  "title": "speed up scrollback search in LumiTerm",
+  "state": "failed",
+  "needsYou": false,
+  "updatedAt": "2026-12-28T22:08:41.685Z",
+  "cwd": "/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-kVUjTc/worktree",
+  "repo": "~/Developer/GitHub/Lumi-Term",
+  "summary": "Task lumiterm-optimize timeout on gpt-5.6-luna"
+}

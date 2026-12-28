@@ -1,0 +1,15 @@
+{
+  "id": "4a5116a8-7828-4de6-94f4-ee284fb4b6eb",
+  "createdAt": "2026-12-28T21:25:01.121Z",
+  "cwd": "/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-M02bRW/worktree",
+  "title": "speed up scrollback search in LumiTerm",
+  "task": {
+    "prompt": "Optimize the scrollback search so a 10,000-line search does not scan the entire buffer on every keystroke. Keep the search results identical and add a test that covers the large-buffer case.",
+    "repo": "~/Developer/GitHub/Lumi-Term",
+    "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c"
+  },
+  "agent": {
+    "harness": "codex",
+    "model": "gpt-6-luna"
+  }
+}

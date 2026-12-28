@@ -1,0 +1,10 @@
+{
+  "id": "c41d3211-0362-45e4-b781-44b444393391",
+  "title": "fix char escape values in LumiComp",
+  "state": "failed",
+  "needsYou": false,
+  "updatedAt": "2026-12-28T22:32:59.050Z",
+  "cwd": "/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-BL9SX8/worktree",
+  "repo": "~/Developer/GitHub/LumiComp",
+  "summary": "Task lumicomp-fix-bug timeout on google/gemini-3.1-flash-lite"
+}

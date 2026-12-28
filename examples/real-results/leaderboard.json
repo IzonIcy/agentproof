@@ -1,0 +1,2031 @@
+{
+  "generatedAt": "2026-12-28T23:28:17.312Z",
+  "runs": [
+    {
+      "id": "0676a791-0495-4637-819b-3c4e9ea5b815",
+      "taskId": "lumiterm-optimize",
+      "startedAt": "2026-12-28T21:25:45.294Z",
+      "finishedAt": "2026-12-28T21:26:38.389Z",
+      "agent": {
+        "harness": "codex",
+        "model": "gpt-6-luna"
+      },
+      "result": "fail",
+      "receiptId": "c298afa5-2736-4b3a-be78-603a542dde3b",
+      "receiptPath": "examples/real-results/0676a791-0495-4637-819b-3c4e9ea5b815/receipt/c298afa5-2736-4b3a-be78-603a542dde3b/receipt.json",
+      "receiptHash": "b76a39663569000e0914a811f92dae292a94f44a7b6004cb57f707120ffdd255",
+      "durationMs": 53053,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": false,
+        "exitCode": 1,
+        "output": {
+          "path": "artifacts/c0d3beba55b5e6a4d9f61b21a3eaf75c878d1687e6822b165a7cbde711ee77e7-test-output.txt",
+          "sha256": "c0d3beba55b5e6a4d9f61b21a3eaf75c878d1687e6822b165a7cbde711ee77e7",
+          "bytes": 5706,
+          "mediaType": "text/plain"
+        },
+        "reason": "expected exit 0, got 1"
+      },
+      "manifest": {
+        "taskHash": "ed27b24fa013bc1ce768dae362e16fe7b4ba5ffa084c5746426a0587e39b9442",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "gpt-6-luna",
+        "harness": "codex",
+        "harnessVersion": "codex-cli 0.177.4",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T21:25:45.294Z"
+      }
+    },
+    {
+      "id": "0d4d0258-b6cc-490c-9f03-ed70ab3811d2",
+      "taskId": "lumiterm-write-test",
+      "startedAt": "2026-12-28T22:21:19.454Z",
+      "finishedAt": "2026-12-28T22:24:31.957Z",
+      "agent": {
+        "harness": "codex",
+        "model": "gpt-5.6-luna"
+      },
+      "result": "pass",
+      "receiptId": "ab0f8856-2c34-499a-b496-9c014434f208",
+      "receiptPath": "examples/real-results/0d4d0258-b6cc-490c-9f03-ed70ab3811d2/receipt/ab0f8856-2c34-499a-b496-9c014434f208/receipt.json",
+      "receiptHash": "d3f6358ede9bae9ad2a6a3f7696a7c8eec561b05ec5c7d0e23712aa6d813e174",
+      "durationMs": 192435,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/8e0caaff002a3004365b57b3b81dd91800342cb84379ff74916fb63fce0ebce8-test-output.txt",
+          "sha256": "8e0caaff002a3004365b57b3b81dd91800342cb84379ff74916fb63fce0ebce8",
+          "bytes": 5900,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "7f13aeb51eaa97916fad4b686dad206f4f6f585c2ae657eeaf75cb03c3d4a43a",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "gpt-5.6-luna",
+        "harness": "codex",
+        "harnessVersion": "codex-cli 0.177.4",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T22:21:19.454Z"
+      }
+    },
+    {
+      "id": "0dd1fa5e-7a94-4d44-87bf-dcc1b1189660",
+      "taskId": "lumiterm-optimize",
+      "startedAt": "2026-12-28T22:54:03.489Z",
+      "finishedAt": "2026-12-28T22:55:01.544Z",
+      "agent": {
+        "harness": "opencode",
+        "model": "google/gemini-3.1-flash-lite"
+      },
+      "result": "fail",
+      "receiptId": "37c7b563-7aaa-45c2-a477-dde0d9b8881e",
+      "receiptPath": "examples/real-results/0dd1fa5e-7a94-4d44-87bf-dcc1b1189660/receipt/37c7b563-7aaa-45c2-a477-dde0d9b8881e/receipt.json",
+      "receiptHash": "70395f9868b0dc29cc0a349e7980c2d6a437830c5e98c9c4e9ebf5a7fa81d64b",
+      "durationMs": 57994,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": false,
+        "exitCode": 1,
+        "output": {
+          "path": "artifacts/009130f88a8da5f95ab90ad912eadc0e38c5cc414253a3743ed04137e0ec92e0-test-output.txt",
+          "sha256": "009130f88a8da5f95ab90ad912eadc0e38c5cc414253a3743ed04137e0ec92e0",
+          "bytes": 5706,
+          "mediaType": "text/plain"
+        },
+        "reason": "expected exit 0, got 1"
+      },
+      "manifest": {
+        "taskHash": "ed27b24fa013bc1ce768dae362e16fe7b4ba5ffa084c5746426a0587e39b9442",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "google/gemini-3.1-flash-lite",
+        "harness": "opencode",
+        "harnessVersion": "opencode v2.6.7",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T22:54:03.489Z"
+      }
+    },
+    {
+      "id": "10e77cf7-5645-4b25-b254-4642400aecbb",
+      "taskId": "lumiterm-optimize",
+      "startedAt": "2026-12-28T21:49:44.160Z",
+      "finishedAt": "2026-12-28T21:56:21.287Z",
+      "agent": {
+        "harness": "codex",
+        "model": "gpt-5.6-luna"
+      },
+      "result": "pass",
+      "receiptId": "8eb3b314-cfc8-4f00-8c24-3de3619705f1",
+      "receiptPath": "examples/real-results/10e77cf7-5645-4b25-b254-4642400aecbb/receipt/8eb3b314-cfc8-4f00-8c24-3de3619705f1/receipt.json",
+      "receiptHash": "3c5f5b129d972f32bd41195a6e2a8e3a6e11474f0e024bee56e654fdeb9ca01f",
+      "durationMs": 397084,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/dc98654bcb042ed97f847c90817dba9e67461f968688bff962f1fee75a8125dc-test-output.txt",
+          "sha256": "dc98654bcb042ed97f847c90817dba9e67461f968688bff962f1fee75a8125dc",
+          "bytes": 5904,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "ed27b24fa013bc1ce768dae362e16fe7b4ba5ffa084c5746426a0587e39b9442",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "gpt-5.6-luna",
+        "harness": "codex",
+        "harnessVersion": "codex-cli 0.177.4",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T21:49:44.160Z"
+      }
+    },
+    {
+      "id": "221d987b-b57e-445c-a407-09b6a374ca4b",
+      "taskId": "lumicomp-fix-bug",
+      "startedAt": "2026-12-28T21:17:24.628Z",
+      "finishedAt": "2026-12-28T21:19:11.189Z",
+      "agent": {
+        "harness": "codex",
+        "model": "gpt-6-luna"
+      },
+      "result": "pass",
+      "receiptId": "f08da496-b317-4233-9dfe-1b212f10a661",
+      "receiptPath": "examples/real-results/221d987b-b57e-445c-a407-09b6a374ca4b/receipt/f08da496-b317-4233-9dfe-1b212f10a661/receipt.json",
+      "receiptHash": "575054c0f941100df7aeafea557b36ce830ae0927b2a3a732c95634f8d1511c8",
+      "durationMs": 106480,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/79f2f57266fdd4229928833d1f8eb8c3950e0aad8e91ff39ef589091e8a70d8c-test-output.txt",
+          "sha256": "79f2f57266fdd4229928833d1f8eb8c3950e0aad8e91ff39ef589091e8a70d8c",
+          "bytes": 95,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "a828011b24102be6b27801f9ac6ac96bbf1cb1af775799b32ca7b60da1562c8c",
+        "baseCommit": "ef98859a8febe4f7346c88cd0b39b3e1a3566f01",
+        "model": "gpt-6-luna",
+        "harness": "codex",
+        "harnessVersion": "codex-cli 0.177.4",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T21:17:24.628Z"
+      }
+    },
+    {
+      "id": "235bd56b-9f64-4aea-a9f0-29e12ace8d6d",
+      "taskId": "lumicomp-fix-bug",
+      "startedAt": "2026-12-28T22:32:59.390Z",
+      "finishedAt": "2026-12-28T22:40:19.891Z",
+      "agent": {
+        "harness": "opencode",
+        "model": "google/gemini-3.1-flash-lite"
+      },
+      "result": "timeout",
+      "receiptId": "a98d5877-562e-43a6-a12d-818006e1bf6c",
+      "receiptPath": "examples/real-results/235bd56b-9f64-4aea-a9f0-29e12ace8d6d/receipt/a98d5877-562e-43a6-a12d-818006e1bf6c/receipt.json",
+      "receiptHash": "790bb2cbdf5ae1d555510bc56cf0f6d26308bfafb53655a8dc566e6d9498c576",
+      "durationMs": 440240,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": false,
+        "exitCode": 1,
+        "output": {
+          "path": "artifacts/917d915bc76fe2a8df76f692019e0a3823cbeb26d4e0ce32c29d3cf74924309e-test-output.txt",
+          "sha256": "917d915bc76fe2a8df76f692019e0a3823cbeb26d4e0ce32c29d3cf74924309e",
+          "bytes": 308,
+          "mediaType": "text/plain"
+        },
+        "reason": "expected exit 0, got 1"
+      },
+      "manifest": {
+        "taskHash": "a828011b24102be6b27801f9ac6ac96bbf1cb1af775799b32ca7b60da1562c8c",
+        "baseCommit": "ef98859a8febe4f7346c88cd0b39b3e1a3566f01",
+        "model": "google/gemini-3.1-flash-lite",
+        "harness": "opencode",
+        "harnessVersion": "opencode v2.6.7",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T22:32:59.390Z"
+      }
+    },
+    {
+      "id": "25900812-0afe-4292-922e-851c05f01665",
+      "taskId": "lumiterm-refactor",
+      "startedAt": "2026-12-28T21:29:33.423Z",
+      "finishedAt": "2026-12-28T21:30:17.835Z",
+      "agent": {
+        "harness": "codex",
+        "model": "gpt-6-luna"
+      },
+      "result": "pass",
+      "receiptId": "8235733c-d9df-4019-9915-51c29cc23531",
+      "receiptPath": "examples/real-results/25900812-0afe-4292-922e-851c05f01665/receipt/8235733c-d9df-4019-9915-51c29cc23531/receipt.json",
+      "receiptHash": "c955dd855b5202512f90ad373368f4dfee2a02919246574f0f9dd376f90797bf",
+      "durationMs": 44363,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/18db7afc343aa046aacb239914f952bf646f947580b51e7a853bce3f925078f9-test-output.txt",
+          "sha256": "18db7afc343aa046aacb239914f952bf646f947580b51e7a853bce3f925078f9",
+          "bytes": 5819,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "2473a39b60fa3b429e1558838ab2ecc1830882227b0006572a75404a143eeecb",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "gpt-6-luna",
+        "harness": "codex",
+        "harnessVersion": "codex-cli 0.177.4",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T21:29:33.423Z"
+      }
+    },
+    {
+      "id": "28af7c8e-b0aa-47d7-9408-aed329aa15c4",
+      "taskId": "lumiterm-add-feature",
+      "startedAt": "2026-12-28T21:22:10.201Z",
+      "finishedAt": "2026-12-28T21:23:03.705Z",
+      "agent": {
+        "harness": "codex",
+        "model": "gpt-6-luna"
+      },
+      "result": "pass",
+      "receiptId": "271e16ad-f204-4605-863c-e1c4a9e39497",
+      "receiptPath": "examples/real-results/28af7c8e-b0aa-47d7-9408-aed329aa15c4/receipt/271e16ad-f204-4605-863c-e1c4a9e39497/receipt.json",
+      "receiptHash": "70a666c261734a40d36623c33a3d760c2775b8a6f568be4d1063d737004fdd32",
+      "durationMs": 53451,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/7a658830067cd2f9b4daaa5aec0aaec437a50674cf01a333dbafb27a364fc27c-test-output.txt",
+          "sha256": "7a658830067cd2f9b4daaa5aec0aaec437a50674cf01a333dbafb27a364fc27c",
+          "bytes": 5882,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "cb8c60a2043b9ee199487764016e89ce790851f3361a1b437e271857b64258f4",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "gpt-6-luna",
+        "harness": "codex",
+        "harnessVersion": "codex-cli 0.177.4",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T21:22:10.201Z"
+      }
+    },
+    {
+      "id": "2cb3eb41-434f-4204-a27d-aed096399619",
+      "taskId": "lumicomp-fix-bug",
+      "startedAt": "2026-12-28T22:40:20.031Z",
+      "finishedAt": "2026-12-28T22:47:28.903Z",
+      "agent": {
+        "harness": "opencode",
+        "model": "google/gemini-3.1-flash-lite"
+      },
+      "result": "timeout",
+      "receiptId": "73d6bf26-455a-4b85-98ab-7f2bbd5770fd",
+      "receiptPath": "examples/real-results/2cb3eb41-434f-4204-a27d-aed096399619/receipt/73d6bf26-455a-4b85-98ab-7f2bbd5770fd/receipt.json",
+      "receiptHash": "8349f111385d739965e45c9588bd9f94ec3455b7e5cb71ec2d7b7259110590bd",
+      "durationMs": 427063,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": false,
+        "exitCode": 1,
+        "output": {
+          "path": "artifacts/bc9f36e499ca85044149cae822a4f663798ce6507bc288a6bd6e7d5dcf0d0c14-test-output.txt",
+          "sha256": "bc9f36e499ca85044149cae822a4f663798ce6507bc288a6bd6e7d5dcf0d0c14",
+          "bytes": 1841,
+          "mediaType": "text/plain"
+        },
+        "reason": "expected exit 0, got 1"
+      },
+      "manifest": {
+        "taskHash": "a828011b24102be6b27801f9ac6ac96bbf1cb1af775799b32ca7b60da1562c8c",
+        "baseCommit": "ef98859a8febe4f7346c88cd0b39b3e1a3566f01",
+        "model": "google/gemini-3.1-flash-lite",
+        "harness": "opencode",
+        "harnessVersion": "opencode v2.6.7",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T22:40:20.031Z"
+      }
+    },
+    {
+      "id": "2fee6d6a-f4da-4b11-948b-d3a2de3d2b2a",
+      "taskId": "lumiterm-optimize",
+      "startedAt": "2026-12-28T21:26:41.784Z",
+      "finishedAt": "2026-12-28T21:28:40.008Z",
+      "agent": {
+        "harness": "codex",
+        "model": "gpt-6-luna"
+      },
+      "result": "fail",
+      "receiptId": "3a07fd6f-8d0b-4fa9-86a6-4d94a1e46a29",
+      "receiptPath": "examples/real-results/2fee6d6a-f4da-4b11-948b-d3a2de3d2b2a/receipt/3a07fd6f-8d0b-4fa9-86a6-4d94a1e46a29/receipt.json",
+      "receiptHash": "9209b37699de31f2c6a3212ff1c25b3707179ec3b6432deaeb0e2c56fdea6fb1",
+      "durationMs": 118182,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": false,
+        "exitCode": 1,
+        "output": {
+          "path": "artifacts/7b52dae258e54304023dd18c4ffb7dc9c3c8df68183e101039712b4d180f9edb-test-output.txt",
+          "sha256": "7b52dae258e54304023dd18c4ffb7dc9c3c8df68183e101039712b4d180f9edb",
+          "bytes": 5819,
+          "mediaType": "text/plain"
+        },
+        "reason": "expected exit 0, got 1"
+      },
+      "manifest": {
+        "taskHash": "ed27b24fa013bc1ce768dae362e16fe7b4ba5ffa084c5746426a0587e39b9442",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "gpt-6-luna",
+        "harness": "codex",
+        "harnessVersion": "codex-cli 0.177.4",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T21:26:41.784Z"
+      }
+    },
+    {
+      "id": "36d81c02-048e-4cab-bae5-69281cb4a54f",
+      "taskId": "lumicomp-fix-bug",
+      "startedAt": "2026-12-28T21:33:22.018Z",
+      "finishedAt": "2026-12-28T21:35:21.187Z",
+      "agent": {
+        "harness": "codex",
+        "model": "gpt-5.6-luna"
+      },
+      "result": "pass",
+      "receiptId": "73c1e96d-8dc0-4d9e-9d89-258959e92444",
+      "receiptPath": "examples/real-results/36d81c02-048e-4cab-bae5-69281cb4a54f/receipt/73c1e96d-8dc0-4d9e-9d89-258959e92444/receipt.json",
+      "receiptHash": "d0b480d06dfae052ec75c7a0d523cb9ea4b9237cf6f19680ca266ba1eb9c6e70",
+      "durationMs": 119113,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/f4796e33f81a042fafb0d85ae565309ee8a52fd31273474c3228b2afc14e6f71-test-output.txt",
+          "sha256": "f4796e33f81a042fafb0d85ae565309ee8a52fd31273474c3228b2afc14e6f71",
+          "bytes": 95,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "a828011b24102be6b27801f9ac6ac96bbf1cb1af775799b32ca7b60da1562c8c",
+        "baseCommit": "ef98859a8febe4f7346c88cd0b39b3e1a3566f01",
+        "model": "gpt-5.6-luna",
+        "harness": "codex",
+        "harnessVersion": "codex-cli 0.177.4",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T21:33:22.018Z"
+      }
+    },
+    {
+      "id": "37e242aa-88b6-4b26-94bf-d9e6c47b6b66",
+      "taskId": "lumiterm-add-feature",
+      "startedAt": "2026-12-28T21:46:00.524Z",
+      "finishedAt": "2026-12-28T21:49:41.693Z",
+      "agent": {
+        "harness": "codex",
+        "model": "gpt-5.6-luna"
+      },
+      "result": "pass",
+      "receiptId": "cceaa783-72a3-44ed-92fb-aa328f91c941",
+      "receiptPath": "examples/real-results/37e242aa-88b6-4b26-94bf-d9e6c47b6b66/receipt/cceaa783-72a3-44ed-92fb-aa328f91c941/receipt.json",
+      "receiptHash": "a7df74d3acc1e45bbe085d82049f94043273b80a26c14d24df7178ece77a03c4",
+      "durationMs": 221128,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/13e36f2afd577b4f7ff891f352312d18f2c333573dbc56cdcff467ad8bce5aa5-test-output.txt",
+          "sha256": "13e36f2afd577b4f7ff891f352312d18f2c333573dbc56cdcff467ad8bce5aa5",
+          "bytes": 5896,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "cb8c60a2043b9ee199487764016e89ce790851f3361a1b437e271857b64258f4",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "gpt-5.6-luna",
+        "harness": "codex",
+        "harnessVersion": "codex-cli 0.177.4",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T21:46:00.524Z"
+      }
+    },
+    {
+      "id": "4a927297-49ab-452a-857f-3857531810c4",
+      "taskId": "lumiterm-refactor",
+      "startedAt": "2026-12-28T21:28:42.283Z",
+      "finishedAt": "2026-12-28T21:29:31.389Z",
+      "agent": {
+        "harness": "codex",
+        "model": "gpt-6-luna"
+      },
+      "result": "pass",
+      "receiptId": "384e3b4f-305f-4a21-8cc3-d5edd5697f01",
+      "receiptPath": "examples/real-results/4a927297-49ab-452a-857f-3857531810c4/receipt/384e3b4f-305f-4a21-8cc3-d5edd5697f01/receipt.json",
+      "receiptHash": "159522adcf657a8c773bf01a3d7433255cf6202ac5756594039aeb0fd7d7ee4b",
+      "durationMs": 49054,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/f1d4458f22c5604f0e11814cffc1afa624724e7ce557f146285fa3f5d778403c-test-output.txt",
+          "sha256": "f1d4458f22c5604f0e11814cffc1afa624724e7ce557f146285fa3f5d778403c",
+          "bytes": 5819,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "2473a39b60fa3b429e1558838ab2ecc1830882227b0006572a75404a143eeecb",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "gpt-6-luna",
+        "harness": "codex",
+        "harnessVersion": "codex-cli 0.177.4",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T21:28:42.283Z"
+      }
+    },
+    {
+      "id": "55366906-5d53-4477-8060-493557faabf2",
+      "taskId": "lumiterm-write-test",
+      "startedAt": "2026-12-28T21:32:21.322Z",
+      "finishedAt": "2026-12-28T21:32:44.695Z",
+      "agent": {
+        "harness": "codex",
+        "model": "gpt-6-luna"
+      },
+      "result": "pass",
+      "receiptId": "ff29143f-41a3-4815-aff4-bd8bf5b8a1ad",
+      "receiptPath": "examples/real-results/55366906-5d53-4477-8060-493557faabf2/receipt/ff29143f-41a3-4815-aff4-bd8bf5b8a1ad/receipt.json",
+      "receiptHash": "18f059204b08d7a59e2c7198f4ec4ca059344448e437c8bbc557420fc0d29e2c",
+      "durationMs": 23347,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/6a2405e44f9adab55bd6e0180597e9a9fc31e4a7c4aaa4461f659e89089d9e2d-test-output.txt",
+          "sha256": "6a2405e44f9adab55bd6e0180597e9a9fc31e4a7c4aaa4461f659e89089d9e2d",
+          "bytes": 5905,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "7f13aeb51eaa97916fad4b686dad206f4f6f585c2ae657eeaf75cb03c3d4a43a",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "gpt-6-luna",
+        "harness": "codex",
+        "harnessVersion": "codex-cli 0.177.4",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T21:32:21.322Z"
+      }
+    },
+    {
+      "id": "702bee4d-5e12-4acc-85c8-9377335be117",
+      "taskId": "lumiterm-optimize",
+      "startedAt": "2026-12-28T22:56:35.521Z",
+      "finishedAt": "2026-12-28T22:57:08.746Z",
+      "agent": {
+        "harness": "opencode",
+        "model": "google/gemini-3.1-flash-lite"
+      },
+      "result": "fail",
+      "receiptId": "5521fdc2-7aae-4e3d-8815-c8dcd3879e4d",
+      "receiptPath": "examples/real-results/702bee4d-5e12-4acc-85c8-9377335be117/receipt/5521fdc2-7aae-4e3d-8815-c8dcd3879e4d/receipt.json",
+      "receiptHash": "f6800dafac783de75c05a170d851cc24860eea0f7993aee96556d262758a8e37",
+      "durationMs": 32942,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": false,
+        "exitCode": 1,
+        "output": {
+          "path": "artifacts/7f007410f6ef50cfd86cfb90ca4dcfdfde660a2afb2d1f8cbc6624f44d8dbc3d-test-output.txt",
+          "sha256": "7f007410f6ef50cfd86cfb90ca4dcfdfde660a2afb2d1f8cbc6624f44d8dbc3d",
+          "bytes": 5706,
+          "mediaType": "text/plain"
+        },
+        "reason": "expected exit 0, got 1"
+      },
+      "manifest": {
+        "taskHash": "ed27b24fa013bc1ce768dae362e16fe7b4ba5ffa084c5746426a0587e39b9442",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "google/gemini-3.1-flash-lite",
+        "harness": "opencode",
+        "harnessVersion": "opencode v2.6.7",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T22:56:35.521Z"
+      }
+    },
+    {
+      "id": "72787acf-655a-40ac-86fd-69aadc1c4026",
+      "taskId": "lumiterm-write-test",
+      "startedAt": "2026-12-28T21:32:46.867Z",
+      "finishedAt": "2026-12-28T21:33:21.848Z",
+      "agent": {
+        "harness": "codex",
+        "model": "gpt-6-luna"
+      },
+      "result": "pass",
+      "receiptId": "9345a5d6-5a3d-4045-be1e-b34b943b6ae3",
+      "receiptPath": "examples/real-results/72787acf-655a-40ac-86fd-69aadc1c4026/receipt/9345a5d6-5a3d-4045-be1e-b34b943b6ae3/receipt.json",
+      "receiptHash": "267ce9d85278355127c64b0190a5f7ef38f8f2414c2bef149dc3181182a61ee9",
+      "durationMs": 34943,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/0205cacb910ba544a85862984c6d7e8efff729e7b2c7df212f2558e3d9d932d2-test-output.txt",
+          "sha256": "0205cacb910ba544a85862984c6d7e8efff729e7b2c7df212f2558e3d9d932d2",
+          "bytes": 5900,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "7f13aeb51eaa97916fad4b686dad206f4f6f585c2ae657eeaf75cb03c3d4a43a",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "gpt-6-luna",
+        "harness": "codex",
+        "harnessVersion": "codex-cli 0.177.4",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T21:32:46.867Z"
+      }
+    },
+    {
+      "id": "74d472ed-1617-4bbc-b66b-61568ef89aa9",
+      "taskId": "lumiterm-add-feature",
+      "startedAt": "2026-12-28T21:21:11.582Z",
+      "finishedAt": "2026-12-28T21:22:06.440Z",
+      "agent": {
+        "harness": "codex",
+        "model": "gpt-6-luna"
+      },
+      "result": "pass",
+      "receiptId": "b1926e0f-24cc-436f-a797-b3002564a367",
+      "receiptPath": "examples/real-results/74d472ed-1617-4bbc-b66b-61568ef89aa9/receipt/b1926e0f-24cc-436f-a797-b3002564a367/receipt.json",
+      "receiptHash": "7ce8b263a45d337cf3f2654f64767d3069bece41b83653d8e8ee216e69dc670c",
+      "durationMs": 54792,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/69004fad686d1736475d03d5e3e4146d5b736aac7e12b17111149f19d30732da-test-output.txt",
+          "sha256": "69004fad686d1736475d03d5e3e4146d5b736aac7e12b17111149f19d30732da",
+          "bytes": 5896,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "cb8c60a2043b9ee199487764016e89ce790851f3361a1b437e271857b64258f4",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "gpt-6-luna",
+        "harness": "codex",
+        "harnessVersion": "codex-cli 0.177.4",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T21:21:11.582Z"
+      }
+    },
+    {
+      "id": "860edccf-de3d-487c-9ff9-be8d9138cafd",
+      "taskId": "lumiterm-write-test",
+      "startedAt": "2026-12-28T23:07:19.295Z",
+      "finishedAt": "2026-12-28T23:08:06.218Z",
+      "agent": {
+        "harness": "opencode",
+        "model": "google/gemini-3.1-flash-lite"
+      },
+      "result": "pass",
+      "receiptId": "49adbf7a-ece8-4e61-ab4e-5664f7be65a5",
+      "receiptPath": "examples/real-results/860edccf-de3d-487c-9ff9-be8d9138cafd/receipt/49adbf7a-ece8-4e61-ab4e-5664f7be65a5/receipt.json",
+      "receiptHash": "e573371df034c8732d3bf71c08f9c3d58d74763758567430d78aac4a7ea65d8c",
+      "durationMs": 46725,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/48b376d07a2cb4b7631bff34b5d4a26fbf4010c8a11106ac84d220ffeae5f58d-test-output.txt",
+          "sha256": "48b376d07a2cb4b7631bff34b5d4a26fbf4010c8a11106ac84d220ffeae5f58d",
+          "bytes": 5786,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "7f13aeb51eaa97916fad4b686dad206f4f6f585c2ae657eeaf75cb03c3d4a43a",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "google/gemini-3.1-flash-lite",
+        "harness": "opencode",
+        "harnessVersion": "opencode v2.6.7",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T23:07:19.295Z"
+      }
+    },
+    {
+      "id": "876876c8-7a8d-420d-ab26-bdbfcfa2774e",
+      "taskId": "lumiterm-optimize",
+      "startedAt": "2026-12-28T21:56:23.028Z",
+      "finishedAt": "2026-12-28T22:01:31.769Z",
+      "agent": {
+        "harness": "codex",
+        "model": "gpt-5.6-luna"
+      },
+      "result": "pass",
+      "receiptId": "2c9c29e7-c727-4966-b569-23d2aeb74a7a",
+      "receiptPath": "examples/real-results/876876c8-7a8d-420d-ab26-bdbfcfa2774e/receipt/2c9c29e7-c727-4966-b569-23d2aeb74a7a/receipt.json",
+      "receiptHash": "e9dfbe74d2d88ef8c6aff069af69aec0be9ca4a15b8ac9b1642ff7439b4b347f",
+      "durationMs": 308675,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/a77e24012c5bb87c14744cf8f3ebd9dd70eb74ece653055c39a37c050af4ed69-test-output.txt",
+          "sha256": "a77e24012c5bb87c14744cf8f3ebd9dd70eb74ece653055c39a37c050af4ed69",
+          "bytes": 5909,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "ed27b24fa013bc1ce768dae362e16fe7b4ba5ffa084c5746426a0587e39b9442",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "gpt-5.6-luna",
+        "harness": "codex",
+        "harnessVersion": "codex-cli 0.177.4",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T21:56:23.028Z"
+      }
+    },
+    {
+      "id": "8bf529ba-67f1-4ebb-96ad-da4c75148257",
+      "taskId": "lumiterm-refactor",
+      "startedAt": "2026-12-28T22:58:16.268Z",
+      "finishedAt": "2026-12-28T22:59:21.446Z",
+      "agent": {
+        "harness": "opencode",
+        "model": "google/gemini-3.1-flash-lite"
+      },
+      "result": "pass",
+      "receiptId": "8be2960e-c7af-4cff-897a-95ba192c258d",
+      "receiptPath": "examples/real-results/8bf529ba-67f1-4ebb-96ad-da4c75148257/receipt/8be2960e-c7af-4cff-897a-95ba192c258d/receipt.json",
+      "receiptHash": "9708b19328adfe4afd6a6e7fca65ffd202a49be313bfedd1068b91cabb751619",
+      "durationMs": 64525,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/e48ee6484eb83e2616a9c2bbbf6401f5d5d223e0a73e7885ac63536db3f56d53-test-output.txt",
+          "sha256": "e48ee6484eb83e2616a9c2bbbf6401f5d5d223e0a73e7885ac63536db3f56d53",
+          "bytes": 5706,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "2473a39b60fa3b429e1558838ab2ecc1830882227b0006572a75404a143eeecb",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "google/gemini-3.1-flash-lite",
+        "harness": "opencode",
+        "harnessVersion": "opencode v2.6.7",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T22:58:16.268Z"
+      }
+    },
+    {
+      "id": "9640c4bf-9fc8-470f-8878-0d689c3a2301",
+      "taskId": "lumiterm-refactor",
+      "startedAt": "2026-12-28T21:30:20.057Z",
+      "finishedAt": "2026-12-28T21:32:01.537Z",
+      "agent": {
+        "harness": "codex",
+        "model": "gpt-6-luna"
+      },
+      "result": "pass",
+      "receiptId": "cc944072-0c43-4fa0-a613-85619cf6e69b",
+      "receiptPath": "examples/real-results/9640c4bf-9fc8-470f-8878-0d689c3a2301/receipt/cc944072-0c43-4fa0-a613-85619cf6e69b/receipt.json",
+      "receiptHash": "be1500b67d230e54e700d76af34c5a9899d3d637797ff391ee4c3037eefcec77",
+      "durationMs": 101431,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/277b8476ee8d5dfa04f2cbb1bb55285d6c02a9a096e737b4d1523348fb19c3dc-test-output.txt",
+          "sha256": "277b8476ee8d5dfa04f2cbb1bb55285d6c02a9a096e737b4d1523348fb19c3dc",
+          "bytes": 5819,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "2473a39b60fa3b429e1558838ab2ecc1830882227b0006572a75404a143eeecb",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "gpt-6-luna",
+        "harness": "codex",
+        "harnessVersion": "codex-cli 0.177.4",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T21:30:20.057Z"
+      }
+    },
+    {
+      "id": "965c3f7f-d0c6-4ae5-961d-1924c4580df7",
+      "taskId": "lumicomp-fix-bug",
+      "startedAt": "2026-12-28T21:35:21.286Z",
+      "finishedAt": "2026-12-28T21:38:43.361Z",
+      "agent": {
+        "harness": "codex",
+        "model": "gpt-5.6-luna"
+      },
+      "result": "pass",
+      "receiptId": "adc1f85a-62b4-44b0-917c-a1f940302a72",
+      "receiptPath": "examples/real-results/965c3f7f-d0c6-4ae5-961d-1924c4580df7/receipt/adc1f85a-62b4-44b0-917c-a1f940302a72/receipt.json",
+      "receiptHash": "1e094958182615e9f60139e8d21012120b2d918458f21f006d0146dd17f29364",
+      "durationMs": 202024,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/674d19082767920a788d39f8176f5ce91205441d875280acc37b094a3736ee8d-test-output.txt",
+          "sha256": "674d19082767920a788d39f8176f5ce91205441d875280acc37b094a3736ee8d",
+          "bytes": 95,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "a828011b24102be6b27801f9ac6ac96bbf1cb1af775799b32ca7b60da1562c8c",
+        "baseCommit": "ef98859a8febe4f7346c88cd0b39b3e1a3566f01",
+        "model": "gpt-5.6-luna",
+        "harness": "codex",
+        "harnessVersion": "codex-cli 0.177.4",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T21:35:21.286Z"
+      }
+    },
+    {
+      "id": "98299bbc-2d3d-48a5-aaad-80bf1131b50a",
+      "taskId": "lumiterm-write-test",
+      "startedAt": "2026-12-28T22:24:34.224Z",
+      "finishedAt": "2026-12-28T22:25:44.676Z",
+      "agent": {
+        "harness": "codex",
+        "model": "gpt-5.6-luna"
+      },
+      "result": "pass",
+      "receiptId": "b3c754a2-3eb2-43a2-b7e9-16a606ce0d7f",
+      "receiptPath": "examples/real-results/98299bbc-2d3d-48a5-aaad-80bf1131b50a/receipt/b3c754a2-3eb2-43a2-b7e9-16a606ce0d7f/receipt.json",
+      "receiptHash": "d92f7c89871840a0f111e25e1f02c1c7d41cf428e2ef1c58dd5e03ab154a52a8",
+      "durationMs": 70323,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/93af74c57fb0306a659d83090754abde6c6a308ec0a3e1abe78f2bd58aa04f57-test-output.txt",
+          "sha256": "93af74c57fb0306a659d83090754abde6c6a308ec0a3e1abe78f2bd58aa04f57",
+          "bytes": 5914,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "7f13aeb51eaa97916fad4b686dad206f4f6f585c2ae657eeaf75cb03c3d4a43a",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "gpt-5.6-luna",
+        "harness": "codex",
+        "harnessVersion": "codex-cli 0.177.4",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T22:24:34.224Z"
+      }
+    },
+    {
+      "id": "a0f80590-92f4-4494-8679-4328af475f50",
+      "taskId": "lumiterm-optimize",
+      "startedAt": "2026-12-28T21:25:01.121Z",
+      "finishedAt": "2026-12-28T21:25:41.853Z",
+      "agent": {
+        "harness": "codex",
+        "model": "gpt-6-luna"
+      },
+      "result": "fail",
+      "receiptId": "4a5116a8-7828-4de6-94f4-ee284fb4b6eb",
+      "receiptPath": "examples/real-results/a0f80590-92f4-4494-8679-4328af475f50/receipt/4a5116a8-7828-4de6-94f4-ee284fb4b6eb/receipt.json",
+      "receiptHash": "da90166d6c74eb782e589f1f31b50c1c2cd9cea6e3bf6cd3bfb51378ac1961cc",
+      "durationMs": 40685,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": false,
+        "exitCode": 1,
+        "output": {
+          "path": "artifacts/87a5459b5e8ad1d516955560a89bcb1adbf96ab95db872430bb27a07b226ab43-test-output.txt",
+          "sha256": "87a5459b5e8ad1d516955560a89bcb1adbf96ab95db872430bb27a07b226ab43",
+          "bytes": 5706,
+          "mediaType": "text/plain"
+        },
+        "reason": "expected exit 0, got 1"
+      },
+      "manifest": {
+        "taskHash": "ed27b24fa013bc1ce768dae362e16fe7b4ba5ffa084c5746426a0587e39b9442",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "gpt-6-luna",
+        "harness": "codex",
+        "harnessVersion": "codex-cli 0.177.4",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T21:25:01.121Z"
+      }
+    },
+    {
+      "id": "a647724e-5034-40be-b30f-b1ead2016a11",
+      "taskId": "lumiterm-optimize",
+      "startedAt": "2026-12-28T22:55:03.480Z",
+      "finishedAt": "2026-12-28T22:56:33.109Z",
+      "agent": {
+        "harness": "opencode",
+        "model": "google/gemini-3.1-flash-lite"
+      },
+      "result": "fail",
+      "receiptId": "ce85ef67-9754-49c5-9d86-b691e1e61f1a",
+      "receiptPath": "examples/real-results/a647724e-5034-40be-b30f-b1ead2016a11/receipt/ce85ef67-9754-49c5-9d86-b691e1e61f1a/receipt.json",
+      "receiptHash": "07a38039cc97f87f965ce571e516b7f8e358242c0df9f16ca0d3b2d74dbe6e16",
+      "durationMs": 89551,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": false,
+        "exitCode": 1,
+        "output": {
+          "path": "artifacts/907b039dcb4178fed4d89d2cd72dedb5a0d88c6c26ce297c58b61601b981eb01-test-output.txt",
+          "sha256": "907b039dcb4178fed4d89d2cd72dedb5a0d88c6c26ce297c58b61601b981eb01",
+          "bytes": 5706,
+          "mediaType": "text/plain"
+        },
+        "reason": "expected exit 0, got 1"
+      },
+      "manifest": {
+        "taskHash": "ed27b24fa013bc1ce768dae362e16fe7b4ba5ffa084c5746426a0587e39b9442",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "google/gemini-3.1-flash-lite",
+        "harness": "opencode",
+        "harnessVersion": "opencode v2.6.7",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T22:55:03.480Z"
+      }
+    },
+    {
+      "id": "a6615646-9c53-4a58-a0e1-9fad31da378f",
+      "taskId": "lumiterm-refactor",
+      "startedAt": "2026-12-28T22:15:34.626Z",
+      "finishedAt": "2026-12-28T22:17:25.521Z",
+      "agent": {
+        "harness": "codex",
+        "model": "gpt-5.6-luna"
+      },
+      "result": "pass",
+      "receiptId": "ab36050d-9a16-4fbb-b5e5-aad7351ddae0",
+      "receiptPath": "examples/real-results/a6615646-9c53-4a58-a0e1-9fad31da378f/receipt/ab36050d-9a16-4fbb-b5e5-aad7351ddae0/receipt.json",
+      "receiptHash": "083461c183cfc74523c68d9d6a1e6ac13828cbc5ad48d2dcad624de06d32bead",
+      "durationMs": 110812,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/a968e62ff2197242146badbbb58772635abfb98904b176fc3622d77be21123ec-test-output.txt",
+          "sha256": "a968e62ff2197242146badbbb58772635abfb98904b176fc3622d77be21123ec",
+          "bytes": 5819,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "2473a39b60fa3b429e1558838ab2ecc1830882227b0006572a75404a143eeecb",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "gpt-5.6-luna",
+        "harness": "codex",
+        "harnessVersion": "codex-cli 0.177.4",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T22:15:34.626Z"
+      }
+    },
+    {
+      "id": "a8570a9c-a94c-406d-b9eb-51bde872232e",
+      "taskId": "lumiterm-add-feature",
+      "startedAt": "2026-12-28T21:42:31.686Z",
+      "finishedAt": "2026-12-28T21:45:58.032Z",
+      "agent": {
+        "harness": "codex",
+        "model": "gpt-5.6-luna"
+      },
+      "result": "pass",
+      "receiptId": "112e568a-cc3b-4fdc-98ab-91c7fb6ac47f",
+      "receiptPath": "examples/real-results/a8570a9c-a94c-406d-b9eb-51bde872232e/receipt/112e568a-cc3b-4fdc-98ab-91c7fb6ac47f/receipt.json",
+      "receiptHash": "c7639db28496589c4ca8cc79fcbfa639a72f8626aa1e70c8adc47dc678a198d1",
+      "durationMs": 206302,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/853328903bf0ef775f3a853b2251c17057092e0062a95361ee543c87e79742c8-test-output.txt",
+          "sha256": "853328903bf0ef775f3a853b2251c17057092e0062a95361ee543c87e79742c8",
+          "bytes": 5892,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "cb8c60a2043b9ee199487764016e89ce790851f3361a1b437e271857b64258f4",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "gpt-5.6-luna",
+        "harness": "codex",
+        "harnessVersion": "codex-cli 0.177.4",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T21:42:31.686Z"
+      }
+    },
+    {
+      "id": "aac49adf-fd42-4358-b6d5-e3bfd24a3439",
+      "taskId": "lumiterm-add-feature",
+      "startedAt": "2026-12-28T21:40:55.779Z",
+      "finishedAt": "2026-12-28T21:42:29.705Z",
+      "agent": {
+        "harness": "codex",
+        "model": "gpt-5.6-luna"
+      },
+      "result": "pass",
+      "receiptId": "4abdfaf4-a35d-43b0-9c22-26ea86cffb93",
+      "receiptPath": "examples/real-results/aac49adf-fd42-4358-b6d5-e3bfd24a3439/receipt/4abdfaf4-a35d-43b0-9c22-26ea86cffb93/receipt.json",
+      "receiptHash": "afa64a805041a688789039991884a8156c41af959567981ba4621fb384deb0f2",
+      "durationMs": 93878,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/0e8a0c364e575e817b88cc031696af227fff6ce9b65d4d4905f41034cc43bf3c-test-output.txt",
+          "sha256": "0e8a0c364e575e817b88cc031696af227fff6ce9b65d4d4905f41034cc43bf3c",
+          "bytes": 5892,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "cb8c60a2043b9ee199487764016e89ce790851f3361a1b437e271857b64258f4",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "gpt-5.6-luna",
+        "harness": "codex",
+        "harnessVersion": "codex-cli 0.177.4",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T21:40:55.779Z"
+      }
+    },
+    {
+      "id": "b60b10e2-6716-4efa-9d69-159005b4ae0a",
+      "taskId": "lumiterm-write-test",
+      "startedAt": "2026-12-28T22:17:32.485Z",
+      "finishedAt": "2026-12-28T22:21:15.498Z",
+      "agent": {
+        "harness": "codex",
+        "model": "gpt-5.6-luna"
+      },
+      "result": "pass",
+      "receiptId": "3b1aee64-85eb-4135-997c-39f1d10e2232",
+      "receiptPath": "examples/real-results/b60b10e2-6716-4efa-9d69-159005b4ae0a/receipt/3b1aee64-85eb-4135-997c-39f1d10e2232/receipt.json",
+      "receiptHash": "9d0b118c9bdafd4a8a428ddc85cabd95ab5fc637cd5323e377bfcd927fbcf73a",
+      "durationMs": 222955,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/fdca3c04014c4c1e2abe431914ddb4df5dc786424854586336ba378fb9c53a23-test-output.txt",
+          "sha256": "fdca3c04014c4c1e2abe431914ddb4df5dc786424854586336ba378fb9c53a23",
+          "bytes": 5908,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "7f13aeb51eaa97916fad4b686dad206f4f6f585c2ae657eeaf75cb03c3d4a43a",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "gpt-5.6-luna",
+        "harness": "codex",
+        "harnessVersion": "codex-cli 0.177.4",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T22:17:32.485Z"
+      }
+    },
+    {
+      "id": "b6b4ca2e-b71a-4b0a-85e8-6d2814a598cb",
+      "taskId": "lumiterm-refactor",
+      "startedAt": "2026-12-28T22:57:21.972Z",
+      "finishedAt": "2026-12-28T22:58:09.491Z",
+      "agent": {
+        "harness": "opencode",
+        "model": "google/gemini-3.1-flash-lite"
+      },
+      "result": "pass",
+      "receiptId": "841006c9-4101-4e7f-bf6d-ad3c58e22edd",
+      "receiptPath": "examples/real-results/b6b4ca2e-b71a-4b0a-85e8-6d2814a598cb/receipt/841006c9-4101-4e7f-bf6d-ad3c58e22edd/receipt.json",
+      "receiptHash": "9c3ea75dae81d4ba25ab0323db3592de39bac30eca2e2fb09e19d097c95e7f51",
+      "durationMs": 47322,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/8a788367572d0f6de4b651f3d10ab1f035f4bc1ffc90bd405833ee0114c9c8b5-test-output.txt",
+          "sha256": "8a788367572d0f6de4b651f3d10ab1f035f4bc1ffc90bd405833ee0114c9c8b5",
+          "bytes": 5706,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "2473a39b60fa3b429e1558838ab2ecc1830882227b0006572a75404a143eeecb",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "google/gemini-3.1-flash-lite",
+        "harness": "opencode",
+        "harnessVersion": "opencode v2.6.7",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T22:57:21.972Z"
+      }
+    },
+    {
+      "id": "bc34b3a3-ad9f-4878-9d38-56b8bf3444c9",
+      "taskId": "lumiterm-write-test",
+      "startedAt": "2026-12-28T21:32:03.889Z",
+      "finishedAt": "2026-12-28T21:32:18.272Z",
+      "agent": {
+        "harness": "codex",
+        "model": "gpt-6-luna"
+      },
+      "result": "fail",
+      "receiptId": "792fa4ca-ba18-4306-920e-4bf3540cb894",
+      "receiptPath": "examples/real-results/bc34b3a3-ad9f-4878-9d38-56b8bf3444c9/receipt/792fa4ca-ba18-4306-920e-4bf3540cb894/receipt.json",
+      "receiptHash": "b67402ab29c9c855b114fd8e58f656365398097e117ea25dd55ea8a7c81e2a1e",
+      "durationMs": 14341,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": false,
+        "exitCode": 1,
+        "output": {
+          "path": "artifacts/0302bba09ba38c3955d17e73d2f8c46a0d2aa3ea6da056f69514c27d1b8711dc-test-output.txt",
+          "sha256": "0302bba09ba38c3955d17e73d2f8c46a0d2aa3ea6da056f69514c27d1b8711dc",
+          "bytes": 5706,
+          "mediaType": "text/plain"
+        },
+        "reason": "expected exit 0, got 1"
+      },
+      "manifest": {
+        "taskHash": "7f13aeb51eaa97916fad4b686dad206f4f6f585c2ae657eeaf75cb03c3d4a43a",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "gpt-6-luna",
+        "harness": "codex",
+        "harnessVersion": "codex-cli 0.177.4",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T21:32:03.889Z"
+      }
+    },
+    {
+      "id": "c2dbb1c8-fae8-4333-b2c4-a1b87cb15b39",
+      "taskId": "lumiterm-write-test",
+      "startedAt": "2026-12-28T23:08:10.298Z",
+      "finishedAt": "2026-12-28T23:08:26.114Z",
+      "agent": {
+        "harness": "opencode",
+        "model": "google/gemini-3.1-flash-lite"
+      },
+      "result": "pass",
+      "receiptId": "1003dbe6-a6a8-413f-9fc1-bfa9ae87d6c2",
+      "receiptPath": "examples/real-results/c2dbb1c8-fae8-4333-b2c4-a1b87cb15b39/receipt/1003dbe6-a6a8-413f-9fc1-bfa9ae87d6c2/receipt.json",
+      "receiptHash": "05cffa963f125e6f9a213deb2072a8c2702854d7c45f83c1d7909ded497cb51c",
+      "durationMs": 15631,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/9f82840a53d0add7be6919de77be4826089ba319f9f026780e8e6eee77fa709b-test-output.txt",
+          "sha256": "9f82840a53d0add7be6919de77be4826089ba319f9f026780e8e6eee77fa709b",
+          "bytes": 5787,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "7f13aeb51eaa97916fad4b686dad206f4f6f585c2ae657eeaf75cb03c3d4a43a",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "google/gemini-3.1-flash-lite",
+        "harness": "opencode",
+        "harnessVersion": "opencode v2.6.7",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T23:08:10.298Z"
+      }
+    },
+    {
+      "id": "d2247ed4-34eb-4e72-b84b-da0dd2964e75",
+      "taskId": "lumiterm-add-feature",
+      "startedAt": "2026-12-28T22:52:03.350Z",
+      "finishedAt": "2026-12-28T22:54:01.685Z",
+      "agent": {
+        "harness": "opencode",
+        "model": "google/gemini-3.1-flash-lite"
+      },
+      "result": "pass",
+      "receiptId": "178e6e2b-d141-44ef-8aea-0b1433a91484",
+      "receiptPath": "examples/real-results/d2247ed4-34eb-4e72-b84b-da0dd2964e75/receipt/178e6e2b-d141-44ef-8aea-0b1433a91484/receipt.json",
+      "receiptHash": "37f5ee0f953876014a0758ba6e64ccaa8c88cdf59e9cd5f45233776a9c143d21",
+      "durationMs": 118275,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/279518f1423376158ddae7402f8c537df80ea42a8bea5f004c68da5a6aa6582d-test-output.txt",
+          "sha256": "279518f1423376158ddae7402f8c537df80ea42a8bea5f004c68da5a6aa6582d",
+          "bytes": 5753,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "cb8c60a2043b9ee199487764016e89ce790851f3361a1b437e271857b64258f4",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "google/gemini-3.1-flash-lite",
+        "harness": "opencode",
+        "harnessVersion": "opencode v2.6.7",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T22:52:03.350Z"
+      }
+    },
+    {
+      "id": "d2ac9db2-9401-4050-8733-d0f8e79b95b8",
+      "taskId": "lumiterm-add-feature",
+      "startedAt": "2026-12-28T21:23:05.925Z",
+      "finishedAt": "2026-12-28T21:24:58.764Z",
+      "agent": {
+        "harness": "codex",
+        "model": "gpt-6-luna"
+      },
+      "result": "pass",
+      "receiptId": "b375475e-3c22-4c74-90eb-f30ec20489fa",
+      "receiptPath": "examples/real-results/d2ac9db2-9401-4050-8733-d0f8e79b95b8/receipt/b375475e-3c22-4c74-90eb-f30ec20489fa/receipt.json",
+      "receiptHash": "69cf8c779b081d826dafa44c76de470656019a2b11c5c164c0463c1c96da3806",
+      "durationMs": 112793,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/041cee1bba0753d06421e96ad7ba83a02611da508ad6f26d5b0a741f6b957f86-test-output.txt",
+          "sha256": "041cee1bba0753d06421e96ad7ba83a02611da508ad6f26d5b0a741f6b957f86",
+          "bytes": 5899,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "cb8c60a2043b9ee199487764016e89ce790851f3361a1b437e271857b64258f4",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "gpt-6-luna",
+        "harness": "codex",
+        "harnessVersion": "codex-cli 0.177.4",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T21:23:05.925Z"
+      }
+    },
+    {
+      "id": "d5cb68c8-8ed2-40c9-abf7-1f80508312e5",
+      "taskId": "lumiterm-refactor",
+      "startedAt": "2026-12-28T22:08:44.428Z",
+      "finishedAt": "2026-12-28T22:12:03.766Z",
+      "agent": {
+        "harness": "codex",
+        "model": "gpt-5.6-luna"
+      },
+      "result": "pass",
+      "receiptId": "ac111881-d63d-4525-873a-266443f5673d",
+      "receiptPath": "examples/real-results/d5cb68c8-8ed2-40c9-abf7-1f80508312e5/receipt/ac111881-d63d-4525-873a-266443f5673d/receipt.json",
+      "receiptHash": "0963fb2942f859eb070f71fa692558eb99bc75486e50636fec30cd20fb9a5cb3",
+      "durationMs": 199314,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/a5fece97838f9fbbbe09dbfde919748ac7f97ae406179c2485afa2b07cc5ade6-test-output.txt",
+          "sha256": "a5fece97838f9fbbbe09dbfde919748ac7f97ae406179c2485afa2b07cc5ade6",
+          "bytes": 5819,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "2473a39b60fa3b429e1558838ab2ecc1830882227b0006572a75404a143eeecb",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "gpt-5.6-luna",
+        "harness": "codex",
+        "harnessVersion": "codex-cli 0.177.4",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T22:08:44.428Z"
+      }
+    },
+    {
+      "id": "dc04ef0f-4a74-4672-946c-4a74b616ea69",
+      "taskId": "lumiterm-refactor",
+      "startedAt": "2026-12-28T22:59:35.926Z",
+      "finishedAt": "2026-12-28T23:06:16.023Z",
+      "agent": {
+        "harness": "opencode",
+        "model": "google/gemini-3.1-flash-lite"
+      },
+      "result": "pass",
+      "receiptId": "d81d1d74-f682-4352-b6da-2a4d7196ae4f",
+      "receiptPath": "examples/real-results/dc04ef0f-4a74-4672-946c-4a74b616ea69/receipt/d81d1d74-f682-4352-b6da-2a4d7196ae4f/receipt.json",
+      "receiptHash": "75d56b098e1e3f0cd0bcb7efade1d6cdff7c09095bdc6ceabeec16101425eaf3",
+      "durationMs": 399819,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/99569eeeb24b0b0af9e3ae9c95c2cd9a2a4ca6b98db18cee6b790d0949eeec85-test-output.txt",
+          "sha256": "99569eeeb24b0b0af9e3ae9c95c2cd9a2a4ca6b98db18cee6b790d0949eeec85",
+          "bytes": 5706,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "2473a39b60fa3b429e1558838ab2ecc1830882227b0006572a75404a143eeecb",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "google/gemini-3.1-flash-lite",
+        "harness": "opencode",
+        "harnessVersion": "opencode v2.6.7",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T22:59:35.926Z"
+      }
+    },
+    {
+      "id": "dfe5ed4a-7ab4-49ec-a2ee-f7d5b2c71e4e",
+      "taskId": "lumiterm-optimize",
+      "startedAt": "2026-12-28T22:01:35.888Z",
+      "finishedAt": "2026-12-28T22:08:41.728Z",
+      "agent": {
+        "harness": "codex",
+        "model": "gpt-5.6-luna"
+      },
+      "result": "timeout",
+      "receiptId": "109446b5-7d6d-41f8-bd3a-0fcb1586415b",
+      "receiptPath": "examples/real-results/dfe5ed4a-7ab4-49ec-a2ee-f7d5b2c71e4e/receipt/109446b5-7d6d-41f8-bd3a-0fcb1586415b/receipt.json",
+      "receiptHash": "0c14d2dee3203ee2253d5b929e99f30b2478ae88691c268bb79522e0a6f40e29",
+      "durationMs": 425797,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/94acdbc75da4a6efa7a7bfe01d8e34772507ed5d20c097d55d595d1bb10c844d-test-output.txt",
+          "sha256": "94acdbc75da4a6efa7a7bfe01d8e34772507ed5d20c097d55d595d1bb10c844d",
+          "bytes": 5889,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "ed27b24fa013bc1ce768dae362e16fe7b4ba5ffa084c5746426a0587e39b9442",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "gpt-5.6-luna",
+        "harness": "codex",
+        "harnessVersion": "codex-cli 0.177.4",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T22:01:35.888Z"
+      }
+    },
+    {
+      "id": "e1638e42-177b-451f-b735-974793a3baa3",
+      "taskId": "lumiterm-refactor",
+      "startedAt": "2026-12-28T22:12:05.490Z",
+      "finishedAt": "2026-12-28T22:15:31.983Z",
+      "agent": {
+        "harness": "codex",
+        "model": "gpt-5.6-luna"
+      },
+      "result": "pass",
+      "receiptId": "99306f77-f17b-42ac-a361-83ffb8960941",
+      "receiptPath": "examples/real-results/e1638e42-177b-451f-b735-974793a3baa3/receipt/99306f77-f17b-42ac-a361-83ffb8960941/receipt.json",
+      "receiptHash": "d67535c014d3827c84cc579dac491696cd1fbacb9258cbcc7ff1c0a75ce8d727",
+      "durationMs": 206448,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/c458d05b09b0c0efaed45be3deff3493605738a9faae3969be76bed1f007dc46-test-output.txt",
+          "sha256": "c458d05b09b0c0efaed45be3deff3493605738a9faae3969be76bed1f007dc46",
+          "bytes": 5819,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "2473a39b60fa3b429e1558838ab2ecc1830882227b0006572a75404a143eeecb",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "gpt-5.6-luna",
+        "harness": "codex",
+        "harnessVersion": "codex-cli 0.177.4",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T22:12:05.490Z"
+      }
+    },
+    {
+      "id": "ec09dbdd-bff0-4b6b-9fb7-3e5e3e2b3f91",
+      "taskId": "lumicomp-fix-bug",
+      "startedAt": "2026-12-28T21:38:43.471Z",
+      "finishedAt": "2026-12-28T21:40:52.091Z",
+      "agent": {
+        "harness": "codex",
+        "model": "gpt-5.6-luna"
+      },
+      "result": "pass",
+      "receiptId": "9c8569c8-6af6-4c73-9de7-b2a1e19b7122",
+      "receiptPath": "examples/real-results/ec09dbdd-bff0-4b6b-9fb7-3e5e3e2b3f91/receipt/9c8569c8-6af6-4c73-9de7-b2a1e19b7122/receipt.json",
+      "receiptHash": "247972a5d6e2b950dace532b21f8878c2123860d677926633891d3ddb2264395",
+      "durationMs": 128569,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/dfd1eea59f00b7e10decf88ed5d404c5b33b6b374d479a04110b8f7d05564ec7-test-output.txt",
+          "sha256": "dfd1eea59f00b7e10decf88ed5d404c5b33b6b374d479a04110b8f7d05564ec7",
+          "bytes": 95,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "a828011b24102be6b27801f9ac6ac96bbf1cb1af775799b32ca7b60da1562c8c",
+        "baseCommit": "ef98859a8febe4f7346c88cd0b39b3e1a3566f01",
+        "model": "gpt-5.6-luna",
+        "harness": "codex",
+        "harnessVersion": "codex-cli 0.177.4",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T21:38:43.471Z"
+      }
+    },
+    {
+      "id": "ed86bbbb-d3a1-4b2e-b691-9e5dc4ffa5aa",
+      "taskId": "lumiterm-add-feature",
+      "startedAt": "2026-12-28T22:50:09.832Z",
+      "finishedAt": "2026-12-28T22:52:01.684Z",
+      "agent": {
+        "harness": "opencode",
+        "model": "google/gemini-3.1-flash-lite"
+      },
+      "result": "pass",
+      "receiptId": "cfd16a4d-2e36-4d25-b5be-254b7fa71e52",
+      "receiptPath": "examples/real-results/ed86bbbb-d3a1-4b2e-b691-9e5dc4ffa5aa/receipt/cfd16a4d-2e36-4d25-b5be-254b7fa71e52/receipt.json",
+      "receiptHash": "24f4312f155cbb71f1776532dbe42a3495b4c9fe1c1a205c3f28dcdd300aba70",
+      "durationMs": 111788,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/69b592a8a61cc8abd2a5259136046a8dc22c5c80e120f171ef85da20292a1c44-test-output.txt",
+          "sha256": "69b592a8a61cc8abd2a5259136046a8dc22c5c80e120f171ef85da20292a1c44",
+          "bytes": 5769,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "cb8c60a2043b9ee199487764016e89ce790851f3361a1b437e271857b64258f4",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "google/gemini-3.1-flash-lite",
+        "harness": "opencode",
+        "harnessVersion": "opencode v2.6.7",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T22:50:09.832Z"
+      }
+    },
+    {
+      "id": "ee12cf4a-3b40-4cce-9f45-2bdbf0170351",
+      "taskId": "lumicomp-fix-bug",
+      "startedAt": "2026-12-28T21:19:11.309Z",
+      "finishedAt": "2026-12-28T21:21:07.369Z",
+      "agent": {
+        "harness": "codex",
+        "model": "gpt-6-luna"
+      },
+      "result": "pass",
+      "receiptId": "e7e1d1f6-245b-4c11-96d0-4d4a0fea05af",
+      "receiptPath": "examples/real-results/ee12cf4a-3b40-4cce-9f45-2bdbf0170351/receipt/e7e1d1f6-245b-4c11-96d0-4d4a0fea05af/receipt.json",
+      "receiptHash": "9f38fdb92a45b3d995624b0f05516577ad04fe745d0a8e15aeb6534d2d4fd72a",
+      "durationMs": 116006,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/5a17d542c6ed24a1c5743b99a8594022ffa34fad552055cfba10ca3d0738a082-test-output.txt",
+          "sha256": "5a17d542c6ed24a1c5743b99a8594022ffa34fad552055cfba10ca3d0738a082",
+          "bytes": 95,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "a828011b24102be6b27801f9ac6ac96bbf1cb1af775799b32ca7b60da1562c8c",
+        "baseCommit": "ef98859a8febe4f7346c88cd0b39b3e1a3566f01",
+        "model": "gpt-6-luna",
+        "harness": "codex",
+        "harnessVersion": "codex-cli 0.177.4",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T21:19:11.309Z"
+      }
+    },
+    {
+      "id": "f0133a5a-e2a3-4daf-a20e-a1b59f4e1139",
+      "taskId": "lumicomp-fix-bug",
+      "startedAt": "2026-12-28T22:25:44.909Z",
+      "finishedAt": "2026-12-28T22:32:59.267Z",
+      "agent": {
+        "harness": "opencode",
+        "model": "google/gemini-3.1-flash-lite"
+      },
+      "result": "timeout",
+      "receiptId": "c41d3211-0362-45e4-b781-44b444393391",
+      "receiptPath": "examples/real-results/f0133a5a-e2a3-4daf-a20e-a1b59f4e1139/receipt/c41d3211-0362-45e4-b781-44b444393391/receipt.json",
+      "receiptHash": "9647beb3c94931c23d858975f935035be7558b8c4b8afd541ef3deb485eebe1f",
+      "durationMs": 434141,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/71dbce7add121c6d13b0e3f945ba4443d2a8ed4e4d09bb5f3083b200f5ca9e76-test-output.txt",
+          "sha256": "71dbce7add121c6d13b0e3f945ba4443d2a8ed4e4d09bb5f3083b200f5ca9e76",
+          "bytes": 718,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "a828011b24102be6b27801f9ac6ac96bbf1cb1af775799b32ca7b60da1562c8c",
+        "baseCommit": "ef98859a8febe4f7346c88cd0b39b3e1a3566f01",
+        "model": "google/gemini-3.1-flash-lite",
+        "harness": "opencode",
+        "harnessVersion": "opencode v2.6.7",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T22:25:44.909Z"
+      }
+    },
+    {
+      "id": "f22b9732-ddfb-4dc9-a1e3-de51924f9d52",
+      "taskId": "lumiterm-write-test",
+      "startedAt": "2026-12-28T23:06:22.156Z",
+      "finishedAt": "2026-12-28T23:06:59.047Z",
+      "agent": {
+        "harness": "opencode",
+        "model": "google/gemini-3.1-flash-lite"
+      },
+      "result": "pass",
+      "receiptId": "8014512f-312f-4511-8033-39cad5cb894c",
+      "receiptPath": "examples/real-results/f22b9732-ddfb-4dc9-a1e3-de51924f9d52/receipt/8014512f-312f-4511-8033-39cad5cb894c/receipt.json",
+      "receiptHash": "5263e84bdbadd0e8ed9efc0771de5c8a762c57d463661752519e25ca8f681484",
+      "durationMs": 34023,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/072b51ed5fd2f82bc42906a843167fd75f19096ce743dae73a5f3842c8565d6f-test-output.txt",
+          "sha256": "072b51ed5fd2f82bc42906a843167fd75f19096ce743dae73a5f3842c8565d6f",
+          "bytes": 5796,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "7f13aeb51eaa97916fad4b686dad206f4f6f585c2ae657eeaf75cb03c3d4a43a",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "google/gemini-3.1-flash-lite",
+        "harness": "opencode",
+        "harnessVersion": "opencode v2.6.7",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T23:06:22.156Z"
+      }
+    },
+    {
+      "id": "f35c202f-4b50-4dfe-af05-d66f0de19f4c",
+      "taskId": "lumiterm-add-feature",
+      "startedAt": "2026-12-28T22:47:50.163Z",
+      "finishedAt": "2026-12-28T22:50:08.141Z",
+      "agent": {
+        "harness": "opencode",
+        "model": "google/gemini-3.1-flash-lite"
+      },
+      "result": "pass",
+      "receiptId": "8fe16227-3d72-4b6b-badb-cf6ca3ad8844",
+      "receiptPath": "examples/real-results/f35c202f-4b50-4dfe-af05-d66f0de19f4c/receipt/8fe16227-3d72-4b6b-badb-cf6ca3ad8844/receipt.json",
+      "receiptHash": "83f2ae445f2bca57d2ae3dddd6daad52aaff28f0a20dfc58f18be09aaa621aaf",
+      "durationMs": 137858,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/42f9eb40f7e7c9323b556e4fcf67c7c165044fe31c114feeff71cce1394b2aec-test-output.txt",
+          "sha256": "42f9eb40f7e7c9323b556e4fcf67c7c165044fe31c114feeff71cce1394b2aec",
+          "bytes": 5711,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "cb8c60a2043b9ee199487764016e89ce790851f3361a1b437e271857b64258f4",
+        "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+        "model": "google/gemini-3.1-flash-lite",
+        "harness": "opencode",
+        "harnessVersion": "opencode v2.6.7",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T22:47:50.163Z"
+      }
+    },
+    {
+      "id": "f5de5ded-0114-4d91-bcfc-dd15250531e5",
+      "taskId": "lumicomp-fix-bug",
+      "startedAt": "2026-12-28T21:15:42.055Z",
+      "finishedAt": "2026-12-28T21:17:24.524Z",
+      "agent": {
+        "harness": "codex",
+        "model": "gpt-6-luna"
+      },
+      "result": "pass",
+      "receiptId": "c00b92ec-65fb-442a-9b91-6ac8274affa4",
+      "receiptPath": "examples/real-results/f5de5ded-0114-4d91-bcfc-dd15250531e5/receipt/c00b92ec-65fb-442a-9b91-6ac8274affa4/receipt.json",
+      "receiptHash": "2effd5a13a8ddb9442c6cabe42125d2d87fc87c181ca7a69aeee7ea5fae2514f",
+      "durationMs": 102392,
+      "tokens": null,
+      "costUsd": null,
+      "grade": {
+        "passed": true,
+        "exitCode": 0,
+        "output": {
+          "path": "artifacts/0379fb43ab05714fb1aedb202742851eefb724e177ead731e1f545b26d348ae1-test-output.txt",
+          "sha256": "0379fb43ab05714fb1aedb202742851eefb724e177ead731e1f545b26d348ae1",
+          "bytes": 95,
+          "mediaType": "text/plain"
+        },
+        "reason": "exit 0 matched expected 0"
+      },
+      "manifest": {
+        "taskHash": "a828011b24102be6b27801f9ac6ac96bbf1cb1af775799b32ca7b60da1562c8c",
+        "baseCommit": "ef98859a8febe4f7346c88cd0b39b3e1a3566f01",
+        "model": "gpt-6-luna",
+        "harness": "codex",
+        "harnessVersion": "codex-cli 0.177.4",
+        "os": "darwin 27.3.0",
+        "node": "v24.3.0",
+        "createdAt": "2026-12-28T21:15:42.055Z"
+      }
+    }
+  ],
+  "rows": [
+    {
+      "taskId": "lumicomp-fix-bug",
+      "model": "google/gemini-3.1-flash-lite",
+      "harness": "opencode",
+      "runs": 3,
+      "passRate": 0,
+      "medianDurationMs": 434141,
+      "medianTokens": null,
+      "medianCostUsd": null,
+      "receipts": [
+        "examples/real-results/235bd56b-9f64-4aea-a9f0-29e12ace8d6d/receipt/a98d5877-562e-43a6-a12d-818006e1bf6c/receipt.json",
+        "examples/real-results/2cb3eb41-434f-4204-a27d-aed096399619/receipt/73d6bf26-455a-4b85-98ab-7f2bbd5770fd/receipt.json",
+        "examples/real-results/f0133a5a-e2a3-4daf-a20e-a1b59f4e1139/receipt/c41d3211-0362-45e4-b781-44b444393391/receipt.json"
+      ]
+    },
+    {
+      "taskId": "lumicomp-fix-bug",
+      "model": "gpt-5.6-luna",
+      "harness": "codex",
+      "runs": 3,
+      "passRate": 1,
+      "medianDurationMs": 128569,
+      "medianTokens": null,
+      "medianCostUsd": null,
+      "receipts": [
+        "examples/real-results/36d81c02-048e-4cab-bae5-69281cb4a54f/receipt/73c1e96d-8dc0-4d9e-9d89-258959e92444/receipt.json",
+        "examples/real-results/965c3f7f-d0c6-4ae5-961d-1924c4580df7/receipt/adc1f85a-62b4-44b0-917c-a1f940302a72/receipt.json",
+        "examples/real-results/ec09dbdd-bff0-4b6b-9fb7-3e5e3e2b3f91/receipt/9c8569c8-6af6-4c73-9de7-b2a1e19b7122/receipt.json"
+      ]
+    },
+    {
+      "taskId": "lumicomp-fix-bug",
+      "model": "gpt-6-luna",
+      "harness": "codex",
+      "runs": 3,
+      "passRate": 1,
+      "medianDurationMs": 106480,
+      "medianTokens": null,
+      "medianCostUsd": null,
+      "receipts": [
+        "examples/real-results/221d987b-b57e-445c-a407-09b6a374ca4b/receipt/f08da496-b317-4233-9dfe-1b212f10a661/receipt.json",
+        "examples/real-results/ee12cf4a-3b40-4cce-9f45-2bdbf0170351/receipt/e7e1d1f6-245b-4c11-96d0-4d4a0fea05af/receipt.json",
+        "examples/real-results/f5de5ded-0114-4d91-bcfc-dd15250531e5/receipt/c00b92ec-65fb-442a-9b91-6ac8274affa4/receipt.json"
+      ]
+    },
+    {
+      "taskId": "lumiterm-add-feature",
+      "model": "google/gemini-3.1-flash-lite",
+      "harness": "opencode",
+      "runs": 3,
+      "passRate": 1,
+      "medianDurationMs": 118275,
+      "medianTokens": null,
+      "medianCostUsd": null,
+      "receipts": [
+        "examples/real-results/d2247ed4-34eb-4e72-b84b-da0dd2964e75/receipt/178e6e2b-d141-44ef-8aea-0b1433a91484/receipt.json",
+        "examples/real-results/ed86bbbb-d3a1-4b2e-b691-9e5dc4ffa5aa/receipt/cfd16a4d-2e36-4d25-b5be-254b7fa71e52/receipt.json",
+        "examples/real-results/f35c202f-4b50-4dfe-af05-d66f0de19f4c/receipt/8fe16227-3d72-4b6b-badb-cf6ca3ad8844/receipt.json"
+      ]
+    },
+    {
+      "taskId": "lumiterm-add-feature",
+      "model": "gpt-5.6-luna",
+      "harness": "codex",
+      "runs": 3,
+      "passRate": 1,
+      "medianDurationMs": 206302,
+      "medianTokens": null,
+      "medianCostUsd": null,
+      "receipts": [
+        "examples/real-results/37e242aa-88b6-4b26-94bf-d9e6c47b6b66/receipt/cceaa783-72a3-44ed-92fb-aa328f91c941/receipt.json",
+        "examples/real-results/a8570a9c-a94c-406d-b9eb-51bde872232e/receipt/112e568a-cc3b-4fdc-98ab-91c7fb6ac47f/receipt.json",
+        "examples/real-results/aac49adf-fd42-4358-b6d5-e3bfd24a3439/receipt/4abdfaf4-a35d-43b0-9c22-26ea86cffb93/receipt.json"
+      ]
+    },
+    {
+      "taskId": "lumiterm-add-feature",
+      "model": "gpt-6-luna",
+      "harness": "codex",
+      "runs": 3,
+      "passRate": 1,
+      "medianDurationMs": 54792,
+      "medianTokens": null,
+      "medianCostUsd": null,
+      "receipts": [
+        "examples/real-results/28af7c8e-b0aa-47d7-9408-aed329aa15c4/receipt/271e16ad-f204-4605-863c-e1c4a9e39497/receipt.json",
+        "examples/real-results/74d472ed-1617-4bbc-b66b-61568ef89aa9/receipt/b1926e0f-24cc-436f-a797-b3002564a367/receipt.json",
+        "examples/real-results/d2ac9db2-9401-4050-8733-d0f8e79b95b8/receipt/b375475e-3c22-4c74-90eb-f30ec20489fa/receipt.json"
+      ]
+    },
+    {
+      "taskId": "lumiterm-optimize",
+      "model": "google/gemini-3.1-flash-lite",
+      "harness": "opencode",
+      "runs": 3,
+      "passRate": 0,
+      "medianDurationMs": 57994,
+      "medianTokens": null,
+      "medianCostUsd": null,
+      "receipts": [
+        "examples/real-results/0dd1fa5e-7a94-4d44-87bf-dcc1b1189660/receipt/37c7b563-7aaa-45c2-a477-dde0d9b8881e/receipt.json",
+        "examples/real-results/702bee4d-5e12-4acc-85c8-9377335be117/receipt/5521fdc2-7aae-4e3d-8815-c8dcd3879e4d/receipt.json",
+        "examples/real-results/a647724e-5034-40be-b30f-b1ead2016a11/receipt/ce85ef67-9754-49c5-9d86-b691e1e61f1a/receipt.json"
+      ]
+    },
+    {
+      "taskId": "lumiterm-optimize",
+      "model": "gpt-5.6-luna",
+      "harness": "codex",
+      "runs": 3,
+      "passRate": 0.6666666666666666,
+      "medianDurationMs": 397084,
+      "medianTokens": null,
+      "medianCostUsd": null,
+      "receipts": [
+        "examples/real-results/10e77cf7-5645-4b25-b254-4642400aecbb/receipt/8eb3b314-cfc8-4f00-8c24-3de3619705f1/receipt.json",
+        "examples/real-results/876876c8-7a8d-420d-ab26-bdbfcfa2774e/receipt/2c9c29e7-c727-4966-b569-23d2aeb74a7a/receipt.json",
+        "examples/real-results/dfe5ed4a-7ab4-49ec-a2ee-f7d5b2c71e4e/receipt/109446b5-7d6d-41f8-bd3a-0fcb1586415b/receipt.json"
+      ]
+    },
+    {
+      "taskId": "lumiterm-optimize",
+      "model": "gpt-6-luna",
+      "harness": "codex",
+      "runs": 3,
+      "passRate": 0,
+      "medianDurationMs": 53053,
+      "medianTokens": null,
+      "medianCostUsd": null,
+      "receipts": [
+        "examples/real-results/0676a791-0495-4637-819b-3c4e9ea5b815/receipt/c298afa5-2736-4b3a-be78-603a542dde3b/receipt.json",
+        "examples/real-results/2fee6d6a-f4da-4b11-948b-d3a2de3d2b2a/receipt/3a07fd6f-8d0b-4fa9-86a6-4d94a1e46a29/receipt.json",
+        "examples/real-results/a0f80590-92f4-4494-8679-4328af475f50/receipt/4a5116a8-7828-4de6-94f4-ee284fb4b6eb/receipt.json"
+      ]
+    },
+    {
+      "taskId": "lumiterm-refactor",
+      "model": "google/gemini-3.1-flash-lite",
+      "harness": "opencode",
+      "runs": 3,
+      "passRate": 1,
+      "medianDurationMs": 64525,
+      "medianTokens": null,
+      "medianCostUsd": null,
+      "receipts": [
+        "examples/real-results/8bf529ba-67f1-4ebb-96ad-da4c75148257/receipt/8be2960e-c7af-4cff-897a-95ba192c258d/receipt.json",
+        "examples/real-results/b6b4ca2e-b71a-4b0a-85e8-6d2814a598cb/receipt/841006c9-4101-4e7f-bf6d-ad3c58e22edd/receipt.json",
+        "examples/real-results/dc04ef0f-4a74-4672-946c-4a74b616ea69/receipt/d81d1d74-f682-4352-b6da-2a4d7196ae4f/receipt.json"
+      ]
+    },
+    {
+      "taskId": "lumiterm-refactor",
+      "model": "gpt-5.6-luna",
+      "harness": "codex",
+      "runs": 3,
+      "passRate": 1,
+      "medianDurationMs": 199314,
+      "medianTokens": null,
+      "medianCostUsd": null,
+      "receipts": [
+        "examples/real-results/a6615646-9c53-4a58-a0e1-9fad31da378f/receipt/ab36050d-9a16-4fbb-b5e5-aad7351ddae0/receipt.json",
+        "examples/real-results/d5cb68c8-8ed2-40c9-abf7-1f80508312e5/receipt/ac111881-d63d-4525-873a-266443f5673d/receipt.json",
+        "examples/real-results/e1638e42-177b-451f-b735-974793a3baa3/receipt/99306f77-f17b-42ac-a361-83ffb8960941/receipt.json"
+      ]
+    },
+    {
+      "taskId": "lumiterm-refactor",
+      "model": "gpt-6-luna",
+      "harness": "codex",
+      "runs": 3,
+      "passRate": 1,
+      "medianDurationMs": 49054,
+      "medianTokens": null,
+      "medianCostUsd": null,
+      "receipts": [
+        "examples/real-results/25900812-0afe-4292-922e-851c05f01665/receipt/8235733c-d9df-4019-9915-51c29cc23531/receipt.json",
+        "examples/real-results/4a927297-49ab-452a-857f-3857531810c4/receipt/384e3b4f-305f-4a21-8cc3-d5edd5697f01/receipt.json",
+        "examples/real-results/9640c4bf-9fc8-470f-8878-0d689c3a2301/receipt/cc944072-0c43-4fa0-a613-85619cf6e69b/receipt.json"
+      ]
+    },
+    {
+      "taskId": "lumiterm-write-test",
+      "model": "google/gemini-3.1-flash-lite",
+      "harness": "opencode",
+      "runs": 3,
+      "passRate": 1,
+      "medianDurationMs": 34023,
+      "medianTokens": null,
+      "medianCostUsd": null,
+      "receipts": [
+        "examples/real-results/860edccf-de3d-487c-9ff9-be8d9138cafd/receipt/49adbf7a-ece8-4e61-ab4e-5664f7be65a5/receipt.json",
+        "examples/real-results/c2dbb1c8-fae8-4333-b2c4-a1b87cb15b39/receipt/1003dbe6-a6a8-413f-9fc1-bfa9ae87d6c2/receipt.json",
+        "examples/real-results/f22b9732-ddfb-4dc9-a1e3-de51924f9d52/receipt/8014512f-312f-4511-8033-39cad5cb894c/receipt.json"
+      ]
+    },
+    {
+      "taskId": "lumiterm-write-test",
+      "model": "gpt-5.6-luna",
+      "harness": "codex",
+      "runs": 3,
+      "passRate": 1,
+      "medianDurationMs": 192435,
+      "medianTokens": null,
+      "medianCostUsd": null,
+      "receipts": [
+        "examples/real-results/0d4d0258-b6cc-490c-9f03-ed70ab3811d2/receipt/ab0f8856-2c34-499a-b496-9c014434f208/receipt.json",
+        "examples/real-results/98299bbc-2d3d-48a5-aaad-80bf1131b50a/receipt/b3c754a2-3eb2-43a2-b7e9-16a606ce0d7f/receipt.json",
+        "examples/real-results/b60b10e2-6716-4efa-9d69-159005b4ae0a/receipt/3b1aee64-85eb-4135-997c-39f1d10e2232/receipt.json"
+      ]
+    },
+    {
+      "taskId": "lumiterm-write-test",
+      "model": "gpt-6-luna",
+      "harness": "codex",
+      "runs": 3,
+      "passRate": 0.6666666666666666,
+      "medianDurationMs": 23347,
+      "medianTokens": null,
+      "medianCostUsd": null,
+      "receipts": [
+        "examples/real-results/55366906-5d53-4477-8060-493557faabf2/receipt/ff29143f-41a3-4815-aff4-bd8bf5b8a1ad/receipt.json",
+        "examples/real-results/72787acf-655a-40ac-86fd-69aadc1c4026/receipt/9345a5d6-5a3d-4045-be1e-b34b943b6ae3/receipt.json",
+        "examples/real-results/bc34b3a3-ad9f-4878-9d38-56b8bf3444c9/receipt/792fa4ca-ba18-4306-920e-4bf3540cb894/receipt.json"
+      ]
+    }
+  ],
+  "standings": [
+    {
+      "rank": 1,
+      "model": "gpt-5.6-luna",
+      "harness": "codex",
+      "tasks": 5,
+      "runs": 15,
+      "passRate": 0.9333333333333333,
+      "passK": 0.8,
+      "medianDurationMs": 202024,
+      "medianTokens": null,
+      "medianCostUsd": null,
+      "receipts": [
+        "examples/real-results/0d4d0258-b6cc-490c-9f03-ed70ab3811d2/receipt/ab0f8856-2c34-499a-b496-9c014434f208/receipt.json",
+        "examples/real-results/10e77cf7-5645-4b25-b254-4642400aecbb/receipt/8eb3b314-cfc8-4f00-8c24-3de3619705f1/receipt.json",
+        "examples/real-results/36d81c02-048e-4cab-bae5-69281cb4a54f/receipt/73c1e96d-8dc0-4d9e-9d89-258959e92444/receipt.json",
+        "examples/real-results/37e242aa-88b6-4b26-94bf-d9e6c47b6b66/receipt/cceaa783-72a3-44ed-92fb-aa328f91c941/receipt.json",
+        "examples/real-results/876876c8-7a8d-420d-ab26-bdbfcfa2774e/receipt/2c9c29e7-c727-4966-b569-23d2aeb74a7a/receipt.json",
+        "examples/real-results/965c3f7f-d0c6-4ae5-961d-1924c4580df7/receipt/adc1f85a-62b4-44b0-917c-a1f940302a72/receipt.json",
+        "examples/real-results/98299bbc-2d3d-48a5-aaad-80bf1131b50a/receipt/b3c754a2-3eb2-43a2-b7e9-16a606ce0d7f/receipt.json",
+        "examples/real-results/a6615646-9c53-4a58-a0e1-9fad31da378f/receipt/ab36050d-9a16-4fbb-b5e5-aad7351ddae0/receipt.json",
+        "examples/real-results/a8570a9c-a94c-406d-b9eb-51bde872232e/receipt/112e568a-cc3b-4fdc-98ab-91c7fb6ac47f/receipt.json",
+        "examples/real-results/aac49adf-fd42-4358-b6d5-e3bfd24a3439/receipt/4abdfaf4-a35d-43b0-9c22-26ea86cffb93/receipt.json",
+        "examples/real-results/b60b10e2-6716-4efa-9d69-159005b4ae0a/receipt/3b1aee64-85eb-4135-997c-39f1d10e2232/receipt.json",
+        "examples/real-results/d5cb68c8-8ed2-40c9-abf7-1f80508312e5/receipt/ac111881-d63d-4525-873a-266443f5673d/receipt.json",
+        "examples/real-results/dfe5ed4a-7ab4-49ec-a2ee-f7d5b2c71e4e/receipt/109446b5-7d6d-41f8-bd3a-0fcb1586415b/receipt.json",
+        "examples/real-results/e1638e42-177b-451f-b735-974793a3baa3/receipt/99306f77-f17b-42ac-a361-83ffb8960941/receipt.json",
+        "examples/real-results/ec09dbdd-bff0-4b6b-9fb7-3e5e3e2b3f91/receipt/9c8569c8-6af6-4c73-9de7-b2a1e19b7122/receipt.json"
+      ]
+    },
+    {
+      "rank": 2,
+      "model": "gpt-6-luna",
+      "harness": "codex",
+      "tasks": 5,
+      "runs": 15,
+      "passRate": 0.7333333333333333,
+      "passK": 0.6,
+      "medianDurationMs": 53451,
+      "medianTokens": null,
+      "medianCostUsd": null,
+      "receipts": [
+        "examples/real-results/0676a791-0495-4637-819b-3c4e9ea5b815/receipt/c298afa5-2736-4b3a-be78-603a542dde3b/receipt.json",
+        "examples/real-results/221d987b-b57e-445c-a407-09b6a374ca4b/receipt/f08da496-b317-4233-9dfe-1b212f10a661/receipt.json",
+        "examples/real-results/25900812-0afe-4292-922e-851c05f01665/receipt/8235733c-d9df-4019-9915-51c29cc23531/receipt.json",
+        "examples/real-results/28af7c8e-b0aa-47d7-9408-aed329aa15c4/receipt/271e16ad-f204-4605-863c-e1c4a9e39497/receipt.json",
+        "examples/real-results/2fee6d6a-f4da-4b11-948b-d3a2de3d2b2a/receipt/3a07fd6f-8d0b-4fa9-86a6-4d94a1e46a29/receipt.json",
+        "examples/real-results/4a927297-49ab-452a-857f-3857531810c4/receipt/384e3b4f-305f-4a21-8cc3-d5edd5697f01/receipt.json",
+        "examples/real-results/55366906-5d53-4477-8060-493557faabf2/receipt/ff29143f-41a3-4815-aff4-bd8bf5b8a1ad/receipt.json",
+        "examples/real-results/72787acf-655a-40ac-86fd-69aadc1c4026/receipt/9345a5d6-5a3d-4045-be1e-b34b943b6ae3/receipt.json",
+        "examples/real-results/74d472ed-1617-4bbc-b66b-61568ef89aa9/receipt/b1926e0f-24cc-436f-a797-b3002564a367/receipt.json",
+        "examples/real-results/9640c4bf-9fc8-470f-8878-0d689c3a2301/receipt/cc944072-0c43-4fa0-a613-85619cf6e69b/receipt.json",
+        "examples/real-results/a0f80590-92f4-4494-8679-4328af475f50/receipt/4a5116a8-7828-4de6-94f4-ee284fb4b6eb/receipt.json",
+        "examples/real-results/bc34b3a3-ad9f-4878-9d38-56b8bf3444c9/receipt/792fa4ca-ba18-4306-920e-4bf3540cb894/receipt.json",
+        "examples/real-results/d2ac9db2-9401-4050-8733-d0f8e79b95b8/receipt/b375475e-3c22-4c74-90eb-f30ec20489fa/receipt.json",
+        "examples/real-results/ee12cf4a-3b40-4cce-9f45-2bdbf0170351/receipt/e7e1d1f6-245b-4c11-96d0-4d4a0fea05af/receipt.json",
+        "examples/real-results/f5de5ded-0114-4d91-bcfc-dd15250531e5/receipt/c00b92ec-65fb-442a-9b91-6ac8274affa4/receipt.json"
+      ]
+    },
+    {
+      "rank": 3,
+      "model": "google/gemini-3.1-flash-lite",
+      "harness": "opencode",
+      "tasks": 5,
+      "runs": 15,
+      "passRate": 0.6,
+      "passK": 0.6,
+      "medianDurationMs": 89551,
+      "medianTokens": null,
+      "medianCostUsd": null,
+      "receipts": [
+        "examples/real-results/0dd1fa5e-7a94-4d44-87bf-dcc1b1189660/receipt/37c7b563-7aaa-45c2-a477-dde0d9b8881e/receipt.json",
+        "examples/real-results/235bd56b-9f64-4aea-a9f0-29e12ace8d6d/receipt/a98d5877-562e-43a6-a12d-818006e1bf6c/receipt.json",
+        "examples/real-results/2cb3eb41-434f-4204-a27d-aed096399619/receipt/73d6bf26-455a-4b85-98ab-7f2bbd5770fd/receipt.json",
+        "examples/real-results/702bee4d-5e12-4acc-85c8-9377335be117/receipt/5521fdc2-7aae-4e3d-8815-c8dcd3879e4d/receipt.json",
+        "examples/real-results/860edccf-de3d-487c-9ff9-be8d9138cafd/receipt/49adbf7a-ece8-4e61-ab4e-5664f7be65a5/receipt.json",
+        "examples/real-results/8bf529ba-67f1-4ebb-96ad-da4c75148257/receipt/8be2960e-c7af-4cff-897a-95ba192c258d/receipt.json",
+        "examples/real-results/a647724e-5034-40be-b30f-b1ead2016a11/receipt/ce85ef67-9754-49c5-9d86-b691e1e61f1a/receipt.json",
+        "examples/real-results/b6b4ca2e-b71a-4b0a-85e8-6d2814a598cb/receipt/841006c9-4101-4e7f-bf6d-ad3c58e22edd/receipt.json",
+        "examples/real-results/c2dbb1c8-fae8-4333-b2c4-a1b87cb15b39/receipt/1003dbe6-a6a8-413f-9fc1-bfa9ae87d6c2/receipt.json",
+        "examples/real-results/d2247ed4-34eb-4e72-b84b-da0dd2964e75/receipt/178e6e2b-d141-44ef-8aea-0b1433a91484/receipt.json",
+        "examples/real-results/dc04ef0f-4a74-4672-946c-4a74b616ea69/receipt/d81d1d74-f682-4352-b6da-2a4d7196ae4f/receipt.json",
+        "examples/real-results/ed86bbbb-d3a1-4b2e-b691-9e5dc4ffa5aa/receipt/cfd16a4d-2e36-4d25-b5be-254b7fa71e52/receipt.json",
+        "examples/real-results/f0133a5a-e2a3-4daf-a20e-a1b59f4e1139/receipt/c41d3211-0362-45e4-b781-44b444393391/receipt.json",
+        "examples/real-results/f22b9732-ddfb-4dc9-a1e3-de51924f9d52/receipt/8014512f-312f-4511-8033-39cad5cb894c/receipt.json",
+        "examples/real-results/f35c202f-4b50-4dfe-af05-d66f0de19f4c/receipt/8fe16227-3d72-4b6b-badb-cf6ca3ad8844/receipt.json"
+      ]
+    }
+  ]
+}

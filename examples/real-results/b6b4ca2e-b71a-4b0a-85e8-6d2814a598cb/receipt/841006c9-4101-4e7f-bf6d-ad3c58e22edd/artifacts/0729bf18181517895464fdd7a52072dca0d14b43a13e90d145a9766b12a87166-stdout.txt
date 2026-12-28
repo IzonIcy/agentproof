@@ -1,0 +1,1 @@
+Done. Refactored tab management into a single `set_tab_index` helper in `LumiTermApp`. Existing tests are green. 🫡

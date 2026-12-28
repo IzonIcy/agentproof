@@ -1,0 +1,15 @@
+{
+  "id": "178e6e2b-d141-44ef-8aea-0b1433a91484",
+  "createdAt": "2026-12-28T22:52:03.350Z",
+  "cwd": "/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-0igSrB/worktree",
+  "title": "add reopen-closed-tab to LumiTerm",
+  "task": {
+    "prompt": "Add a Cmd+Shift+T shortcut that reopens the most recently closed tab. Keep the existing tab creation, closing, and switching behavior intact. Add a test for the new shortcut.",
+    "repo": "~/Developer/GitHub/Lumi-Term",
+    "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c"
+  },
+  "agent": {
+    "harness": "opencode",
+    "model": "google/gemini-3.1-flash-lite"
+  }
+}

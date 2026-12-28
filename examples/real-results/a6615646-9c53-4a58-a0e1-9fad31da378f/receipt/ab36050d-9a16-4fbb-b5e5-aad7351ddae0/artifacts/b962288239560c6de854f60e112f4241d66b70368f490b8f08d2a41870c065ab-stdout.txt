@@ -1,0 +1,9 @@
+Refactored tab state updates in [src/app.rs](/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-jn7oyy/worktree/src/app.rs:243) through one `set_active_tab` helper.
+
+Creation, closing, tab-chip selection, and sidebar selection now share it. Behavior is unchanged.
+
+Verified:
+
+- `cargo test`: 78 passed
+- `cargo clippy --all-targets --all-features -- -D warnings`: passed
+- Independent review: no issues found

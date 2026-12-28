@@ -1,0 +1,69 @@
+[0m
+> build · gemini-3.1-flash-lite
+[0m→ [0mRead src/agent_status.rs 
+> build · gemini-3.1-flash-lite
+[0m← [0mEdit src/agent_status.rs
+Index: src/agent_status.rs
+===================================================================
+--- src/agent_status.rs
++++ src/agent_status.rs
+@@ -418,8 +418,22 @@
+         );
+     }
+ 
+     #[test]
++    fn transitions_to_idle_after_exactly_ten_seconds_of_silence() {
++        let started = Instant::now();
++        let mut status = AgentStatus::default();
++        status.record(Some(AGENT), started);
++
++        assert_eq!(status.state(Duration::from_secs(9)), AgentState::Running);
++        assert_eq!(
++            status.state(Duration::from_secs(10)),
++            AgentState::Idle,
++            "must be Idle at exactly 10s"
++        );
++    }
++
++    #[test]
+     fn agent_moves_from_running_to_idle_to_exited() {
+         let started = Instant::now();
+         let mut status = AgentStatus::default();
+         assert_eq!(status.state(Duration::ZERO), AgentState::None);
+
+> build · gemini-3.1-flash-lite
+[0m$ [0mcargo test -- src/agent_status.rs
+Compiling lumi-term v0.2.0 (/private/var/folders/km/9mfg3s3x387cnp6l511mk5vw0000gn/T/taskrun-O0aCHH/worktree)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.90s
+     Running unittests src/main.rs (/Users/ryanbahadori/.cache/taskrun/cargo-target/debug/deps/lumi_term-f483273540dc4446)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 79 filtered out; finished in 0.00s
+> build · gemini-3.1-flash-lite
+[0m$ [0mcargo test --package lumi-term --lib agent_status::tests
+error: no library targets found in package `lumi-term`
+> build · gemini-3.1-flash-lite
+[0m$ [0mcargo test -- src/agent_status.rs
+Finished `test` profile [unoptimized + debuginfo] target(s) in 0.54s
+     Running unittests src/main.rs (/Users/ryanbahadori/.cache/taskrun/cargo-target/debug/deps/lumi_term-f483273540dc4446)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 79 filtered out; finished in 0.00s
+> build · gemini-3.1-flash-lite
+[0m$ [0mcargo test agent_status::tests
+Finished `test` profile [unoptimized + debuginfo] target(s) in 0.59s
+     Running unittests src/main.rs (/Users/ryanbahadori/.cache/taskrun/cargo-target/debug/deps/lumi_term-f483273540dc4446)
+
+running 7 tests
+test agent_status::tests::a_new_agent_pid_restarts_the_run_clock ... ok
+test agent_status::tests::matches_agents_by_executable_basename_only ... ok
+test agent_status::tests::agent_moves_from_running_to_idle_to_exited ... ok
+test agent_status::tests::transitions_to_idle_after_exactly_ten_seconds_of_silence ... ok
+test agent_status::tests::notifications_skip_short_agent_runs ... ok
+test agent_status::tests::parses_the_ps_table_and_skips_the_header ... ok
+test agent_status::tests::walks_a_multi_level_tree_from_the_shell_down ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 72 filtered out; finished in 0.00s
+> build · gemini-3.1-flash-lite

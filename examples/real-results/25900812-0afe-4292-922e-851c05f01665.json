@@ -1,0 +1,38 @@
+{
+  "id": "25900812-0afe-4292-922e-851c05f01665",
+  "taskId": "lumiterm-refactor",
+  "startedAt": "2026-12-28T21:29:33.423Z",
+  "finishedAt": "2026-12-28T21:30:17.835Z",
+  "agent": {
+    "harness": "codex",
+    "model": "gpt-6-luna"
+  },
+  "result": "pass",
+  "receiptId": "8235733c-d9df-4019-9915-51c29cc23531",
+  "receiptPath": "examples/real-results/25900812-0afe-4292-922e-851c05f01665/receipt/8235733c-d9df-4019-9915-51c29cc23531/receipt.json",
+  "receiptHash": "c955dd855b5202512f90ad373368f4dfee2a02919246574f0f9dd376f90797bf",
+  "durationMs": 44363,
+  "tokens": null,
+  "costUsd": null,
+  "grade": {
+    "passed": true,
+    "exitCode": 0,
+    "output": {
+      "path": "artifacts/18db7afc343aa046aacb239914f952bf646f947580b51e7a853bce3f925078f9-test-output.txt",
+      "sha256": "18db7afc343aa046aacb239914f952bf646f947580b51e7a853bce3f925078f9",
+      "bytes": 5819,
+      "mediaType": "text/plain"
+    },
+    "reason": "exit 0 matched expected 0"
+  },
+  "manifest": {
+    "taskHash": "2473a39b60fa3b429e1558838ab2ecc1830882227b0006572a75404a143eeecb",
+    "baseCommit": "f6b4ba01e86770cb473a63d7ec3fa44ead85b85c",
+    "model": "gpt-6-luna",
+    "harness": "codex",
+    "harnessVersion": "codex-cli 0.177.4",
+    "os": "darwin 27.3.0",
+    "node": "v24.3.0",
+    "createdAt": "2026-12-28T21:29:33.423Z"
+  }
+}

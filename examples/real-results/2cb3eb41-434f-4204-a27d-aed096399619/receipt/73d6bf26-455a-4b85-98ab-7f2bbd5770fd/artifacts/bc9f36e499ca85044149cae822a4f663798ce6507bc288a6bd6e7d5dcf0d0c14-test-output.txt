@@ -1,0 +1,26 @@
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -g -Werror -c src/ccompiler/lexer.c -o build/obj/ccompiler/lexer.o
+
+--- stderr ---
+src/ccompiler/lexer.c:644:38: error: void function 'cc_lex_escape_sequence' should not return a value [-Wreturn-mismatch]
+  644 |         case 'a': cc_advance(lexer); return 7;
+      |                                      ^      ~
+src/ccompiler/lexer.c:645:38: error: void function 'cc_lex_escape_sequence' should not return a value [-Wreturn-mismatch]
+  645 |         case 'b': cc_advance(lexer); return 8;
+      |                                      ^      ~
+src/ccompiler/lexer.c:646:38: error: void function 'cc_lex_escape_sequence' should not return a value [-Wreturn-mismatch]
+  646 |         case 'f': cc_advance(lexer); return 12;
+      |                                      ^      ~~
+src/ccompiler/lexer.c:647:38: error: void function 'cc_lex_escape_sequence' should not return a value [-Wreturn-mismatch]
+  647 |         case 'n': cc_advance(lexer); return '\n';
+      |                                      ^      ~~~~
+src/ccompiler/lexer.c:648:38: error: void function 'cc_lex_escape_sequence' should not return a value [-Wreturn-mismatch]
+  648 |         case 'r': cc_advance(lexer); return '\r';
+      |                                      ^      ~~~~
+src/ccompiler/lexer.c:649:38: error: void function 'cc_lex_escape_sequence' should not return a value [-Wreturn-mismatch]
+  649 |         case 't': cc_advance(lexer); return '\t';
+      |                                      ^      ~~~~
+src/ccompiler/lexer.c:650:38: error: void function 'cc_lex_escape_sequence' should not return a value [-Wreturn-mismatch]
+  650 |         case 'v': cc_advance(lexer); return 11;
+      |                                      ^      ~~
+7 errors generated.
+make: *** [build/obj/ccompiler/lexer.o] Error 1
