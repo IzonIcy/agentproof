@@ -6,9 +6,25 @@ prompt: >-
   Add a test in src/agent_status.rs that covers the transition from Running to
   Idle after 10 seconds of silence. The test should fail if the idle threshold
   is wrong. Keep the existing tests green.
+setup:
+  - |
+    mkdir -p ../.cargo
+    cat > ../.cargo/config.toml <<EOF
+    [build]
+    target-dir = "$HOME/.cache/taskrun/cargo-target"
+    EOF
+  - cargo test --no-run
 pass:
   kind: command
-  argv: ["cargo", "test"]
+  argv:
+    - sh
+    - -c
+    - |
+      cargo test || exit 1
+      git add -N . >/dev/null 2>&1 || true
+      diff=$(git diff HEAD -- src/agent_status.rs)
+      echo "$diff" | grep -Eq '^\+.*(#\[test\]|fn .*idle|fn .*running|fn .*silence)'
+      echo "$diff" | grep -Eq '^\+.*(IDLE_AFTER|10|Duration::from_secs\(10\)|idle)'
   expectedExitCode: 0
 timeoutSeconds: 900
 tags: ["test", "lumiterm"]

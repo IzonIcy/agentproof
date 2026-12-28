@@ -30,6 +30,17 @@ export type GradeResult = {
   reason: string;
 };
 
+export type RunManifest = {
+  taskHash: string;
+  baseCommit: string;
+  model: string;
+  harness: string;
+  harnessVersion: string | null;
+  os: string;
+  node: string;
+  createdAt: string;
+};
+
 export type TaskRun = {
   id: string;
   taskId: string;
@@ -44,6 +55,7 @@ export type TaskRun = {
   tokens: TokenUsage | null;
   costUsd: number | null;
   grade: GradeResult;
+  manifest?: RunManifest;
 };
 
 export type ReportRow = {

@@ -6,9 +6,25 @@ prompt: >-
   Optimize the scrollback search so a 10,000-line search does not scan the
   entire buffer on every keystroke. Keep the search results identical and add a
   test that covers the large-buffer case.
+setup:
+  - |
+    mkdir -p ../.cargo
+    cat > ../.cargo/config.toml <<EOF
+    [build]
+    target-dir = "$HOME/.cache/taskrun/cargo-target"
+    EOF
+  - cargo test --no-run
 pass:
   kind: command
-  argv: ["cargo", "test"]
+  argv:
+    - sh
+    - -c
+    - |
+      cargo test || exit 1
+      git add -N . >/dev/null 2>&1 || true
+      diff=$(git diff HEAD -- src tests)
+      echo "$diff" | grep -Eq '^\+.*(search_parser_scrollback|search_scrollback|window_matches|scrollback|coarse|fine|10_000|10000)'
+      echo "$diff" | grep -Eq '^\+.*(#\[test\]|fn .*search|fn .*large|fn .*scrollback)'
   expectedExitCode: 0
 timeoutSeconds: 900
 tags: ["performance", "lumiterm"]

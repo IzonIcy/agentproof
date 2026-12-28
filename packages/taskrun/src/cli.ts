@@ -1,10 +1,12 @@
 #!/usr/bin/env bun
 import { dirname, resolve } from "node:path";
 import { ui } from "../../receipt/src/index.ts";
-import { compareRuns, renderComparison } from "./compare.ts";
-import { buildReport, loadRuns, renderReport, renderReportHtml } from "./report.ts";
+import { compareRuns, renderComparison, renderComparisonHtml } from "./compare.ts";
+import { buildReport, buildStandings, loadRuns, renderReport, renderReportHtml } from "./report.ts";
 import { runTask } from "./runner.ts";
 import type { TaskRun } from "./types.ts";
+
+const VERSION = "0.1.0";
 
 type Flags = Map<string, string | true>;
 
@@ -65,7 +67,8 @@ Usage:
   taskrun run --task <file> --harness <name> --model <id> [--repeat N] [--keep]
               [--agent-cmd <cmd>] [--provider <name>] [--results <dir>] [--timeout <seconds>]
   taskrun report [paths...] [--format markdown|json|html] [--out <file>]
-  taskrun compare <baselineDir> <candidateDir> [--format markdown|json] [--out <file>]
+  taskrun compare <baselineDir> <candidateDir> [--format markdown|json|html] [--out <file>]
+  taskrun --version
 
 Harnesses: generic, codex, opencode, t3
 `;
@@ -138,7 +141,7 @@ async function cmdReport(parsed: Parsed): Promise<void> {
   const report = buildReport(runs);
   let content: string;
   if (format === "json") {
-    content = `${JSON.stringify(report, null, 2)}\n`;
+    content = `${JSON.stringify({ ...report, standings: buildStandings(report) }, null, 2)}\n`;
   } else if (format === "html") {
     content = renderReportHtml(report, {
       baseDir: out !== undefined ? dirname(resolve(out)) : process.cwd(),
@@ -156,20 +159,28 @@ async function cmdCompare(parsed: Parsed): Promise<void> {
     throw new Error("taskrun compare needs <baselineDir> <candidateDir>");
   }
   const format = flagString(parsed.flags, "format") ?? "markdown";
-  if (format !== "markdown" && format !== "json") {
-    throw new Error("--format must be markdown or json");
+  if (format !== "markdown" && format !== "json" && format !== "html") {
+    throw new Error("--format must be markdown, json, or html");
   }
   const out = flagString(parsed.flags, "out");
   const baseline = await loadRuns([baselinePath]);
   const candidate = await loadRuns([candidatePath]);
   const comparison = compareRuns(baseline, candidate);
   const content =
-    format === "json" ? `${JSON.stringify(comparison, null, 2)}\n` : renderComparison(comparison);
+    format === "json"
+      ? `${JSON.stringify(comparison, null, 2)}\n`
+      : format === "html"
+        ? renderComparisonHtml(comparison)
+        : renderComparison(comparison);
   await writeOutput(content, out);
 }
 
 async function main(): Promise<void> {
   const [command, ...args] = Bun.argv.slice(2);
+  if (command === "--version" || command === "-v") {
+    process.stdout.write(`${VERSION}\n`);
+    return;
+  }
   if (command === undefined || command === "help" || command === "--help" || command === "-h") {
     process.stdout.write(usage());
     return;

@@ -6,9 +6,25 @@ prompt: >-
   Add a Cmd+Shift+T shortcut that reopens the most recently closed tab. Keep the
   existing tab creation, closing, and switching behavior intact. Add a test for
   the new shortcut.
+setup:
+  - |
+    mkdir -p ../.cargo
+    cat > ../.cargo/config.toml <<EOF
+    [build]
+    target-dir = "$HOME/.cache/taskrun/cargo-target"
+    EOF
+  - cargo test --no-run
 pass:
   kind: command
-  argv: ["cargo", "test"]
+  argv:
+    - sh
+    - -c
+    - |
+      cargo test || exit 1
+      git add -N . >/dev/null 2>&1 || true
+      diff=$(git diff HEAD -- src tests)
+      echo "$diff" | grep -Eq '^\+.*(Key::T|reopen|Reopen|closed_tab|closed_tabs|last_closed)'
+      echo "$diff" | grep -Eq '^\+.*(#\[test\]|fn .*reopen|fn .*closed|fn .*shortcut)'
   expectedExitCode: 0
 timeoutSeconds: 900
 tags: ["feature", "lumiterm"]

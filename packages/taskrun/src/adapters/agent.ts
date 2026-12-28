@@ -68,7 +68,17 @@ class CodexAgentAdapter implements AgentAdapter {
   readonly harness = "codex";
 
   async run(input: AgentRunInput): Promise<AgentRunResult> {
-    return runRecorded(input, ["codex", "exec", "--model", input.model, "--full-auto", input.prompt]);
+    const binary = process.env.CODEX_BIN ?? "codex";
+    return runRecorded(input, [
+      binary,
+      "exec",
+      "--model",
+      input.model,
+      "--sandbox",
+      "workspace-write",
+      "--skip-git-repo-check",
+      input.prompt,
+    ]);
   }
 }
 
@@ -76,7 +86,7 @@ class OpenCodeAgentAdapter implements AgentAdapter {
   readonly harness = "opencode";
 
   async run(input: AgentRunInput): Promise<AgentRunResult> {
-    return runRecorded(input, ["opencode", "run", "--model", input.model, input.prompt]);
+    return runRecorded(input, ["opencode", "run", "--standalone", "--model", input.model, input.prompt]);
   }
 }
 

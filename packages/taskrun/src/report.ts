@@ -74,6 +74,7 @@ export type Standing = {
   tasks: number;
   runs: number;
   passRate: number;
+  passK: number;
   medianDurationMs: number;
   medianTokens: number | null;
   medianCostUsd: number | null;
@@ -105,13 +106,26 @@ export function buildStandings(report: Report): Standing[] {
     const costs = group
       .map((run) => run.costUsd)
       .filter((value): value is number => value !== null);
+    const byTask = new Map<string, TaskRun[]>();
+    for (const run of group) {
+      const taskRuns = byTask.get(run.taskId) ?? [];
+      taskRuns.push(run);
+      byTask.set(run.taskId, taskRuns);
+    }
+    const taskGroups = [...byTask.values()];
+    const passK =
+      taskGroups.length === 0
+        ? 0
+        : taskGroups.filter((taskRuns) => taskRuns.every((run) => run.result === "pass")).length /
+          taskGroups.length;
     standings.push({
       rank: 0,
       model: first.agent.model,
       harness: first.agent.harness,
-      tasks: new Set(group.map((run) => run.taskId)).size,
+      tasks: byTask.size,
       runs: group.length,
       passRate: passCount / group.length,
+      passK,
       medianDurationMs: median(durations) ?? 0,
       medianTokens: median(tokens),
       medianCostUsd: median(costs),
@@ -194,6 +208,19 @@ function totalCost(runs: TaskRun[]): number | null {
   return costs.reduce((sum, value) => sum + value, 0);
 }
 
+function manifestSummary(report: Report): string[] {
+  const harnesses = new Map<string, string>();
+  const systems = new Set<string>();
+  for (const run of report.runs) {
+    const manifest = run.manifest;
+    if (manifest === undefined) continue;
+    const version = manifest.harnessVersion ?? "unknown";
+    harnesses.set(`${manifest.harness} ${version}`, `${manifest.harness} ${version}`);
+    systems.add(manifest.os);
+  }
+  return [...harnesses.values()].sort().concat([...systems].sort());
+}
+
 export function renderReport(report: Report): string {
   const standings = buildStandings(report);
   const matrix = buildMatrix(report);
@@ -206,6 +233,11 @@ export function renderReport(report: Report): string {
     `**${report.runs.length} ${report.runs.length === 1 ? "run" : "runs"} · ${matrix.tasks.length} ${matrix.tasks.length === 1 ? "task" : "tasks"} · ${matrix.models.length} ${matrix.models.length === 1 ? "model" : "models"} · ${standings.length} ${standings.length === 1 ? "configuration" : "configurations"}**`,
   );
   lines.push("");
+  const manifestMeta = manifestSummary(report);
+  if (manifestMeta.length > 0) {
+    lines.push(`Manifests: ${manifestMeta.join(" · ")}`);
+    lines.push("");
+  }
 
   if (report.runs.length === 0) {
     lines.push("No runs yet. Run a task to start the leaderboard.");
@@ -219,11 +251,11 @@ export function renderReport(report: Report): string {
 
   lines.push("## Standings");
   lines.push("");
-  lines.push("| # | Model | Harness | Tasks | Runs | Pass rate | Median time | Median tokens | Median cost |");
-  lines.push("| --- | --- | --- | --- | --- | --- | --- | --- | --- |");
+  lines.push("| # | Model | Harness | Tasks | Runs | Pass rate | Pass all | Median time | Median tokens | Median cost |");
+  lines.push("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
   for (const standing of standings) {
     lines.push(
-      `| ${standing.rank} | ${standing.model} | ${standing.harness} | ${standing.tasks} | ${standing.runs} | ${formatPassRate(standing.passRate)} | ${formatDuration(standing.medianDurationMs)} | ${formatTokens(standing.medianTokens)} | ${formatCost(standing.medianCostUsd)} |`,
+      `| ${standing.rank} | ${standing.model} | ${standing.harness} | ${standing.tasks} | ${standing.runs} | ${formatPassRate(standing.passRate)} | ${formatPassRate(standing.passK)} | ${formatDuration(standing.medianDurationMs)} | ${formatTokens(standing.medianTokens)} | ${formatCost(standing.medianCostUsd)} |`,
     );
   }
   lines.push("");
@@ -298,10 +330,12 @@ export function renderReportHtml(report: Report, options: { baseDir?: string } =
   const overallPassRate = runs === 0 ? 0 : passCount / runs;
   const cost = totalCost(report.runs);
   const harnessCount = new Set(report.runs.map((run) => run.agent.harness)).size;
+  const manifestMeta = manifestSummary(report);
 
   const standingsRows = standings
     .map((standing) => {
       const pct = Math.round(standing.passRate * 100);
+      const passKPct = Math.round(standing.passK * 100);
       return `<tr>
 <td class="rank ${standing.rank === 1 ? "rank-1" : ""}">${standing.rank}</td>
 <td class="model">${escapeHtml(standing.model)}</td>
@@ -309,6 +343,7 @@ export function renderReportHtml(report: Report, options: { baseDir?: string } =
 <td>${standing.tasks}</td>
 <td>${standing.runs}</td>
 <td><div class="rate ${rateClass(standing.passRate)}"><div class="bar"><span style="width:${pct}%"></span></div><span class="pct">${pct}%</span></div></td>
+<td class="passk" title="Tasks where every run passed">${passKPct}%</td>
 <td>${formatDuration(standing.medianDurationMs)}</td>
 <td>${formatTokens(standing.medianTokens)}</td>
 <td>${formatCost(standing.medianCostUsd)}</td>
@@ -379,7 +414,7 @@ export function renderReportHtml(report: Report, options: { baseDir?: string } =
   <div class="block-head"><h2>Standings</h2><span class="block-note">Ranked by pass rate, then median time</span></div>
   <div class="table-scroll">
     <table class="standings">
-      <thead><tr><th>#</th><th>Model</th><th>Harness</th><th>Tasks</th><th>Runs</th><th>Pass rate</th><th>Median time</th><th>Median tokens</th><th>Median cost</th><th>Receipts</th></tr></thead>
+      <thead><tr><th>#</th><th>Model</th><th>Harness</th><th>Tasks</th><th>Runs</th><th>Pass rate</th><th>Pass all</th><th>Median time</th><th>Median tokens</th><th>Median cost</th><th>Receipts</th></tr></thead>
       <tbody>
 ${standingsRows}
       </tbody>
@@ -511,6 +546,7 @@ tbody tr:hover td { background: color-mix(in srgb, var(--text) 3%, transparent);
 .rate-partial .bar span { background: var(--amber); }
 .rate-0 .bar span { background: var(--red); }
 .pct { font-family: var(--mono); font-size: 11px; font-weight: 700; min-width: 38px; text-align: right; }
+.passk { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--muted); }
 .receipts a { display: inline-block; min-width: 20px; padding: 2px 6px; border-radius: 4px; background: var(--panel-2); border: 1px solid var(--rule); color: var(--text); font-family: var(--mono); font-size: 10px; text-decoration: none; text-align: center; }
 .receipts a:hover { border-color: var(--accent); color: var(--accent); }
 .matrix th { vertical-align: bottom; }
@@ -573,6 +609,7 @@ tbody tr:hover td { background: color-mix(in srgb, var(--text) 3%, transparent);
       <span>${runs} ${runs === 1 ? "run" : "runs"}</span>
       <span>${matrix.tasks.length} ${matrix.tasks.length === 1 ? "task" : "tasks"}</span>
       <span>${matrix.models.length} ${matrix.models.length === 1 ? "model" : "models"}</span>
+      ${manifestMeta.map((entry) => `<span>${escapeHtml(entry)}</span>`).join("\n      ")}
     </div>
   </header>
 

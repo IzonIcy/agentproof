@@ -11,6 +11,7 @@ import {
   loadRuns,
   loadTask,
   renderComparison,
+  renderComparisonHtml,
   renderReport,
   renderReportHtml,
   runTask,
@@ -48,11 +49,11 @@ async function makeRepo(): Promise<{ dir: string; base: string }> {
   return { dir, base };
 }
 
-async function writeTask(dir: string, base: string, name: string): Promise<string> {
+async function writeTask(dir: string, base: string, name: string, id = "demo"): Promise<string> {
   const path = join(dir, name);
   await writeFile(
     path,
-    `id: demo
+    `id: ${id}
 title: demo task
 repo: ${dir}
 baseCommit: ${base}
@@ -84,6 +85,12 @@ describe("taskrun", () => {
     expect(run.taskId).toBe("demo");
     expect(run.agent.model).toBe("test-model");
     expect(run.grade.passed).toBe(true);
+    expect(run.manifest?.baseCommit).toBe(base);
+    expect(run.manifest?.taskHash).toMatch(/^[0-9a-f]{64}$/);
+    expect(run.manifest?.harness).toBe(run.agent.harness);
+    expect(run.manifest?.harnessVersion).toBeNull();
+    expect(run.manifest?.os).toContain(process.platform);
+    expect(run.manifest?.node).toBe(process.version);
 
     const verified = await verifyReceipt(run.receiptPath);
     expect(verified.ok).toBe(true);
@@ -178,6 +185,10 @@ describe("taskrun", () => {
     const markdown = renderComparison(comparison);
     expect(markdown).toContain("demo");
     expect(markdown).toContain("+100%");
+    const html = renderComparisonHtml(comparison);
+    expect(html).toContain("Per-task delta");
+    expect(html).toContain("demo");
+    expect(html).toContain("+100%");
   });
 
   test("loads runs from a results directory", async () => {
@@ -233,7 +244,53 @@ describe("taskrun", () => {
     expect(html).toContain("Task matrix");
     expect(html).toContain("model-a");
     expect(html).toContain("model-b");
+    expect(html).toContain("Pass all");
   });
+
+  test("computes pass^k across repeated runs", async () => {
+    const { dir, base } = await makeRepo();
+    const taskOne = await writeTask(dir, base, "task-one.yaml", "task-one");
+    const taskTwo = await writeTask(dir, base, "task-two.yaml", "task-two");
+    const resultsDir = join(dir, "results-passk");
+    const runs = [
+      await runTask({
+        taskPath: taskOne,
+        harness: "generic",
+        model: "model-a",
+        agentCmd: "printf 'fixed\\n' > hello.txt",
+        resultsDir,
+      }),
+      await runTask({
+        taskPath: taskOne,
+        harness: "generic",
+        model: "model-a",
+        agentCmd: "true",
+        resultsDir,
+      }),
+      await runTask({
+        taskPath: taskTwo,
+        harness: "generic",
+        model: "model-a",
+        agentCmd: "printf 'fixed\\n' > hello.txt",
+        resultsDir,
+      }),
+      await runTask({
+        taskPath: taskTwo,
+        harness: "generic",
+        model: "model-a",
+        agentCmd: "printf 'fixed\\n' > hello.txt",
+        resultsDir,
+      }),
+    ];
+    const report = buildReport(runs);
+    const standings = buildStandings(report);
+    expect(standings.length).toBe(1);
+    expect(standings[0]?.passRate).toBe(0.75);
+    expect(standings[0]?.passK).toBe(0.5);
+    expect(standings[0]?.tasks).toBe(2);
+    expect(renderReport(report)).toContain("Pass all");
+    expect(renderReportHtml(report, { baseDir: resultsDir })).toContain("50%");
+  }, 20000);
 
   test("renders an empty leaderboard state", () => {
     const report = buildReport([]);

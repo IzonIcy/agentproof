@@ -6,9 +6,25 @@ prompt: >-
   Refactor tab management so tab creation, closing, and switching share one
   helper instead of repeating the same state updates. Keep the behavior
   identical and keep the existing tests green.
+setup:
+  - |
+    mkdir -p ../.cargo
+    cat > ../.cargo/config.toml <<EOF
+    [build]
+    target-dir = "$HOME/.cache/taskrun/cargo-target"
+    EOF
+  - cargo test --no-run
 pass:
   kind: command
-  argv: ["cargo", "test"]
+  argv:
+    - sh
+    - -c
+    - |
+      cargo test || exit 1
+      git add -N . >/dev/null 2>&1 || true
+      diff=$(git diff HEAD -- src tests)
+      echo "$diff" | grep -Eq '^\+.*(fn .*tab|helper|set_active_tab|create_tab|close_active_tab|switch_tab)'
+      echo "$diff" | grep -Eq '^[-+].*(create_tab|close_active_tab|set_active_tab)'
   expectedExitCode: 0
 timeoutSeconds: 900
 tags: ["refactor", "lumiterm"]

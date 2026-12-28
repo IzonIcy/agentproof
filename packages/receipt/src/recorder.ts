@@ -190,17 +190,37 @@ export async function recordDiff(session: ReceiptSession, input: DiffInput): Pro
   if (shortstat.exitCode !== 0) {
     throw new Error(`git diff --shortstat failed: ${shortstat.stderr.trim()}`);
   }
-  const patch = await gitOrThrow(["diff", "--binary", baseCommit], cwd);
+  let patch = await gitOrThrow(["diff", "--binary", baseCommit], cwd);
   const stats = parseShortstat(shortstat.stdout);
+  let filesChanged = stats.filesChanged;
+  let insertions = stats.insertions;
+  let deletions = stats.deletions;
+  const untracked = await git(["ls-files", "--others", "--exclude-standard"], cwd);
+  if (untracked.exitCode === 0) {
+    const files = untracked.stdout
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0);
+    for (const file of files) {
+      const fileDiff = await git(["diff", "--no-index", "--binary", "/dev/null", file], cwd);
+      if (fileDiff.exitCode !== 0 && fileDiff.exitCode !== 1) continue;
+      patch += fileDiff.stdout;
+      const fileShortstat = await git(["diff", "--no-index", "--shortstat", "/dev/null", file], cwd);
+      const fileStats = parseShortstat(fileShortstat.stdout);
+      filesChanged += fileStats.filesChanged;
+      insertions += fileStats.insertions;
+      deletions += fileStats.deletions;
+    }
+  }
   const patchRef = await session.writeArtifact("changes.patch", patch, "text/x-diff");
   const event: DiffEvent = {
     kind: "diff",
     at: now(),
     baseCommit,
     headCommit,
-    filesChanged: stats.filesChanged,
-    insertions: stats.insertions,
-    deletions: stats.deletions,
+    filesChanged,
+    insertions,
+    deletions,
     patch: patchRef,
   };
   await session.append(event);
