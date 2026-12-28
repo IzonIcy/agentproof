@@ -1,0 +1,45 @@
+name: Verify receipts
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Verify the example session
+        uses: ./packages/receipt
+        with:
+          path: examples/real-session/fda25e68-05f1-4e25-9e57-29e7dcbdb07d
+      - name: Verify Taskrun receipts
+        run: |
+          found=0
+          for file in examples/real-results/*/receipt/*/receipt.json; do
+            [ -e "$file" ] || continue
+            found=1
+            bun run packages/receipt/src/cli.ts verify "$file"
+          done
+          if [ "$found" -eq 0 ]; then
+            echo "No Taskrun receipts found"
+          fi
+      - name: Verify repository receipts
+        run: |
+          if [ -d .receipt ]; then
+            found=0
+            for file in .receipt/*/receipt.json; do
+              [ -e "$file" ] || continue
+              found=1
+              bun run packages/receipt/src/cli.ts verify "$file"
+            done
+            if [ "$found" -eq 0 ]; then
+              echo "No receipts found in .receipt"
+            fi
+          else
+            echo "No .receipt directory; skipping."
+          fi

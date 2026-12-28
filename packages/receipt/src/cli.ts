@@ -1,7 +1,8 @@
 #!/usr/bin/env bun
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { readFile } from "node:fs/promises";
-import { join, relative, resolve } from "node:path";
+import { mkdir, mkdtemp, readdir, readFile, stat } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { basename, dirname, join, relative, resolve } from "node:path";
 import { renderBadge } from "./badge.ts";
 import { importT3Thread } from "./adapters/t3.ts";
 import { resolveCommit } from "./adapters/git.ts";
@@ -21,9 +22,11 @@ import {
 import { renderReceipt, renderReceiptHtml } from "./render.ts";
 import { replayReceipt } from "./replay.ts";
 import { ReceiptSession } from "./store.ts";
-import type { AgentInfo, Receipt, ReceiptStatus, TestEvent } from "./types.ts";
+import type { AgentInfo, Receipt, ReceiptStatus, SessionFile, TestEvent } from "./types.ts";
 import { ui } from "./ui.ts";
 import { verifyReceipt } from "./verify.ts";
+
+const VERSION = "0.1.0";
 
 type Flags = Map<string, string | true>;
 
@@ -107,8 +110,13 @@ Usage:
   receipt badge <receipt.json|dir> [--out <badge.svg>] [--html <receipt.html>]
   receipt replay <receipt.json|dir> [--keep]
   receipt import-t3 --thread <id> | --input <file> [--out <dir>] [--cwd <dir>]
+  receipt list [paths...] [--json]
+  receipt demo [--out <dir>] [--no-open]
+  receipt open [receipt.json|dir]
+  receipt --version
 
 Every command that records work accepts --receipt <dir> or --receipt-root <dir>.
+Try \`receipt demo\` to see a real receipt in under a minute.
 `;
 }
 
@@ -516,8 +524,312 @@ async function cmdImportT3(parsed: Parsed): Promise<void> {
   process.stdout.write(`${ui.dim("hash")}    ${receipt.hash}\n`);
 }
 
+type ListedReceipt = {
+  id: string;
+  state: string;
+  title: string;
+  model: string;
+  harness: string;
+  tests: string;
+  diff: string;
+  at: string;
+  path: string;
+  kind: "receipt" | "session";
+};
+
+function pad(text: string, width: number): string {
+  return text + " ".repeat(Math.max(0, width - text.length));
+}
+
+function truncate(text: string, max: number): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  return `${clean.slice(0, Math.max(0, max - 1))}…`;
+}
+
+function defaultListPaths(): string[] {
+  const paths: string[] = [];
+  if (existsSync(".receipt")) paths.push(".receipt");
+  const home = process.env.HOME ?? "";
+  if (home.length > 0) {
+    const globalSessions = join(home, ".receipt/sessions");
+    if (existsSync(globalSessions)) paths.push(globalSessions);
+    const capyReceipts = join(home, ".capy/receipts");
+    if (existsSync(capyReceipts)) paths.push(capyReceipts);
+  }
+  if (paths.length === 0) paths.push(".receipt");
+  return paths;
+}
+
+async function readListedReceipt(file: string): Promise<ListedReceipt | undefined> {
+  const dir = dirname(file);
+  if (basename(file) === "status.json") {
+    try {
+      const status = JSON.parse(await readFile(file, "utf8")) as ReceiptStatus;
+      let session: SessionFile | undefined;
+      try {
+        session = JSON.parse(await readFile(join(dir, "session.json"), "utf8")) as SessionFile;
+      } catch {
+        session = undefined;
+      }
+      return {
+        id: status.id,
+        state: status.state,
+        title: status.title,
+        model: session?.agent.model ?? "unknown",
+        harness: session?.agent.harness ?? "other",
+        tests: "—",
+        diff: "—",
+        at: status.updatedAt,
+        path: dir,
+        kind: "session",
+      };
+    } catch {
+      return undefined;
+    }
+  }
+  try {
+    const receipt = JSON.parse(await readFile(file, "utf8")) as Receipt;
+    if (receipt.schemaVersion !== 1 || receipt.summary === undefined) return undefined;
+    const tests = receipt.summary.tests;
+    const diff = receipt.summary.diff;
+    return {
+      id: receipt.id,
+      state: receipt.summary.status,
+      title: receipt.task.prompt,
+      model: receipt.agent.model,
+      harness: receipt.agent.harness,
+      tests: `${tests.passed} passed, ${tests.failed} failed`,
+      diff: `${diff.filesChanged} files, +${diff.insertions} -${diff.deletions}`,
+      at: receipt.createdAt,
+      path: dir,
+      kind: "receipt",
+    };
+  } catch {
+    return undefined;
+  }
+}
+
+async function listReceipts(paths: string[]): Promise<ListedReceipt[]> {
+  const files = new Set<string>();
+  for (const path of paths) {
+    const abs = resolve(path);
+    const info = await stat(abs).catch(() => undefined);
+    if (info === undefined) continue;
+    if (info.isFile()) {
+      files.add(abs);
+      continue;
+    }
+    const receiptJson = join(abs, "receipt.json");
+    const statusJson = join(abs, "status.json");
+    if (existsSync(receiptJson)) {
+      files.add(receiptJson);
+      continue;
+    }
+    if (existsSync(statusJson)) {
+      files.add(statusJson);
+      continue;
+    }
+    const children = await readdir(abs, { withFileTypes: true }).catch(() => []);
+    for (const child of children) {
+      if (!child.isDirectory()) continue;
+      const childDir = join(abs, child.name);
+      const childReceipt = join(childDir, "receipt.json");
+      const childStatus = join(childDir, "status.json");
+      if (existsSync(childReceipt)) {
+        files.add(childReceipt);
+      } else if (existsSync(childStatus)) {
+        files.add(childStatus);
+      }
+    }
+  }
+  const rows: ListedReceipt[] = [];
+  for (const file of files) {
+    const row = await readListedReceipt(file);
+    if (row !== undefined) rows.push(row);
+  }
+  rows.sort((a, b) => b.at.localeCompare(a.at));
+  return rows;
+}
+
+async function cmdList(parsed: Parsed): Promise<void> {
+  const paths = parsed.positionals.length > 0 ? parsed.positionals : defaultListPaths();
+  const rows = await listReceipts(paths);
+  if (flagBool(parsed.flags, "json")) {
+    process.stdout.write(`${JSON.stringify(rows, null, 2)}\n`);
+    return;
+  }
+  if (rows.length === 0) {
+    process.stdout.write("No receipts found.\n");
+    process.stdout.write(`${ui.dim("try")} receipt demo\n`);
+    return;
+  }
+  const header = ["ID", "TITLE", "STATE", "MODEL", "HARNESS", "TESTS", "DIFF", "WHEN", "PATH"];
+  const tableRows = rows.map((row) => [
+    row.id.slice(0, 8),
+    truncate(row.title, 36),
+    row.state,
+    truncate(row.model, 24),
+    row.harness,
+    row.tests,
+    row.diff,
+    row.at.slice(0, 19).replace("T", " "),
+    truncate(relative(process.cwd(), row.path) || ".", 48),
+  ]);
+  const widths = header.map((title, index) =>
+    Math.max(title.length, ...tableRows.map((row) => row[index]?.length ?? 0)),
+  );
+  const renderLine = (cells: string[]): string =>
+    cells.map((cell, index) => pad(cell, widths[index] ?? 0)).join("  ");
+  process.stdout.write(`${ui.dim(renderLine(header))}\n`);
+  for (const cells of tableRows) {
+    const state = cells[2] ?? "";
+    const stateWidth = widths[2] ?? 0;
+    const coloredState =
+      state === "completed" || state === "done"
+        ? ui.green(pad(state, stateWidth))
+        : state === "failed" || state === "aborted"
+          ? ui.red(pad(state, stateWidth))
+          : ui.yellow(pad(state, stateWidth));
+    const rendered = cells.map((cell, index) =>
+      index === 2 ? coloredState : pad(cell, widths[index] ?? 0),
+    );
+    process.stdout.write(`${rendered.join("  ")}\n`);
+  }
+  process.stdout.write(`\n${ui.dim(`${rows.length} ${rows.length === 1 ? "receipt" : "receipts"}`)}\n`);
+}
+
+async function openPath(path: string): Promise<void> {
+  const argv =
+    process.platform === "darwin"
+      ? ["open", path]
+      : process.platform === "win32"
+        ? ["cmd", "/c", "start", "", path]
+        : ["xdg-open", path];
+  try {
+    const proc = Bun.spawn(argv, { stdout: "ignore", stderr: "ignore" });
+    await proc.exited;
+  } catch {
+    // The path is printed by the caller, so a missing opener is not fatal.
+  }
+}
+
+async function cmdOpen(parsed: Parsed): Promise<void> {
+  const path = parsed.positionals[0];
+  let target: string;
+  if (path === undefined) {
+    const rows = await listReceipts([".receipt"]);
+    const newest = rows.find((row) => row.kind === "receipt");
+    if (newest === undefined) {
+      throw new Error("No receipts found. Try `receipt demo` or `receipt wrap --task ... -- <command>`.");
+    }
+    target = newest.path;
+  } else {
+    target = resolve(path);
+  }
+  const info = await stat(target).catch(() => undefined);
+  if (info === undefined) throw new Error(`No such receipt: ${path}`);
+  const dir = info.isDirectory() ? target : dirname(target);
+  const receiptJson = join(dir, "receipt.json");
+  const htmlPath = join(dir, "receipt.html");
+  if (existsSync(receiptJson)) {
+    const result = await verifyReceipt(receiptJson);
+    if (!result.ok) {
+      for (const error of result.errors) {
+        process.stderr.write(`${error.code}: ${error.message}\n`);
+      }
+      process.exitCode = 1;
+      return;
+    }
+    if (!existsSync(htmlPath)) {
+      await Bun.write(
+        htmlPath,
+        await renderReceiptHtml(result.receipt, { receiptDir: result.receiptDir, verified: true }),
+      );
+    }
+    await openPath(htmlPath);
+    process.stdout.write(`${ui.dim("opened")} ${htmlPath}\n`);
+    return;
+  }
+  if (existsSync(htmlPath)) {
+    await openPath(htmlPath);
+    process.stdout.write(`${ui.dim("opened")} ${htmlPath}\n`);
+    return;
+  }
+  await openPath(dir);
+  process.stdout.write(`${ui.dim("opened")} ${dir}\n`);
+}
+
+async function runGit(args: string[], cwd: string): Promise<void> {
+  const result = await runProcess(["git", ...args], { cwd });
+  if (result.exitCode !== 0) {
+    const stderr = new TextDecoder().decode(result.stderr).trim();
+    throw new Error(`git ${args.join(" ")} failed: ${stderr}`);
+  }
+}
+
+async function cmdDemo(parsed: Parsed): Promise<void> {
+  const outDir = flagString(parsed.flags, "out");
+  const demoRoot = outDir !== undefined ? resolve(outDir) : await mkdtemp(join(tmpdir(), "receipt-demo-"));
+  const repoDir = join(demoRoot, "repo");
+  const receiptRoot = join(demoRoot, ".receipt");
+  await mkdir(repoDir, { recursive: true });
+  await runGit(["init", "-q"], repoDir);
+  await Bun.write(join(repoDir, "hello.txt"), "hello\n");
+  await runGit(["add", "hello.txt"], repoDir);
+  await runGit(
+    ["-c", "user.name=Receipt", "-c", "user.email=receipt@example.com", "commit", "-qm", "init"],
+    repoDir,
+  );
+  const baseResult = await runProcess(["git", "rev-parse", "HEAD"], { cwd: repoDir });
+  const baseCommit = new TextDecoder().decode(baseResult.stdout).trim();
+  const session = await initReceipt({
+    task: { prompt: "Add a greeting to hello.txt", repo: ".", baseCommit },
+    agent: { harness: "opencode", model: "demo-model" },
+    cwd: repoDir,
+    receiptRoot,
+    title: "Add a greeting",
+  });
+  await recordCommand(session, {
+    argv: ["sh", "-c", "printf 'hello\\nworld\\n' > hello.txt"],
+    cwd: repoDir,
+  });
+  await recordDiff(session, { baseCommit, cwd: repoDir });
+  await recordTest(session, {
+    argv: ["sh", "-c", "grep -q world hello.txt && echo '1 passed'"],
+    cwd: repoDir,
+  });
+  await recordNote(session, {
+    role: "agent",
+    text: "Added a greeting to hello.txt and verified it.",
+  });
+  const receipt = await finishReceipt(session, {
+    status: "completed",
+    summary: "Added a greeting to hello.txt.",
+  });
+  const verified = await verifyReceipt(join(session.dir, "receipt.json"));
+  const htmlPath = join(session.dir, "receipt.html");
+  if (verified.ok) {
+    await Bun.write(
+      htmlPath,
+      await renderReceiptHtml(verified.receipt, { receiptDir: verified.receiptDir, verified: true }),
+    );
+  }
+  process.stdout.write(`${ui.dim("receipt")} ${session.id}\n`);
+  process.stdout.write(`${ui.dim("dir")}     ${session.dir}\n`);
+  process.stdout.write(`${ui.dim("html")}    ${htmlPath}\n`);
+  process.stdout.write(`${ui.dim("hash")}    ${receipt.hash}\n`);
+  if (!flagBool(parsed.flags, "no-open")) {
+    await openPath(htmlPath);
+  }
+}
+
 async function main(): Promise<void> {
   const [command, ...args] = Bun.argv.slice(2);
+  if (command === "--version" || command === "-v") {
+    process.stdout.write(`${VERSION}\n`);
+    return;
+  }
   if (command === undefined || command === "help" || command === "--help" || command === "-h") {
     process.stdout.write(usage());
     return;
@@ -571,6 +883,15 @@ async function main(): Promise<void> {
       break;
     case "import-t3":
       await cmdImportT3(parsed);
+      break;
+    case "list":
+      await cmdList(parsed);
+      break;
+    case "demo":
+      await cmdDemo(parsed);
+      break;
+    case "open":
+      await cmdOpen(parsed);
       break;
     default:
       throw new Error(`Unknown command: ${command}`);

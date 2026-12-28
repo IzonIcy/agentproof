@@ -1,0 +1,28 @@
+name: Receipt verify
+description: Verify agent receipts with the Receipt CLI
+inputs:
+  path:
+    description: Receipt directory, receipt.json, or a directory of receipts
+    required: false
+    default: .receipt
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        target="${{ inputs.path }}"
+        if [ -f "$target/receipt.json" ]; then
+          bun run "${{ github.action_path }}/src/cli.ts" verify "$target"
+        elif [ -d "$target" ]; then
+          found=0
+          for file in "$target"/*/receipt.json; do
+            [ -e "$file" ] || continue
+            found=1
+            bun run "${{ github.action_path }}/src/cli.ts" verify "$file"
+          done
+          if [ "$found" -eq 0 ]; then
+            echo "No receipts found in $target"
+          fi
+        else
+          bun run "${{ github.action_path }}/src/cli.ts" verify "$target"
+        fi
