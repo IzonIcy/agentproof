@@ -48,6 +48,7 @@ enum SessionState: String, Hashable {
 enum FocusTarget: Hashable {
     case process(AgentSession)
     case t3(T3Session)
+    case receipt(ReceiptSession)
 }
 
 struct AgentSession: Identifiable, Hashable {
@@ -71,6 +72,19 @@ struct T3Session: Identifiable, Hashable {
     let state: SessionState
     let updatedAt: Date
     let environmentId: String?
+}
+
+struct ReceiptSession: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let state: SessionState
+    let needsYou: Bool
+    let updatedAt: Date
+    let cwd: String
+    let tty: String?
+    let repo: String?
+    let summary: String?
+    let receiptPath: String
 }
 
 func relativeTime(_ date: Date, now: Date = Date()) -> String {
@@ -103,12 +117,14 @@ enum AgentInbox {
     static func waiting(
         sessions: [AgentSession],
         t3Sessions: [T3Session],
+        receiptSessions: [ReceiptSession] = [],
         overrides: SessionOverrides = .empty,
         now: Date = Date()
     ) -> [BarItem] {
         let process = sessions.filter { $0.state == .waiting }.map { BarItem.process($0) }
         let t3 = t3Sessions.filter { $0.state == .waiting }.map { BarItem.t3($0) }
-        return (process + t3)
+        let receipts = receiptSessions.filter { $0.state == .waiting }.map { BarItem.receipt($0) }
+        return (process + t3 + receipts)
             .filter { !overrides.isHidden($0.id, now: now) }
             .sorted { $0.lastActivity < $1.lastActivity }
     }
@@ -116,12 +132,14 @@ enum AgentInbox {
     static func running(
         sessions: [AgentSession],
         t3Sessions: [T3Session],
+        receiptSessions: [ReceiptSession] = [],
         overrides: SessionOverrides = .empty,
         now: Date = Date()
     ) -> [BarItem] {
         let process = sessions.filter { $0.state == .running }.map { BarItem.process($0) }
         let t3 = t3Sessions.filter { $0.state == .running }.map { BarItem.t3($0) }
-        return (process + t3)
+        let receipts = receiptSessions.filter { $0.state == .running }.map { BarItem.receipt($0) }
+        return (process + t3 + receipts)
             .filter { !overrides.isHidden($0.id, now: now) }
             .sorted { $0.lastActivity > $1.lastActivity }
     }
@@ -129,10 +147,13 @@ enum AgentInbox {
     static func snoozed(
         sessions: [AgentSession],
         t3Sessions: [T3Session],
+        receiptSessions: [ReceiptSession] = [],
         overrides: SessionOverrides,
         now: Date = Date()
     ) -> [BarItem] {
-        let all = sessions.map { BarItem.process($0) } + t3Sessions.map { BarItem.t3($0) }
+        let all = sessions.map { BarItem.process($0) }
+            + t3Sessions.map { BarItem.t3($0) }
+            + receiptSessions.map { BarItem.receipt($0) }
         return all
             .filter { overrides.snoozeRemaining($0.id, now: now) != nil }
             .sorted { (overrides.snoozedUntil[$0.id] ?? .distantFuture) < (overrides.snoozedUntil[$1.id] ?? .distantFuture) }
@@ -141,9 +162,12 @@ enum AgentInbox {
     static func settled(
         sessions: [AgentSession],
         t3Sessions: [T3Session],
+        receiptSessions: [ReceiptSession] = [],
         overrides: SessionOverrides
     ) -> [BarItem] {
-        let all = sessions.map { BarItem.process($0) } + t3Sessions.map { BarItem.t3($0) }
+        let all = sessions.map { BarItem.process($0) }
+            + t3Sessions.map { BarItem.t3($0) }
+            + receiptSessions.map { BarItem.receipt($0) }
         return all
             .filter { overrides.settled.contains($0.id) }
             .sorted { $0.lastActivity > $1.lastActivity }
@@ -158,19 +182,20 @@ enum AgentInbox {
     static func ordered(
         sessions: [AgentSession],
         t3Sessions: [T3Session],
+        receiptSessions: [ReceiptSession] = [],
         query: String,
         overrides: SessionOverrides = .empty,
         now: Date = Date(),
         includeSnoozed: Bool = false,
         includeSettled: Bool = false
     ) -> [BarItem] {
-        var items = filtered(waiting(sessions: sessions, t3Sessions: t3Sessions, overrides: overrides, now: now), query: query)
-            + filtered(running(sessions: sessions, t3Sessions: t3Sessions, overrides: overrides, now: now), query: query)
+        var items = filtered(waiting(sessions: sessions, t3Sessions: t3Sessions, receiptSessions: receiptSessions, overrides: overrides, now: now), query: query)
+            + filtered(running(sessions: sessions, t3Sessions: t3Sessions, receiptSessions: receiptSessions, overrides: overrides, now: now), query: query)
         if includeSnoozed {
-            items += filtered(snoozed(sessions: sessions, t3Sessions: t3Sessions, overrides: overrides, now: now), query: query)
+            items += filtered(snoozed(sessions: sessions, t3Sessions: t3Sessions, receiptSessions: receiptSessions, overrides: overrides, now: now), query: query)
         }
         if includeSettled {
-            items += filtered(settled(sessions: sessions, t3Sessions: t3Sessions, overrides: overrides), query: query)
+            items += filtered(settled(sessions: sessions, t3Sessions: t3Sessions, receiptSessions: receiptSessions, overrides: overrides), query: query)
         }
         return items
     }

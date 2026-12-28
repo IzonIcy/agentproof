@@ -7,6 +7,7 @@ import UserNotifications
 final class AppModel: ObservableObject {
     @Published var sessions: [AgentSession] = []
     @Published var t3Sessions: [T3Session] = []
+    @Published var receiptSessions: [ReceiptSession] = []
     @Published var lastPoll = Date()
     @Published var hasLoaded = false
     @Published var scanFailed = false
@@ -14,11 +15,11 @@ final class AppModel: ObservableObject {
     @Published var overrides = SessionOverrides.load()
 
     var runningCount: Int {
-        AgentInbox.running(sessions: sessions, t3Sessions: t3Sessions, overrides: overrides, now: lastPoll).count
+        AgentInbox.running(sessions: sessions, t3Sessions: t3Sessions, receiptSessions: receiptSessions, overrides: overrides, now: lastPoll).count
     }
 
     var waitingCount: Int {
-        AgentInbox.waiting(sessions: sessions, t3Sessions: t3Sessions, overrides: overrides, now: lastPoll).count
+        AgentInbox.waiting(sessions: sessions, t3Sessions: t3Sessions, receiptSessions: receiptSessions, overrides: overrides, now: lastPoll).count
     }
 
     func snooze(_ id: String, minutes: Int) {
@@ -49,6 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     private let popoverState = PopoverState()
     private let processWatcher = ProcessWatcher()
     private let t3Watcher = T3Watcher()
+    private let receiptWatcher = ReceiptWatcher()
     private var statusItem: NSStatusItem!
     private var panel: PopoverPanel!
     private var hosting: NSHostingView<PopoverView>!
@@ -149,15 +151,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         let demo = demoMode
         let watcher = processWatcher
         let t3Watcher = self.t3Watcher
+        let receiptWatcher = self.receiptWatcher
         pollQueue.async { [weak self] in
             let sessions = demo ? DemoData.sessions() : watcher.poll()
             let scanFailed = demo ? false : watcher.lastScanFailed
             let t3 = demo ? DemoData.t3() : (includeT3 ? t3Watcher.poll() : nil)
             let t3Failed = demo ? false : t3Watcher.lastReadFailed
+            let receipts = demo ? DemoData.receipts() : receiptWatcher.poll()
             Task { @MainActor in
                 guard let self else { return }
                 self.model.sessions = sessions
                 if let t3 { self.model.t3Sessions = t3 }
+                self.model.receiptSessions = receipts
                 self.model.lastPoll = Date()
                 self.model.hasLoaded = true
                 self.model.scanFailed = scanFailed
@@ -165,6 +170,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
                 let presentIDs = Set(
                     self.model.sessions.map { BarItem.process($0).id }
                         + self.model.t3Sessions.map { BarItem.t3($0).id }
+                        + self.model.receiptSessions.map { BarItem.receipt($0).id }
                 )
                 self.model.overrides.prune(now: Date(), presentIDs: presentIDs)
                 self.notifyNewWaiting()
@@ -433,6 +439,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         AgentInbox.ordered(
             sessions: model.sessions,
             t3Sessions: model.t3Sessions,
+            receiptSessions: model.receiptSessions,
             query: popoverState.query,
             overrides: model.overrides,
             now: model.lastPoll,
@@ -442,7 +449,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     }
 
     private func allItems() -> [BarItem] {
-        model.sessions.map { BarItem.process($0) } + model.t3Sessions.map { BarItem.t3($0) }
+        model.sessions.map { BarItem.process($0) }
+            + model.t3Sessions.map { BarItem.t3($0) }
+            + model.receiptSessions.map { BarItem.receipt($0) }
     }
 
     // MARK: - Notifications
@@ -471,6 +480,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         let waiting = AgentInbox.waiting(
             sessions: model.sessions,
             t3Sessions: model.t3Sessions,
+            receiptSessions: model.receiptSessions,
             overrides: model.overrides,
             now: model.lastPoll
         )
@@ -563,6 +573,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             TerminalJumper.jump(to: session)
         case .t3(let session):
             T3Jumper.open(session)
+        case .receipt(let session):
+            ReceiptAction.open(session)
         }
     }
 
@@ -585,26 +597,39 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         for row in t3Watcher.poll() {
             print("  t3 id=\(row.id) state=\(row.state.rawValue) provider=\(row.provider) title=\(row.title)")
         }
+        for receipt in receiptWatcher.poll() {
+            print("  receipt id=\(receipt.id) state=\(receipt.state.rawValue) title=\(receipt.title)")
+        }
         exit(0)
     }
 
-    private func collectSnapshotData() -> ([AgentSession], [T3Session]) {
+    private func collectSnapshotData() -> ([AgentSession], [T3Session], [ReceiptSession]) {
         if demoMode {
-            return (DemoData.sessions(), DemoData.t3())
+            return (DemoData.sessions(), DemoData.t3(), DemoData.receipts())
         }
         _ = processWatcher.poll()
         Thread.sleep(forTimeInterval: 1.7)
-        return (processWatcher.poll(), t3Watcher.poll())
+        return (processWatcher.poll(), t3Watcher.poll(), receiptWatcher.poll())
     }
 
-    private func popoverImage(sessions: [AgentSession], t3Sessions: [T3Session]) -> NSImage? {
+    private func popoverImage(
+        sessions: [AgentSession],
+        t3Sessions: [T3Session],
+        receiptSessions: [ReceiptSession]
+    ) -> NSImage? {
         model.sessions = sessions
         model.t3Sessions = t3Sessions
+        model.receiptSessions = receiptSessions
         model.lastPoll = Date()
         model.hasLoaded = true
         model.scanFailed = false
         model.t3Failed = false
-        popoverState.selectedID = AgentInbox.ordered(sessions: sessions, t3Sessions: t3Sessions, query: "").first?.id
+        popoverState.selectedID = AgentInbox.ordered(
+            sessions: sessions,
+            t3Sessions: t3Sessions,
+            receiptSessions: receiptSessions,
+            query: ""
+        ).first?.id
         let view = PopoverView(
             model: model,
             state: popoverState,
@@ -646,8 +671,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     }
 
     private func runSnapshot(to path: String) {
-        let (sessions, t3Rows) = collectSnapshotData()
-        guard let image = popoverImage(sessions: sessions, t3Sessions: t3Rows) else {
+        let (sessions, t3Rows, receiptRows) = collectSnapshotData()
+        guard let image = popoverImage(sessions: sessions, t3Sessions: t3Rows, receiptSessions: receiptRows) else {
             FileHandle.standardError.write(Data("snapshot: renderer produced no image\n".utf8))
             exit(1)
         }
@@ -655,13 +680,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     }
 
     private func runHeroSnapshot(to path: String) {
-        let (sessions, t3Rows) = collectSnapshotData()
-        guard let panel = popoverImage(sessions: sessions, t3Sessions: t3Rows) else {
+        let (sessions, t3Rows, receiptRows) = collectSnapshotData()
+        guard let panel = popoverImage(sessions: sessions, t3Sessions: t3Rows, receiptSessions: receiptRows) else {
             FileHandle.standardError.write(Data("snapshot: renderer produced no image\n".utf8))
             exit(1)
         }
-        let running = sessions.filter { $0.state == .running }.count + t3Rows.filter { $0.state == .running }.count
-        let waiting = sessions.filter { $0.state == .waiting }.count + t3Rows.filter { $0.state == .waiting }.count
+        let running = sessions.filter { $0.state == .running }.count
+            + t3Rows.filter { $0.state == .running }.count
+            + receiptRows.filter { $0.state == .running }.count
+        let waiting = sessions.filter { $0.state == .waiting }.count
+            + t3Rows.filter { $0.state == .waiting }.count
+            + receiptRows.filter { $0.state == .waiting }.count
         let status = statusItemImage(running: running, waiting: waiting)
 
         let barHeight: CGFloat = 28
@@ -695,9 +724,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     }
 
     private func runStatusSnapshot(to path: String) {
-        let (sessions, t3Rows) = collectSnapshotData()
-        let running = sessions.filter { $0.state == .running }.count + t3Rows.filter { $0.state == .running }.count
-        let waiting = sessions.filter { $0.state == .waiting }.count + t3Rows.filter { $0.state == .waiting }.count
+        let (sessions, t3Rows, receiptRows) = collectSnapshotData()
+        let running = sessions.filter { $0.state == .running }.count
+            + t3Rows.filter { $0.state == .running }.count
+            + receiptRows.filter { $0.state == .running }.count
+        let waiting = sessions.filter { $0.state == .waiting }.count
+            + t3Rows.filter { $0.state == .waiting }.count
+            + receiptRows.filter { $0.state == .waiting }.count
         writePNG(statusItemImage(running: running, waiting: waiting), to: path)
     }
 

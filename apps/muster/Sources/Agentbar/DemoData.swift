@@ -78,4 +78,36 @@ enum DemoData {
             ),
         ]
     }
+
+    static func receipts(now: Date = Date()) -> [ReceiptSession] {
+        let sample = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Developer/GitHub/agentproof/examples/real-session/fda25e68-05f1-4e25-9e57-29e7dcbdb07d")
+            .path
+        return [
+            ReceiptSession(
+                id: "demo-receipt-waiting",
+                title: "Fix flaky retry test",
+                state: .waiting,
+                needsYou: true,
+                updatedAt: now.addingTimeInterval(-64),
+                cwd: "~/Developer/GitHub/Lumi-Term",
+                tty: "ttys009",
+                repo: "~/Developer/GitHub/Lumi-Term",
+                summary: "Tests failed, waiting for input",
+                receiptPath: sample
+            ),
+            ReceiptSession(
+                id: "demo-receipt-running",
+                title: "Add pass^k to Taskrun",
+                state: .running,
+                needsYou: false,
+                updatedAt: now.addingTimeInterval(-4),
+                cwd: "~/Developer/GitHub/agentproof",
+                tty: nil,
+                repo: "~/Developer/GitHub/agentproof",
+                summary: "Running tests",
+                receiptPath: sample
+            ),
+        ]
+    }
 }

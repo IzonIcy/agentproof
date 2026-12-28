@@ -42,19 +42,19 @@ struct PopoverView: View {
     @FocusState private var searchFocused: Bool
 
     private var allWaiting: [BarItem] {
-        AgentInbox.waiting(sessions: model.sessions, t3Sessions: model.t3Sessions, overrides: model.overrides, now: model.lastPoll)
+        AgentInbox.waiting(sessions: model.sessions, t3Sessions: model.t3Sessions, receiptSessions: model.receiptSessions, overrides: model.overrides, now: model.lastPoll)
     }
 
     private var allRunning: [BarItem] {
-        AgentInbox.running(sessions: model.sessions, t3Sessions: model.t3Sessions, overrides: model.overrides, now: model.lastPoll)
+        AgentInbox.running(sessions: model.sessions, t3Sessions: model.t3Sessions, receiptSessions: model.receiptSessions, overrides: model.overrides, now: model.lastPoll)
     }
 
     private var allSnoozed: [BarItem] {
-        AgentInbox.snoozed(sessions: model.sessions, t3Sessions: model.t3Sessions, overrides: model.overrides, now: model.lastPoll)
+        AgentInbox.snoozed(sessions: model.sessions, t3Sessions: model.t3Sessions, receiptSessions: model.receiptSessions, overrides: model.overrides, now: model.lastPoll)
     }
 
     private var allSettled: [BarItem] {
-        AgentInbox.settled(sessions: model.sessions, t3Sessions: model.t3Sessions, overrides: model.overrides)
+        AgentInbox.settled(sessions: model.sessions, t3Sessions: model.t3Sessions, receiptSessions: model.receiptSessions, overrides: model.overrides)
     }
 
     private var waitingItems: [BarItem] {
@@ -546,11 +546,13 @@ private struct InboxSection: Identifiable {
 enum BarItem: Identifiable {
     case process(AgentSession)
     case t3(T3Session)
+    case receipt(ReceiptSession)
 
     var id: String {
         switch self {
         case .process(let session): return "process-\(session.id)"
         case .t3(let session): return "t3-\(session.id)"
+        case .receipt(let session): return "receipt-\(session.id)"
         }
     }
 
@@ -558,6 +560,7 @@ enum BarItem: Identifiable {
         switch self {
         case .process(let session): return session.state
         case .t3(let session): return session.state
+        case .receipt(let session): return session.state
         }
     }
 
@@ -565,6 +568,7 @@ enum BarItem: Identifiable {
         switch self {
         case .process(let session): return session.lastActivityAt
         case .t3(let session): return session.updatedAt
+        case .receipt(let session): return session.updatedAt
         }
     }
 
@@ -572,6 +576,7 @@ enum BarItem: Identifiable {
         switch self {
         case .process(let session): return .process(session)
         case .t3(let session): return .t3(session)
+        case .receipt(let session): return .receipt(session)
         }
     }
 
@@ -579,6 +584,7 @@ enum BarItem: Identifiable {
         switch self {
         case .process(let session): return session.projectName
         case .t3(let session): return session.title
+        case .receipt(let session): return session.title
         }
     }
 
@@ -591,6 +597,9 @@ enum BarItem: Identifiable {
             return parts.joined(separator: " · ")
         case .t3(let session):
             return "T3 Code · \(session.provider)"
+        case .receipt(let session):
+            let location = session.repo ?? URL(fileURLWithPath: session.cwd).lastPathComponent
+            return "Receipt · \(location)"
         }
     }
 
@@ -598,6 +607,7 @@ enum BarItem: Identifiable {
         switch self {
         case .process(let session): return session.kind.symbolName
         case .t3: return "bubble.left.and.bubble.right.fill"
+        case .receipt: return "checkmark.seal.fill"
         }
     }
 
@@ -617,6 +627,14 @@ enum BarItem: Identifiable {
             ].joined(separator: " ")
         case .t3(let session):
             return [session.title, "T3 Code", session.provider].joined(separator: " ")
+        case .receipt(let session):
+            return [
+                session.title,
+                "Receipt",
+                session.repo ?? "",
+                session.cwd,
+                session.summary ?? ""
+            ].joined(separator: " ")
         }
     }
 
